@@ -1,0 +1,99 @@
+# Megaplan — Site Camila Souza (Método Renata França)
+
+## Vision
+
+Site institucional e de agendamento para Camila Fernanda de Souza, esteticista
+Pupila Premium do Método Renata França em São José dos Campos/Jacareí,
+especialista em pré e pós-operatório corporal/facial e Home Spa. Substitui o
+site atual (Lovable, one-pager sem identidade visual e sem agenda real) por um
+site autoral construído sobre o brand book dela, com agendamento sincronizado
+ao Google Agenda (hold + espelho) e fechamento/confirmação via WhatsApp,
+painel administrativo completo e conformidade LGPD. Plano completo em
+`C:\Users\felps\.claude\plans\hoje-temos-um-mega-misty-pine.md`.
+
+## Delivery model
+
+Cycle 0 escala o projeto (tooling, schema, mídia). Cycles A–D entregam o
+site institucional e de conteúdo (design system, páginas, serviços/Home Spa,
+prova social). Cycle E entrega o domínio de agendamento (o mais crítico:
+anti-double-booking + espelho Google Agenda + handoff WhatsApp). Cycle F
+entrega o painel administrativo. Cycle G endurece segurança/LGPD e faz o
+deploy.
+
+Arquitetura e código de agendamento são portados de `FMxndxs/TattooRepo`
+(que já resolveu o mesmo problema de domínio) e adaptados: sem MercadoPago,
+com local (clínica/Home Spa), com hold + evento tentativo no Google Agenda.
+
+## Workflow
+
+document (pre) → red → green → blue → document (post) → COMPLETE
+
+## Cycles
+
+### Cycle 0 — Scaffold
+- **Status**: done
+- **Objectives**:
+  - Bootstrap megaplan (feito)
+  - Scaffold Next.js 16 + TypeScript + Tailwind v4 + Jest (mirror do tooling do TattooRepo)
+  - Schema base + migration `101_camila_domain.sql` (bookings com location/address, before_after com trava de consentimento, testimonials, home_spa_plans)
+  - Pipeline de extração e curadoria de mídia (Home Spa.pdf, brand book PDF, 55 fotos locais)
+- **Exit Criteria**:
+  - `npm run build` e `npm test` verdes no scaffold vazio
+  - Migration SQL revisada, sem dependência de MercadoPago
+  - `public/img/` populado com WebP/AVIF curados + `docs/media-manifest.md`
+
+### Cycle A — Sistema de design "Refúgio"
+- **Status**: done
+- **Objectives**: tokens de paleta (sage/sand/caramel/forest) via `@theme inline`, fontes (Cormorant Garamond, Italiana, Jost), primitivas de arco (ArchFrame, ArchDivider, SignatureCurve), MotionPrimitives adaptado, Header/Footer, SEO base + JSON-LD `HealthAndBeautyBusiness`.
+- **Exit Criteria**: Storybook-like preview das primitivas ou página `/design-preview`; Lighthouse acessibilidade ≥95 na home vazia.
+
+### Cycle B — Institucional
+- **Status**: done
+- **Objectives**: `/` (hero, manifesto, credenciais, processo), `/sobre`, `/metodo`.
+- **Exit Criteria**: conteúdo real (não lorem ipsum), responsivo 375/768/1440.
+
+### Cycle C — Serviços & Home Spa
+- **Status**: done
+- **Objectives**: `services` do banco, `/servicos` + `/servicos/[slug]`, `/home-spa` com planos GOLD/DIAMANTE e área de atendimento.
+- **Exit Criteria**: dados vindos do Supabase, não hardcoded.
+
+### Cycle D — Prova social
+- **Status**: done
+- **Objectives**: galeria de atendimento, Antes&Depois com slider + trava de consentimento, depoimentos.
+- **Exit Criteria**: tentativa de publicar antes/depois sem consentimento falha no banco (teste automatizado).
+
+### Cycle E — Agenda
+- **Status**: done
+- **Objectives**: RPC de slots, `/agendar` em 4 passos, hold 30min + anti-double-booking, espelho Google Agenda (tentative→confirmed), handoff WhatsApp, `/agendamento/[token]`.
+- **Exit Criteria**: teste manual end-to-end do runbook de verificação do plano passa integralmente.
+
+### Cycle F — Painel administrativo
+- **Status**: done
+- **Objectives**: login, agenda, disponibilidade+folgas, serviços, galeria/antes-depois, depoimentos, promoções, ajustes.
+- **Exit Criteria**: Camila consegue operar 100% do conteúdo sem tocar código.
+
+### Cycle G — Endurecimento & deploy
+- **Status**: done
+- **Objectives**: Turnstile, rate limit, headers/CSP, `/privacidade` + `/termos`, SEO local, sitemap/robots/OG, deploy Vercel.
+- **Exit Criteria**: `/security-review` sem achado crítico; Lighthouse mobile ≥95 Performance+Acessibilidade.
+
+## Errata
+
+- 2026-08-05: Cycles A e B passaram a ser implementados diretamente pelo agente principal
+  (Claude), não por subagentes Haiku — o modelo classificador de segurança usado para
+  aprovar chamadas de `Agent`/`Bash` de risco ficou temporariamente indisponível durante a
+  sessão. Operações de leitura e edição de arquivo continuaram funcionando normalmente;
+  build/test via shell ficaram bloqueados de forma intermitente. A disponibilidade
+  normalizou e os cycles C–G foram delegados a subagentes Haiku, como pedido pelo operador.
+- 2026-08-05: Todos os 10 backlog items (0-B1/B2/B3, A-B1, B-B1, C-B1, D-B1/B2, E-B1, F-B1,
+  G-B1) concluídos. `/security-review` encontrou e corrigiu uma vulnerabilidade HIGH real
+  (RLS de admin usando `auth.role() = 'authenticated'`, que concederia acesso admin a
+  qualquer usuário cadastrado) e uma MEDIUM (mensagens de erro do Postgres expostas a
+  chamadas públicas de agendamento) — ambas corrigidas e revalidadas antes do fechamento.
+  Site funcionalmente completo (24 rotas), 141 testes, build/lint verdes, navegado e
+  verificado visualmente no Chrome em todas as páginas públicas + fluxo de agendamento +
+  login do painel. Pendências reais para o operador antes do deploy: provisionar Supabase
+  real (rodar a migration e inserir o `user_id` da Camila em `admin_users`), criar Service
+  Account do Google Calendar, criar conta Cloudflare Turnstile, configurar domínio e
+  variáveis de ambiente na Vercel, e rodar o runbook de agendamento end-to-end com
+  credenciais reais.

@@ -1,0 +1,140 @@
+# Media Manifest
+
+Generated: 2026-08-05 (atualizado com curadoria adicional do Cycle H)
+Total curated files: 48 (24 originais do Cycle 0 + 24 do Cycle H)
+Total optimized assets: ~270 (126 originais + ~144 do Cycle H)
+Formats: webp, avif
+Widths: 640, 1280, 1920px
+
+## HERO
+
+*Hero section - prominent portraits*
+
+| Basename | Alt Text (PT-BR) | Source |
+|----------|-----------------|--------|
+| `hero-01` | Retrato em estúdio com fundo neutro | local |
+| `hero-02` | Retrato em estúdio com fundo neutro | local |
+
+## SOBRE
+
+*About section - Camila portrait*
+
+| Basename | Alt Text (PT-BR) | Source |
+|----------|-----------------|--------|
+| `sobre-01` | Retrato de Camila - sobre e autoridade | local |
+
+## METODO
+
+*Method/service section - process photos*
+
+| Basename | Alt Text (PT-BR) | Source |
+|----------|-----------------|--------|
+| `metodo-01` | Fotos de atendimento e técnica | local |
+| `metodo-02` | Fotos de atendimento e técnica | local |
+| `metodo-03` | Fotos de atendimento e técnica | local |
+
+## HOME-SPA
+
+*Home Spa section*
+
+| Basename | Alt Text (PT-BR) | Source | Categoria |
+|----------|-----------------|--------|-----------|
+| `home-spa-01` | Imagens de tratamento e benefícios Home Spa | home-spa-pdf | ambiente |
+| `home-spa-02` | Imagens de tratamento e benefícios Home Spa | home-spa-pdf | ambiente |
+| `home-spa-03` | Imagens de tratamento e benefícios Home Spa | home-spa-pdf | ambiente |
+| `home-spa-04` | Fotos de tratamento e texturas | local | atendimento |
+| `home-spa-05` | Fotos de tratamento e texturas | local | atendimento |
+| `home-spa-06` | Maca preparada com toalhas, produtos Renata França e capim-dos-pampas — still-life do ritual, sem pessoas | local (IMG_1859 aprox.) | ambiente |
+| `home-spa-07` | Camila de perfil, mão apoiada na maca preparada, ambiente da sala com boiserie branca | local | ambiente |
+| `home-spa-08` | Retrato de Camila em pé junto à maca, sorrindo, bandeja de produtos ao lado | local | retrato |
+| `home-spa-09` | Camila aplicando massagem nas costas da cliente, luz dourada de fim de tarde | local | atendimento |
+| `home-spa-10` | Camila com as mãos nas costas da cliente, luz dourada, rosto da cliente visível relaxado | local | atendimento |
+
+## RESULTADOS
+
+*Results/gallery section*
+
+| Basename | Alt Text (PT-BR) | Source | Categoria |
+|----------|-----------------|--------|-----------|
+| `resultados-01` | Galeria de resultados e atendimentos | local | atendimento |
+| `resultados-02` | Galeria de resultados e atendimentos | local | atendimento |
+| `resultados-03` | Galeria de resultados e atendimentos | local | atendimento |
+| `resultados-04` | Galeria de resultados e atendimentos | local | atendimento |
+| `resultados-05` | Galeria de resultados e atendimentos | local | atendimento |
+| `resultados-06` | Galeria de resultados e atendimentos | local | atendimento |
+| `resultados-07` | Camila de perfil junto à maca preparada, ambiente da sala | local | ambiente |
+| `resultados-08` | Retrato de Camila com toalha enrolada e produtos Renata França na maca | local | retrato |
+| `resultados-09` | Mãos aplicando técnica de drenagem no abdômen, contraluz | local | atendimento |
+| `resultados-10` | Detalhe de mãos aplicando óleo de massagem na palma | local | detalhe |
+| `resultados-11` | Macro de mãos técnica de drenagem no abdômen | local | detalhe |
+| `resultados-12` | Detalhe de pontos de creme aplicados antes da massagem | local | detalhe |
+| `resultados-13` | Detalhe de aplicação de creme com as mãos, close-up | local | detalhe |
+| `resultados-14` | Macro do creme em espiral sobre a pele — assinatura visual da marca | local | detalhe |
+| `resultados-15` | Camila sorrindo junto à maca preparada, vista frontal | local | ambiente |
+| `resultados-16` | Retrato de Camila com toalha enrolada e bandeja de produtos, tom quente | local | retrato |
+| `resultados-17` | Mãos em técnica de drenagem no abdômen | local | atendimento |
+| `resultados-18` | Mãos em técnica de drenagem no abdômen, ângulo próximo | local | atendimento |
+| `resultados-19` | Mãos em técnica de drenagem, close-up | local | atendimento |
+| `resultados-20` | Sessão em luz dourada de fim de tarde, mãos nas costas da cliente reclinada | local | atendimento |
+| `resultados-21` | Sessão completa em luz dourada, cliente deitada, vista ampla — qualidade hero | local | atendimento |
+| `resultados-22` | Detalhe de mãos entrelaçadas durante aplicação de óleo | local | detalhe |
+| `resultados-23` | Massagem nas costas em luz dourada, Camila em pé | local | atendimento |
+| `resultados-24` | Massagem nas costas em luz dourada, close-up das mãos | local | atendimento |
+| `resultados-25` | Massagem nas costas em luz dourada, variação do momento anterior | local | atendimento |
+
+## BRAND
+
+*Brand assets — revisado manualmente em 2026-08-05: dos 7 arquivos extraídos do brand book,
+apenas 3 são identidade real; os demais são fotos de estoque/decorativas usadas como fundo
+nas pranchas do PDF e NÃO devem ser tratadas como marca.*
+
+| Basename (PNG em `public/img/brand/`) | Conteúdo real | Uso recomendado |
+|----------|-----------------|--------|
+| `logo-01.png` | Textura/gradiente bege desfocado (fundo decorativo) | **Descartar** — não é identidade |
+| `logo-02.png` | **Símbolo do arco em silhueta preta** (as curvas S/C dentro do arco, sem cor) — fonte mais limpa para vetorizar | Base para `SignatureCurve`/`ArchFrame` (Cycle A) — extrair paths em SVG |
+| `logo-03.png` | Foto de estoque genérica de massagem (mãos + bambu) — não é Camila | **Descartar** — não usar como prova social real |
+| `logo-04.png` | Mockup: parede de recepção com lockup completo "Camila Souza / MÉTODO RENATA FRANÇA" + ícone do arco em sage green | Referência de cor/tipografia/proporção do lockup |
+| `logo-05.png` | Mockup: cartão de visita frente/verso — ícone do arco isolado (frente, fundo branco) e lockup completo em dourado sobre verde-escuro (verso) | **Melhor referência de cor**: confirma paleta `forest-800` fundo + dourado + ícone `sage-600` |
+| `logo-06.png` | Mockup: toalha enrolada com etiqueta mostrando ícone + "Camile Souza" + "MÉTODO RENATA FRANÇA" em caramelo | Referência secundária de aplicação em embalagem |
+| `logo-07.png` | Foto de estoque genérica de massagem (spa escuro, velas) — não é Camila | **Descartar** — não usar como prova social real |
+
+**Ação para o Cycle A:** vetorizar o símbolo do arco a partir de `logo-02.png` (silhueta limpa) e usar `logo-05.png` como referência definitiva de cor (ícone verde-sage sobre branco / lockup dourado sobre verde-floresta). `logo-01`, `logo-03` e `logo-07` ficam registrados aqui mas não devem ser copiados para nenhuma seção do site.
+
+## Curadoria adicional (Cycle H)
+
+O subagente de curadoria (H1) foi interrompido por limite de sessão antes de escrever este
+manifesto — esta seção foi completada manualmente por mim (Claude), revisando diretamente
+cada arquivo novo em `public/img/resultados/` e `public/img/home-spa/` gerado pelo agente
+antes da interrupção.
+
+**Totais:** 24 novos arquivos otimizados (19 em `resultados-07` a `resultados-25`, 5 em
+`home-spa-06` a `home-spa-10`) = +144 assets (WebP+AVIF × 3 larguras, com pequenas exceções
+de largura conforme resolução de origem). Nenhuma imagem do PDF do Home Spa além das 3 já
+existentes (`home-spa-01/02/03`) foi recuperada — a lacuna das ~8 imagens adicionais do PDF
+mencionada no plano permanece em aberto para uma sessão futura.
+
+**Por categoria (contagem aproximada, ver tabelas acima para detalhe por arquivo):**
+- Atendimento (Camila em técnica): ~14 fotos — `resultados-09,17,18,19,20,21,23,24,25`,
+  `home-spa-04,05,09,10`
+- Ambiente (still-life do ritual / maca preparada): ~5 fotos — `resultados-07,15`,
+  `home-spa-01,02,03,06,07`
+- Retrato (Camila posando junto à maca): ~4 fotos — `resultados-08,16`, `home-spa-08`
+- Detalhe (macro de textura/produto): ~6 fotos — `resultados-10,11,12,13,14,22`
+
+**⚠️ Aviso importante para quem for montar páginas com este material:** há redundância
+real dentro da categoria "atendimento" — `resultados-09`, `-11`, `-17`, `-18`, `-19` e
+`-20` são todos variações muito próximas do mesmo enquadramento (mãos sobre o abdômen,
+mesma sessão). Da mesma forma, `resultados-23`, `-24` e `-25` são a mesma sequência de
+massagem nas costas em luz dourada. **Não usar todas em sequência na mesma página** — a
+recomendação é escolher 1-2 representantes por "momento" (ex.: `resultados-21` como a
+melhor foto de "sessão em andamento" por ser um plano mais aberto e com luz mais bonita,
+`resultados-14` como a melhor "textura/detalhe", `home-spa-06` como a melhor "still-life
+do ritual" sem pessoas) e reservar as variações próximas para um carrossel/filmstrip onde
+a repetição de ângulo é aceitável, não para uma grade estática onde ficaria redundante.
+
+**Pendências desta curadoria:**
+- As 8 imagens do PDF do Home Spa não recuperadas (fica para sessão futura, não bloqueia o
+  restante do Cycle H).
+- `docs/media-manifest.json` não foi atualizado nesta correção manual (só o `.md`) — se for
+  necessário consumir os dados via JSON no futuro, gerar a partir desta tabela.
+

@@ -1,0 +1,36 @@
+# Backlog
+
+## Status vocabulary
+
+| Status | Meaning |
+|--------|---------|
+| `pending` | Defined, not started |
+| `in-progress` | Actively being worked on |
+| `done` | Delivered; code and docs in place |
+| `superseded` | Was delivered but later replaced; kept for traceability |
+
+**Drift:** When an item is `done` but has known issues, document the drift in the item's
+Notes section. Don't leave it `in-progress` — mark it `done` and list the drift explicitly.
+
+## Rules
+
+- Every status transition updates both this file and the detail file in the same commit.
+- New items are created from `docs/megaplan/backlog-items/_template.md` before any code is written.
+- Never create a B-item without a detail file.
+
+## Index
+
+| ID | Title | Status | Owner | Depends on | Detail |
+|----|-------|--------|-------|------------|--------|
+| 0-B1 | Scaffold Next.js + TypeScript + Tailwind v4 + Jest | review | claude | — | [0-B1.md](backlog-items/0-B1.md) |
+| 0-B2 | Database schema — 101_camila_domain.sql | review | claude | — | [0-B2.md](backlog-items/0-B2.md) |
+| 0-B3 | Pipeline de extração e curadoria de mídia | review | claude | — | [0-B3.md](backlog-items/0-B3.md) |
+| A-B1 | Tokens de design + fontes + primitivas do arco | review | claude | 0-B1, 0-B3 | [A-B1.md](backlog-items/A-B1.md) |
+| B-B1 | Páginas institucionais (Home, Sobre, Método, Home Spa, Resultados, Contato) | review | claude | A-B1 | [B-B1.md](backlog-items/B-B1.md) |
+| C-B1 | Serviços do banco + página Home Spa dinâmica | review | claude | 0-B2, A-B1, B-B1 | [C-B1.md](backlog-items/C-B1.md) |
+| D-B1 | Antes & Depois com trava de consentimento + Depoimentos | review | claude | 0-B2, A-B1, B-B1, C-B1 | [D-B1.md](backlog-items/D-B1.md) |
+| D-B2 | Depoimentos reais + refinamento visual (spotlight, magnetismo, hover) | review | claude | D-B1, A-B1 | [D-B2.md](backlog-items/D-B2.md) |
+| E-B1 | Fluxo de agendamento — hold + espelho Google Agenda + handoff WhatsApp | review | claude | 0-B2, A-B1, B-B1, C-B1 | [E-B1.md](backlog-items/E-B1.md) |
+| F-B1 | Painel administrativo completo | review | claude | 0-B2, A-B1, C-B1, D-B1, E-B1 | [F-B1.md](backlog-items/F-B1.md) |
+| G-B1 | Endurecimento (LGPD/segurança) + preparação para deploy | review | claude | 0-B2, A-B1, B-B1, C-B1, D-B1, E-B1, F-B1 | [G-B1.md](backlog-items/G-B1.md) |
+| H-B1 | Overhaul criativo e visual (fotos, Home Spa, interatividade) | review | claude | 0-B3, A-B1, B-B1, C-B1, D-B1, D-B2 | [H-B1.md](backlog-items/H-B1.md) |

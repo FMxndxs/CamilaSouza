@@ -1,0 +1,250 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+'use client'
+
+import { useEffect, useState } from 'react'
+import { MessageSquare, Trash2, Edit2 } from 'lucide-react'
+import { getTestimonials, createTestimonial, updateTestimonial, deleteTestimonial, getServices } from '@/lib/admin/actions'
+import type { Testimonial, Service } from '@/types/domain'
+
+export default function DepoimentosPage() {
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([])
+  const [services, setServices] = useState<Service[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
+
+  const [formData, setFormData] = useState({
+    customer_name: '',
+    body: '',
+    rating: 5,
+    service_id: '',
+    is_published: false,
+    sort_order: 0,
+  })
+
+  useEffect(() => {
+    loadData()
+  }, [])
+
+  async function loadData() {
+    setLoading(true)
+    const [testimonialsResult, servicesResult] = await Promise.all([
+      getTestimonials(),
+      getServices(),
+    ])
+    if (testimonialsResult.error) setError(testimonialsResult.error)
+    if (servicesResult.error) setError(servicesResult.error)
+    setTestimonials(testimonialsResult.data)
+    setServices(servicesResult.data)
+    setLoading(false)
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setError(null)
+
+    const testimonialData = {
+      customer_name: formData.customer_name,
+      body: formData.body,
+      rating: formData.rating,
+      service_id: formData.service_id || null,
+      is_published: formData.is_published,
+      sort_order: formData.sort_order,
+    }
+
+    let result
+    if (editingId) {
+      result = await updateTestimonial(editingId, testimonialData)
+    } else {
+      result = await createTestimonial(testimonialData as any)
+    }
+
+    if (result.error) {
+      setError(result.error)
+    } else {
+      await loadData()
+      resetForm()
+    }
+  }
+
+  function resetForm() {
+    setFormData({
+      customer_name: '',
+      body: '',
+      rating: 5,
+      service_id: '',
+      is_published: false,
+      sort_order: 0,
+    })
+    setEditingId(null)
+  }
+
+  function handleEdit(testimonial: Testimonial) {
+    setEditingId(testimonial.id)
+    setFormData({
+      customer_name: testimonial.customer_name,
+      body: testimonial.body,
+      rating: testimonial.rating || 5,
+      service_id: testimonial.service_id || '',
+      is_published: testimonial.is_published,
+      sort_order: testimonial.sort_order,
+    })
+  }
+
+  async function handleDelete(id: string) {
+    if (confirm('Tem certeza?')) {
+      const { error } = await deleteTestimonial(id)
+      if (error) {
+        setError(error)
+      } else {
+        setTestimonials(testimonials.filter(t => t.id !== id))
+      }
+    }
+  }
+
+  if (loading) return <div className="text-forest-800">Carregando...</div>
+
+  return (
+    <div>
+      <div className="flex items-center gap-3 mb-8">
+        <MessageSquare className="w-8 h-8 text-caramel-500" />
+        <h1 className="text-3xl font-bold text-forest-800">Depoimentos</h1>
+      </div>
+
+      {error && (
+        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+          {error}
+        </div>
+      )}
+
+      <div className="grid lg:grid-cols-3 gap-8">
+        {/* Formulário */}
+        <div className="lg:col-span-1">
+          <div className="bg-white rounded-xl border border-sage-200 p-6 sticky top-6">
+            <h2 className="text-lg font-bold text-forest-800 mb-4">
+              {editingId ? 'Editar Depoimento' : 'Novo Depoimento'}
+            </h2>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-forest-800 mb-1">Nome do Cliente</label>
+                <input
+                  type="text"
+                  value={formData.customer_name}
+                  onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
+                  required
+                  className="w-full px-3 py-2 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-forest-800 mb-1">Depoimento</label>
+                <textarea
+                  value={formData.body}
+                  onChange={(e) => setFormData({ ...formData, body: e.target.value })}
+                  required
+                  rows={4}
+                  className="w-full px-3 py-2 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-forest-800 mb-1">Avaliação</label>
+                <select
+                  value={formData.rating}
+                  onChange={(e) => setFormData({ ...formData, rating: parseInt(e.target.value) })}
+                  className="w-full px-3 py-2 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500"
+                >
+                  <option value={5}>5 estrelas</option>
+                  <option value={4}>4 estrelas</option>
+                  <option value={3}>3 estrelas</option>
+                  <option value={2}>2 estrelas</option>
+                  <option value={1}>1 estrela</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-forest-800 mb-1">Serviço (opcional)</label>
+                <select
+                  value={formData.service_id}
+                  onChange={(e) => setFormData({ ...formData, service_id: e.target.value })}
+                  className="w-full px-3 py-2 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500"
+                >
+                  <option value="">-- Nenhum --</option>
+                  {services.map(s => (
+                    <option key={s.id} value={s.id}>{s.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.is_published}
+                    onChange={(e) => setFormData({ ...formData, is_published: e.target.checked })}
+                    className="rounded"
+                  />
+                  <span className="text-sm font-medium text-forest-800">Publicado no site</span>
+                </label>
+              </div>
+
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  className="flex-1 px-4 py-2 bg-caramel-500 text-white rounded-lg hover:bg-caramel-600 transition-colors font-medium"
+                >
+                  {editingId ? 'Atualizar' : 'Criar'}
+                </button>
+                {editingId && (
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="flex-1 px-4 py-2 bg-sand-200 text-forest-800 rounded-lg hover:bg-sand-300 transition-colors font-medium"
+                  >
+                    Cancelar
+                  </button>
+                )}
+              </div>
+            </form>
+          </div>
+        </div>
+
+        {/* Lista */}
+        <div className="lg:col-span-2">
+          <div className="space-y-3">
+            {testimonials.map((testimonial) => (
+              <div key={testimonial.id} className="bg-white rounded-lg border border-sage-200 p-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-semibold text-forest-800">{testimonial.customer_name}</h3>
+                      {testimonial.is_published && <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">Publicado</span>}
+                    </div>
+                    <p className="text-sm text-sage-700 mb-2">{testimonial.body}</p>
+                    <div className="flex gap-3 text-xs text-sage-600">
+                      <span>{'⭐'.repeat(testimonial.rating || 5)}</span>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleEdit(testimonial)}
+                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(testimonial.id)}
+                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

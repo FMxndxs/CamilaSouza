@@ -1,0 +1,143 @@
+"use client";
+
+import { useState, useMemo } from "react";
+import ArchFrame from "@/components/ui/ArchFrame";
+import ResponsivePicture from "@/components/ui/ResponsivePicture";
+import Lightbox from "@/components/ui/Lightbox";
+
+interface BentoGalleryItem {
+  src: string; // basePath like "/img/section/name" or full URL
+  alt: string;
+  category?: string;
+}
+
+interface BentoGalleryProps {
+  items: BentoGalleryItem[];
+  categories?: string[];
+}
+
+/**
+ * Grade em layout bento (tamanhos variados) com filtro opcional por categoria.
+ * Cada item abre em um Lightbox ao clicar.
+ * Usa ResponsivePicture para basePathes (começam com "/") ou <img> para URLs completas.
+ */
+export default function BentoGallery({
+  items,
+  categories,
+}: BentoGalleryProps) {
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [lightboxOpen, setLightboxOpen] = useState<number | null>(null);
+
+  // Filtrar items por categoria ativa
+  const filteredItems = useMemo(() => {
+    if (!activeCategory) return items;
+    return items.filter((item) => item.category === activeCategory);
+  }, [items, activeCategory]);
+
+  // Mapear para formato de lightbox (resolver URLs completas)
+  const lightboxImages = useMemo(() => {
+    return filteredItems.map((item) => {
+      // Se src é um basePath, usar a versão 1280w — nem todas as fotos
+      // curadas têm 1920w gerado (ver docs/media-manifest.md), e 1280w
+      // é a única largura garantida para todo o catálogo além de 640w.
+      const src = item.src.startsWith("/")
+        ? `${item.src}-1280w.webp`
+        : item.src;
+      return { src, alt: item.alt };
+    });
+  }, [filteredItems]);
+
+  // Determinar classe de tamanho para cada item
+  const getItemClass = (index: number): string => {
+    // Padrão: a cada 5 itens, o 4º (índice 4, 9, 14...) é maior
+    const isFeatured = (index + 1) % 5 === 0;
+    if (isFeatured) {
+      return "col-span-1 md:col-span-2 md:row-span-2";
+    }
+    return "col-span-1";
+  };
+
+  const renderImage = (item: BentoGalleryItem) => {
+    // Se é um basePath (começa com "/"), use ResponsivePicture
+    if (item.src.startsWith("/")) {
+      return (
+        <ResponsivePicture
+          basePath={item.src}
+          alt={item.alt}
+          widths={[640, 1280]}
+          className="h-full w-full object-cover"
+        />
+      );
+    }
+    // Senão, imagem simples
+    return (
+      <img
+        src={item.src}
+        alt={item.alt}
+        className="h-full w-full object-cover"
+      />
+    );
+  };
+
+  return (
+    <div className="w-full">
+      {/* Filtro por categoria (se fornecido) */}
+      {categories && categories.length > 0 && (
+        <div className="mb-10 flex flex-wrap gap-3">
+          <button
+            onClick={() => setActiveCategory(null)}
+            className={`rounded-full px-4 py-2 font-body text-sm transition-all ${
+              activeCategory === null
+                ? "bg-sage-600 text-cream-50"
+                : "border border-sage-600/30 text-sage-600 hover:border-sage-600"
+            }`}
+          >
+            Todos
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`rounded-full px-4 py-2 font-body text-sm transition-all ${
+                activeCategory === cat
+                  ? "bg-sage-600 text-cream-50"
+                  : "border border-sage-600/30 text-sage-600 hover:border-sage-600"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Grid bento */}
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+        {filteredItems.map((item, index) => (
+          <div
+            key={`${item.src}-${index}`}
+            className={`group relative overflow-hidden ${getItemClass(index)}`}
+            style={{ aspectRatio: "1", minHeight: "200px" }}
+          >
+            <button
+              onClick={() => setLightboxOpen(index)}
+              className="h-full w-full focus:outline-none"
+              aria-label={`Abrir ${item.alt} em tela cheia`}
+            >
+              <ArchFrame zoomOnHover className="h-full w-full">
+                {renderImage(item)}
+              </ArchFrame>
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* Lightbox */}
+      <Lightbox
+        images={lightboxImages}
+        openIndex={lightboxOpen}
+        onClose={() => setLightboxOpen(null)}
+        onNavigate={setLightboxOpen}
+      />
+    </div>
+  );
+}

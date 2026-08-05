@@ -1,0 +1,870 @@
+{
+  "generated_at": "1785941111.7688434",
+  "sections": {
+    "hero": {
+      "description": "Hero section - prominent portraits",
+      "files": [
+        {
+          "basename": "hero-01",
+          "source_file": "IMG_1632.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Retrato em estúdio com fundo neutro",
+          "formats": [
+            [
+              "webp",
+              "hero-01-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "hero-01-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "hero-01-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "hero-01-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "hero-01-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "hero-01-1920w.avif",
+              1920
+            ]
+          ]
+        },
+        {
+          "basename": "hero-02",
+          "source_file": "IMG_1643.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Retrato em estúdio com fundo neutro",
+          "formats": [
+            [
+              "webp",
+              "hero-02-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "hero-02-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "hero-02-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "hero-02-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "hero-02-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "hero-02-1920w.avif",
+              1920
+            ]
+          ]
+        }
+      ]
+    },
+    "sobre": {
+      "description": "About section - Camila portrait",
+      "files": [
+        {
+          "basename": "sobre-01",
+          "source_file": "IMG_1676.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Retrato de Camila - sobre e autoridade",
+          "formats": [
+            [
+              "webp",
+              "sobre-01-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "sobre-01-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "sobre-01-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "sobre-01-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "sobre-01-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "sobre-01-1920w.avif",
+              1920
+            ]
+          ]
+        }
+      ]
+    },
+    "metodo": {
+      "description": "Method/service section - process photos",
+      "files": [
+        {
+          "basename": "metodo-01",
+          "source_file": "IMG_1679.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Fotos de atendimento e técnica",
+          "formats": [
+            [
+              "webp",
+              "metodo-01-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "metodo-01-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "metodo-01-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "metodo-01-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "metodo-01-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "metodo-01-1920w.avif",
+              1920
+            ]
+          ]
+        },
+        {
+          "basename": "metodo-02",
+          "source_file": "IMG_1696.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Fotos de atendimento e técnica",
+          "formats": [
+            [
+              "webp",
+              "metodo-02-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "metodo-02-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "metodo-02-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "metodo-02-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "metodo-02-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "metodo-02-1920w.avif",
+              1920
+            ]
+          ]
+        },
+        {
+          "basename": "metodo-03",
+          "source_file": "IMG_1701.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Fotos de atendimento e técnica",
+          "formats": [
+            [
+              "webp",
+              "metodo-03-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "metodo-03-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "metodo-03-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "metodo-03-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "metodo-03-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "metodo-03-1920w.avif",
+              1920
+            ]
+          ]
+        }
+      ]
+    },
+    "home-spa": {
+      "description": "Home Spa section",
+      "files": [
+        {
+          "basename": "home-spa-01",
+          "source_file": "home_spa_page001_img00.png",
+          "source_family": "home-spa-pdf",
+          "alt_text_pt": "Imagens de tratamento e benefícios Home Spa",
+          "formats": [
+            [
+              "webp",
+              "home-spa-01-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "home-spa-01-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "home-spa-01-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "home-spa-01-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "home-spa-01-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "home-spa-01-1920w.avif",
+              1920
+            ]
+          ]
+        },
+        {
+          "basename": "home-spa-02",
+          "source_file": "home_spa_page001_img01.png",
+          "source_family": "home-spa-pdf",
+          "alt_text_pt": "Imagens de tratamento e benefícios Home Spa",
+          "formats": [
+            [
+              "webp",
+              "home-spa-02-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "home-spa-02-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "home-spa-02-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "home-spa-02-1280w.avif",
+              1280
+            ]
+          ]
+        },
+        {
+          "basename": "home-spa-03",
+          "source_file": "home_spa_page001_img02.png",
+          "source_family": "home-spa-pdf",
+          "alt_text_pt": "Imagens de tratamento e benefícios Home Spa",
+          "formats": [
+            [
+              "webp",
+              "home-spa-03-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "home-spa-03-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "home-spa-03-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "home-spa-03-1280w.avif",
+              1280
+            ]
+          ]
+        },
+        {
+          "basename": "home-spa-04",
+          "source_file": "IMG_1708.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Fotos de tratamento e texturas",
+          "formats": [
+            [
+              "webp",
+              "home-spa-04-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "home-spa-04-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "home-spa-04-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "home-spa-04-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "home-spa-04-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "home-spa-04-1920w.avif",
+              1920
+            ]
+          ]
+        },
+        {
+          "basename": "home-spa-05",
+          "source_file": "IMG_1717.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Fotos de tratamento e texturas",
+          "formats": [
+            [
+              "webp",
+              "home-spa-05-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "home-spa-05-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "home-spa-05-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "home-spa-05-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "home-spa-05-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "home-spa-05-1920w.avif",
+              1920
+            ]
+          ]
+        }
+      ]
+    },
+    "resultados": {
+      "description": "Results/gallery section",
+      "files": [
+        {
+          "basename": "resultados-01",
+          "source_file": "IMG_1750.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Galeria de resultados e atendimentos",
+          "formats": [
+            [
+              "webp",
+              "resultados-01-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "resultados-01-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "resultados-01-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "resultados-01-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "resultados-01-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "resultados-01-1920w.avif",
+              1920
+            ]
+          ]
+        },
+        {
+          "basename": "resultados-02",
+          "source_file": "IMG_1768.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Galeria de resultados e atendimentos",
+          "formats": [
+            [
+              "webp",
+              "resultados-02-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "resultados-02-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "resultados-02-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "resultados-02-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "resultados-02-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "resultados-02-1920w.avif",
+              1920
+            ]
+          ]
+        },
+        {
+          "basename": "resultados-03",
+          "source_file": "IMG_1779.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Galeria de resultados e atendimentos",
+          "formats": [
+            [
+              "webp",
+              "resultados-03-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "resultados-03-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "resultados-03-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "resultados-03-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "resultados-03-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "resultados-03-1920w.avif",
+              1920
+            ]
+          ]
+        },
+        {
+          "basename": "resultados-04",
+          "source_file": "IMG_1808.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Galeria de resultados e atendimentos",
+          "formats": [
+            [
+              "webp",
+              "resultados-04-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "resultados-04-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "resultados-04-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "resultados-04-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "resultados-04-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "resultados-04-1920w.avif",
+              1920
+            ]
+          ]
+        },
+        {
+          "basename": "resultados-05",
+          "source_file": "IMG_1809.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Galeria de resultados e atendimentos",
+          "formats": [
+            [
+              "webp",
+              "resultados-05-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "resultados-05-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "resultados-05-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "resultados-05-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "resultados-05-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "resultados-05-1920w.avif",
+              1920
+            ]
+          ]
+        },
+        {
+          "basename": "resultados-06",
+          "source_file": "IMG_1815.jpg",
+          "source_family": "local",
+          "alt_text_pt": "Galeria de resultados e atendimentos",
+          "formats": [
+            [
+              "webp",
+              "resultados-06-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "resultados-06-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "resultados-06-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "resultados-06-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "resultados-06-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "resultados-06-1920w.avif",
+              1920
+            ]
+          ]
+        }
+      ]
+    },
+    "brand": {
+      "description": "Brand assets - logo and visual identity",
+      "files": [
+        {
+          "basename": "brand-01",
+          "source_file": "brand_book_page001_img00.png",
+          "source_family": "brand_book",
+          "alt_text_pt": "Logo e identidade visual",
+          "formats": [
+            [
+              "webp",
+              "brand-01-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "brand-01-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "brand-01-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "brand-01-1280w.avif",
+              1280
+            ]
+          ]
+        },
+        {
+          "basename": "brand-02",
+          "source_file": "brand_book_page001_img01.png",
+          "source_family": "brand_book",
+          "alt_text_pt": "Logo e identidade visual",
+          "formats": [
+            [
+              "webp",
+              "brand-02-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "brand-02-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "brand-02-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "brand-02-1280w.avif",
+              1280
+            ]
+          ]
+        },
+        {
+          "basename": "brand-03",
+          "source_file": "brand_book_page002_img00.png",
+          "source_family": "brand_book",
+          "alt_text_pt": "Logo e identidade visual",
+          "formats": [
+            [
+              "webp",
+              "brand-03-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "brand-03-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "brand-03-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "brand-03-1280w.avif",
+              1280
+            ]
+          ]
+        },
+        {
+          "basename": "brand-04",
+          "source_file": "brand_book_page009_img00.png",
+          "source_family": "brand_book",
+          "alt_text_pt": "Logo e identidade visual",
+          "formats": [
+            [
+              "webp",
+              "brand-04-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "brand-04-640w.avif",
+              640
+            ]
+          ]
+        },
+        {
+          "basename": "brand-05",
+          "source_file": "brand_book_page010_img00.png",
+          "source_family": "brand_book",
+          "alt_text_pt": "Logo e identidade visual",
+          "formats": [
+            [
+              "webp",
+              "brand-05-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "brand-05-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "brand-05-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "brand-05-1280w.avif",
+              1280
+            ]
+          ]
+        },
+        {
+          "basename": "brand-06",
+          "source_file": "brand_book_page011_img00.png",
+          "source_family": "brand_book",
+          "alt_text_pt": "Logo e identidade visual",
+          "formats": [
+            [
+              "webp",
+              "brand-06-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "brand-06-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "brand-06-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "brand-06-1280w.avif",
+              1280
+            ],
+            [
+              "webp",
+              "brand-06-1920w.webp",
+              1920
+            ],
+            [
+              "avif",
+              "brand-06-1920w.avif",
+              1920
+            ]
+          ]
+        },
+        {
+          "basename": "brand-07",
+          "source_file": "brand_book_page011_img01.png",
+          "source_family": "brand_book",
+          "alt_text_pt": "Logo e identidade visual",
+          "formats": [
+            [
+              "webp",
+              "brand-07-640w.webp",
+              640
+            ],
+            [
+              "avif",
+              "brand-07-640w.avif",
+              640
+            ],
+            [
+              "webp",
+              "brand-07-1280w.webp",
+              1280
+            ],
+            [
+              "avif",
+              "brand-07-1280w.avif",
+              1280
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "statistics": {
+    "total_files_curated": 24,
+    "total_files_optimized": 126,
+    "formats": [
+      "webp",
+      "avif"
+    ],
+    "widths": [
+      640,
+      1280,
+      1920
+    ]
+  }
+}

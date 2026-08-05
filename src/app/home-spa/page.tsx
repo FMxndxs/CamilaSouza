@@ -1,0 +1,439 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import ArchDivider from "@/components/ui/ArchDivider";
+import ResponsivePicture from "@/components/ui/ResponsivePicture";
+import SectionNumeral from "@/components/ui/SectionNumeral";
+import PullQuote from "@/components/ui/PullQuote";
+import BentoGallery from "@/components/ui/BentoGallery";
+import RitualScroll from "@/components/ui/RitualScroll";
+import { LayerReveal, StaggerGroup } from "@/components/ui/MotionPrimitives";
+import { getHomeSpaPlans } from "@/lib/supabase/queries";
+import { TESTIMONIALS_FALLBACK } from "@/lib/supabase/fallback-data";
+import {
+  Smartphone,
+  Clock,
+  Sparkles,
+  Heart,
+  Crown,
+  TrendingDown,
+} from "lucide-react";
+
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "5512988578076";
+const AGENDAR_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  "Olá, Camila! Gostaria de saber mais sobre o Home Spa.",
+)}`;
+
+export const metadata: Metadata = {
+  title: "Home Spa — Camila Souza",
+  description:
+    "Um verdadeiro spa no conforto da sua casa, em São José dos Campos e Jacareí. Planos GOLD e DIAMANTE do Método Renata França.",
+};
+
+const BENEFITS = [
+  {
+    title: "Conforto",
+    icon: Smartphone,
+    description: "Experiência completa no seu próprio lar",
+  },
+  {
+    title: "Praticidade",
+    icon: Clock,
+    description: "Sem deslocamento, sem espera",
+  },
+  {
+    title: "Otimização de tempo",
+    icon: Sparkles,
+    description: "Poupança de tempo precioso",
+  },
+  {
+    title: "Facilita sua rotina",
+    icon: Heart,
+    description: "Se adapta ao seu dia a dia",
+  },
+  {
+    title: "Atendimento exclusivo",
+    icon: Crown,
+    description: "Totalmente personalizado",
+  },
+  {
+    title: "Economia",
+    icon: TrendingDown,
+    description: "Planos acessíveis",
+  },
+];
+
+const RITUAL_STEPS = [
+  {
+    number: "01",
+    title: "Chegada",
+    description: "Recebo você com total discrição e acolhimento",
+    image: "/img/home-spa/home-spa-06",
+    alt: "Ambiente de Home Spa preparado com produtos e maca",
+  },
+  {
+    number: "02",
+    title: "Preparação",
+    description: "Organizo os melhores produtos do Método Renata França",
+    image: "/img/home-spa/home-spa-07",
+    alt: "Maca preparada para sessão de Home Spa",
+  },
+  {
+    number: "03",
+    title: "Sessão",
+    description: "Técnica impecável com o mesmo padrão da clínica",
+    image: "/img/home-spa/home-spa-09",
+    alt: "Aplicação de massagem do Método Renata França",
+  },
+  {
+    number: "04",
+    title: "Resultado",
+    description: "Corpo relaxado, mente em paz, resultado visível",
+    image: "/img/home-spa/home-spa-10",
+    alt: "Cliente em total relaxamento pós-sessão",
+  },
+];
+
+const GALLERY_ITEMS = [
+  {
+    src: "/img/home-spa/home-spa-06",
+    alt: "Still-life ritual: maca preparada com produtos Renata França",
+    category: "ambiente",
+  },
+  {
+    src: "/img/home-spa/home-spa-09",
+    alt: "Sessão de massagem em luz dourada",
+    category: "atendimento",
+  },
+  {
+    src: "/img/home-spa/home-spa-10",
+    alt: "Aplicação de técnica nas costas da cliente",
+    category: "atendimento",
+  },
+  {
+    src: "/img/home-spa/home-spa-08",
+    alt: "Retrato de Camila junto à maca de Home Spa",
+    category: "retrato",
+  },
+  {
+    src: "/img/resultados/resultados-21",
+    alt: "Sessão completa em luz dourada — qualidade hero",
+    category: "atendimento",
+  },
+  {
+    src: "/img/resultados/resultados-14",
+    alt: "Macro do creme em espiral sobre a pele — assinatura visual",
+    category: "detalhe",
+  },
+  {
+    src: "/img/resultados/resultados-07",
+    alt: "Camila junto à maca preparada no ambiente",
+    category: "ambiente",
+  },
+  {
+    src: "/img/resultados/resultados-08",
+    alt: "Retrato de Camila com produtos da Renata França",
+    category: "retrato",
+  },
+  {
+    src: "/img/resultados/resultados-20",
+    alt: "Sessão em luz dourada — aplicação de técnica",
+    category: "atendimento",
+  },
+  {
+    src: "/img/resultados/resultados-10",
+    alt: "Detalhe de mãos aplicando óleo de massagem",
+    category: "detalhe",
+  },
+];
+
+export default async function HomeSpaPage() {
+  const plans = await getHomeSpaPlans();
+  const isabelaTestimonial = TESTIMONIALS_FALLBACK.find(
+    (t) => t.customer_name === "Isabela C."
+  );
+
+  return (
+    <main className="flex flex-1 flex-col">
+      {/* Hero em tela cheia */}
+      <section className="relative min-h-screen w-full overflow-hidden">
+        <ResponsivePicture
+          basePath="/img/home-spa/home-spa-06"
+          alt="Still-life do ritual Home Spa: maca preparada com produtos Renata França"
+          className="absolute inset-0 h-full w-full object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-forest-800/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-forest-800/90 via-forest-800/50 to-transparent" />
+        <div className="relative flex h-full items-end justify-center pb-16 text-center">
+          <LayerReveal className="max-w-2xl rounded-3xl bg-forest-800/35 px-8 py-8 backdrop-blur-sm">
+            <h1 className="font-display text-5xl leading-tight text-cream-50 md:text-6xl">
+              Um verdadeiro spa, sem sair de casa.
+            </h1>
+            <p className="mt-6 font-body text-base text-cream-50/90 md:text-lg">
+              Experiência exclusiva em seu lar com o padrão de resultado da
+              clínica
+            </p>
+            <a
+              href={AGENDAR_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-8 inline-block rounded-full bg-caramel-500 px-8 py-4 font-body text-sm font-semibold text-cream-50 transition-all hover:bg-caramel-500/90 hover:shadow-lg"
+            >
+              Agendar Home Spa
+            </a>
+          </LayerReveal>
+        </div>
+      </section>
+
+      {/* Sequência do ritual em 4 momentos — scrollytelling em tela cheia */}
+      <section className="w-full bg-cream-50">
+        <div className="px-6 pt-20">
+          <LayerReveal className="mx-auto mb-4 max-w-6xl">
+            <SectionNumeral n={1} label="A experiência em 4 momentos" />
+            <h2 className="mt-4 font-display text-4xl text-forest-800">
+              Do acolhimento ao resultado
+            </h2>
+          </LayerReveal>
+        </div>
+
+        <RitualScroll steps={RITUAL_STEPS} />
+      </section>
+
+      <ArchDivider className="mx-auto max-w-4xl px-6" />
+
+      {/* Vantagens redesenhadas */}
+      <section className="mx-auto w-full max-w-6xl px-6 py-20">
+        <LayerReveal className="mb-12">
+          <SectionNumeral n={2} label="Por que escolher o Home Spa" />
+          <h2 className="mt-4 font-display text-4xl text-forest-800">
+            Benefícios pensados em você
+          </h2>
+        </LayerReveal>
+
+        <StaggerGroup
+          className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
+          itemClassName="group"
+        >
+          {BENEFITS.map((benefit) => {
+            const IconComponent = benefit.icon;
+            return (
+              <div
+                key={benefit.title}
+                className="flex flex-col items-center rounded-2xl border border-sage-600/20 bg-gradient-to-br from-sage-600/5 to-transparent p-8 transition-all hover:border-sage-600/40 hover:shadow-lg"
+              >
+                <div className="rounded-full bg-caramel-500/10 p-4 transition-colors group-hover:bg-caramel-500/20">
+                  <IconComponent className="h-6 w-6 text-caramel-500" />
+                </div>
+                <h3 className="mt-4 font-display text-xl text-forest-800">
+                  {benefit.title}
+                </h3>
+                <p className="mt-2 text-center font-body text-sm text-forest-800/70">
+                  {benefit.description}
+                </p>
+              </div>
+            );
+          })}
+        </StaggerGroup>
+      </section>
+
+      {/* Planos GOLD/DIAMANTE redesenhados */}
+      <section className="w-full bg-gradient-to-b from-forest-800 to-forest-800/95 py-20 text-cream-50">
+        <div className="mx-auto max-w-6xl px-6">
+          <LayerReveal className="mb-12 text-center">
+            <SectionNumeral n={3} />
+            <h2 className="mt-4 font-display text-4xl">
+              Escolha seu plano
+            </h2>
+            <p className="mt-4 font-body text-base text-cream-50/80">
+              Dois caminhos para uma vida melhor
+            </p>
+          </LayerReveal>
+
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+            {plans.map((plan, index) => {
+              const isGold = plan.name === "GOLD";
+              const borderColor = isGold
+                ? "border-caramel-500/30"
+                : "border-sage-600/30";
+              const bgGradient = isGold
+                ? "from-caramel-500/10 to-transparent"
+                : "from-sage-600/10 to-transparent";
+              const badgeClasses = isGold
+                ? "text-caramel-500 bg-caramel-500/10"
+                : "text-sage-600 bg-sage-600/10";
+              const wordmarkColor = isGold ? "text-caramel-500" : "text-sage-600";
+              const bulletColor = isGold ? "text-caramel-500" : "text-sage-600";
+
+              return (
+                <LayerReveal key={plan.id} delay={index * 0.1}>
+                  <div
+                    className={`group flex flex-col rounded-3xl border ${borderColor} bg-gradient-to-br ${bgGradient} p-8 transition-all hover:shadow-2xl md:p-10`}
+                  >
+                    <div
+                      className={`inline-block w-fit rounded-full px-4 py-2 text-xs uppercase tracking-[0.15em] ${badgeClasses}`}
+                    >
+                      <p className={`font-wordmark ${wordmarkColor}`}>
+                        {plan.name}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 space-y-3">
+                      <div>
+                        <p className="font-body text-xs uppercase tracking-[0.1em] text-cream-50/60">
+                          Duração por sessão
+                        </p>
+                        <p className="mt-1 font-display text-2xl text-cream-50">
+                          {plan.duration_min} min
+                        </p>
+                      </div>
+                      <div>
+                        <p className="font-body text-xs uppercase tracking-[0.1em] text-cream-50/60">
+                          Frequência semanal
+                        </p>
+                        <p className="mt-1 font-display text-2xl text-cream-50">
+                          {plan.frequency_per_week}x/sem
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-8 space-y-2 border-t border-cream-50/10 pt-8">
+                      <p className="font-body text-xs uppercase tracking-[0.1em] text-cream-50/60">
+                        O que inclui:
+                      </p>
+                      <ul className="space-y-2 text-sm text-cream-50/85">
+                        {isGold ? (
+                          <>
+                            <li className="flex items-start gap-2">
+                              <span className={`${bulletColor} mt-0.5`}>
+                                +
+                              </span>
+                              <span>Técnica essencial do Método Renata França</span>
+                            </li>
+                            <li className="flex items-start gap-2">
+                              <span className={`${bulletColor} mt-0.5`}>
+                                +
+                              </span>
+                              <span>Produtos premium Renata França</span>
+                            </li>
+                            <li className="flex items-start gap-2">
+                              <span className={`${bulletColor} mt-0.5`}>
+                                +
+                              </span>
+                              <span>Acompanhamento personalizado</span>
+                            </li>
+                          </>
+                        ) : (
+                          <>
+                            <li className="flex items-start gap-2">
+                              <span className={`${bulletColor} mt-0.5`}>
+                                +
+                              </span>
+                              <span>Protocolo completo — técnicas avançadas</span>
+                            </li>
+                            <li className="flex items-start gap-2">
+                              <span className={`${bulletColor} mt-0.5`}>
+                                +
+                              </span>
+                              <span>Produtos premium + complementos</span>
+                            </li>
+                            <li className="flex items-start gap-2">
+                              <span className={`${bulletColor} mt-0.5`}>
+                                +
+                              </span>
+                              <span>Acompanhamento aprofundado</span>
+                            </li>
+                            <li className="flex items-start gap-2">
+                              <span className={`${bulletColor} mt-0.5`}>
+                                +
+                              </span>
+                              <span>Sessões mais longas (90 min)</span>
+                            </li>
+                          </>
+                        )}
+                      </ul>
+                    </div>
+
+                    <a
+                      href={AGENDAR_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`mt-8 inline-block rounded-full px-6 py-3 font-body text-sm font-semibold text-forest-800 transition-all hover:shadow-lg ${
+                        isGold
+                          ? "bg-caramel-500 hover:bg-caramel-500/90"
+                          : "bg-sage-600 hover:bg-sage-600/90"
+                      }`}
+                    >
+                      Quero conhecer o {plan.name}
+                    </a>
+                  </div>
+                </LayerReveal>
+              );
+            })}
+          </div>
+
+          <p className="mt-10 text-center font-body text-xs text-cream-50/50">
+            Valores sob consulta — entre em contato para conhecer as
+            possibilidades de cada plano
+          </p>
+        </div>
+      </section>
+
+      {/* Depoimento em destaque */}
+      {isabelaTestimonial && (
+        <PullQuote
+          quote={isabelaTestimonial.body}
+          author={isabelaTestimonial.customer_name}
+          className="bg-cream-50"
+        />
+      )}
+
+      {/* Galeria ampliada */}
+      <section className="w-full bg-forest-800/5 px-6 py-20">
+        <div className="mx-auto max-w-6xl">
+          <LayerReveal className="mb-12">
+            <SectionNumeral n={4} label="Galeria" />
+            <h2 className="mt-4 font-display text-4xl text-forest-800">
+              Momentos do Home Spa
+            </h2>
+          </LayerReveal>
+
+          <BentoGallery
+            items={GALLERY_ITEMS}
+            categories={["atendimento", "ambiente", "retrato", "detalhe"]}
+          />
+        </div>
+      </section>
+
+      {/* Área de atendimento + CTA final */}
+      <section className="mx-auto w-full max-w-4xl px-6 py-20">
+        <LayerReveal className="mb-12 text-center">
+          <SectionNumeral n={5} label="Área de atendimento" />
+          <h2 className="mt-4 font-display text-3xl text-forest-800">
+            Pronto para começar?
+          </h2>
+          <p className="mx-auto mt-4 max-w-md font-body text-base text-forest-800/75">
+            Atendo Home Spa em São José dos Campos e Jacareí — SP. Trago
+            comigo todo o conforto e profissionalismo que você merece.
+          </p>
+        </LayerReveal>
+
+        <div className="flex justify-center gap-4">
+          <a
+            href={AGENDAR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block rounded-full bg-sage-600 px-8 py-4 font-body text-sm font-semibold text-cream-50 transition-all hover:bg-forest-800 hover:shadow-lg"
+          >
+            Agendar Home Spa
+          </a>
+          <Link
+            href="/"
+            className="inline-block rounded-full border-2 border-sage-600 px-8 py-4 font-body text-sm font-semibold text-sage-600 transition-all hover:border-forest-800 hover:text-forest-800"
+          >
+            Conhecer outros serviços
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}
