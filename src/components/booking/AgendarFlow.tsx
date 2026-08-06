@@ -1,9 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { createClient } from '@supabase/supabase-js';
 import { LayerReveal } from '@/components/ui/MotionPrimitives';
-import { createBookingAction } from '@/app/actions/bookings';
+import { createBookingAction, getAvailableSlotsAction } from '@/app/actions/bookings';
 import { buildBookingWhatsAppUrl } from '@/lib/utils/whatsapp';
 import type { Slot } from '@/types/booking';
 import type { Service } from '@/types/domain';
@@ -63,29 +62,16 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
     const fetchSlots = async () => {
       setSlotsLoading(true);
       try {
-        if (!supabaseUrl || !supabaseAnonKey) {
-          setSlots([]);
-          setSlotsLoading(false);
-          return;
-        }
-
-        const supabase = createClient(supabaseUrl, supabaseAnonKey);
         // We'll just get slots for the next 7 days for demo
         const fromDate = new Date();
         const toDate = new Date(fromDate.getTime() + 7 * 24 * 60 * 60 * 1000);
 
-        const { data, error } = await supabase.rpc('get_available_slots', {
-          p_service_id: formData.service_id,
-          p_from: fromDate.toISOString(),
-          p_to: toDate.toISOString(),
-        });
-
-        if (error) {
-          console.warn('Error fetching slots:', error);
-          setSlots([]);
-        } else if (data) {
-          setSlots(data as Slot[]);
-        }
+        const data = await getAvailableSlotsAction(
+          formData.service_id!,
+          fromDate.toISOString(),
+          toDate.toISOString()
+        );
+        setSlots(data);
       } catch (err) {
         console.warn('Exception fetching slots:', err);
         setSlots([]);

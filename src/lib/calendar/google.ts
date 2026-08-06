@@ -148,6 +148,41 @@ export async function updateCalendarEvent(
 }
 
 /**
+ * Busy intervals on the calendar — includes events created outside the app
+ * (e.g. Camila blocking time directly in Google Calendar), so online booking
+ * respects them even though they never touch our database.
+ */
+export interface BusyInterval {
+  start: string;
+  end: string;
+}
+
+/**
+ * Query Google Calendar free/busy for a time range.
+ * Used to make manually-created Google Calendar events (not created via this
+ * app) also block slots in the online booking flow.
+ */
+export async function getGoogleBusyIntervals(
+  from: string,
+  to: string
+): Promise<BusyInterval[]> {
+  const { calendar, calendarId } = createCalendarClient();
+
+  const response = await calendar.freebusy.query({
+    requestBody: {
+      timeMin: from,
+      timeMax: to,
+      items: [{ id: calendarId }],
+    },
+  });
+
+  const busy = response.data.calendars?.[calendarId]?.busy ?? [];
+  return busy
+    .filter((b) => b.start && b.end)
+    .map((b) => ({ start: b.start as string, end: b.end as string }));
+}
+
+/**
  * Delete an event from Google Calendar
  * Used when booking is cancelled
  */

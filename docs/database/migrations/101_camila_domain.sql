@@ -69,15 +69,16 @@ create index bookings_starts_at_idx on bookings (starts_at);
 create index bookings_manage_token_idx on bookings (manage_token);
 
 -- Anti double-booking: nenhum par de bookings ATIVOS pode sobrepor no tempo.
--- Ativo = confirmed, done, ou pending_confirmation ainda não expirado.
--- Hold expirado é ignorado via WHERE parcial; um job/limpeza opcional
--- pode marcar 'cancelled', mas o cálculo de slots já desconsidera expirados.
+-- Ativo = confirmed, done ou pending_confirmation (independente de expiração —
+-- o predicado do índice precisa ser IMMUTABLE, então não pode chamar now()).
+-- createBooking() expira holds vencidos (pending_confirmation → cancelled)
+-- antes de cada inserção, então um hold estourado deixa de contar aqui logo
+-- antes da próxima tentativa de reserva no mesmo horário.
 alter table bookings add constraint bookings_no_overlap
   exclude using gist (
     tstzrange(starts_at, ends_at) with &&
   ) where (
-    status in ('confirmed','done')
-    or (status = 'pending_confirmation' and hold_expires_at > now())
+    status in ('confirmed','done','pending_confirmation')
   );
 
 -- ─── ANTES & DEPOIS (galeria de resultados com consentimento) ────
@@ -125,7 +126,7 @@ create table promotions (
 -- ─── PLANOS HOME SPA ──────────────────────────────────────────
 create table home_spa_plans (
   id uuid primary key default uuid_generate_v4(),
-  name text not null,                              -- ex: "GOLD", "DIAMANTE"
+  name text not null unique,                       -- ex: "GOLD", "DIAMANTE"
   duration_min int not null,                       -- duração em minutos (ex: 60, 90)
   frequency_per_week int not null,                 -- frequência semanal (ex: 2)
   description text,                                -- descrição do plano
@@ -149,6 +150,18 @@ insert into settings (key, value) values
   on conflict (key) do nothing;
 
 -- ─── TRIGGER para updated_at ────────────────────────────────
+-- Função não herdada de um "schema base" (este repo não tem um) — definida
+-- aqui mesmo, idempotente via create or replace.
+create or replace function update_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
 create trigger bookings_updated_at
   before update on bookings
   for each row execute function update_updated_at();

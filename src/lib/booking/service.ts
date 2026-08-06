@@ -100,6 +100,17 @@ export async function createBooking(
     // Calculate hold expiry (30 minutes from now)
     const holdExpiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
 
+    // Expire stale holds first: the anti-double-booking EXCLUDE constraint
+    // can't check hold_expires_at itself (index predicates must be IMMUTABLE,
+    // now() isn't), so a hold past its expiry still blocks new bookings for
+    // the same slot until it's flipped to 'cancelled' here.
+    await (client
+      .from('bookings')
+      // @ts-expect-error Object type mismatch
+      .update({ status: 'cancelled' })
+      .eq('status', 'pending_confirmation')
+      .lte('hold_expires_at', new Date().toISOString()) as any);
+
     // Insert booking
     const { data: booking, error: bookingError } = await ((client
       .from('bookings')

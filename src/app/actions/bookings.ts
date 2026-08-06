@@ -9,7 +9,8 @@ import {
 } from '@/lib/booking/service';
 import { bookingDataSchema } from '@/lib/validations/booking';
 import { checkRateLimit } from '@/lib/security/rateLimit';
-import type { BookingResult, CancelBookingResult, RescheduleBookingResult, CreateBookingParams } from '@/types/booking';
+import { getGoogleBusyIntervals } from '@/lib/calendar/google';
+import type { BookingResult, CancelBookingResult, RescheduleBookingResult, CreateBookingParams, Slot } from '@/types/booking';
 
 /**
  * Get client IP from request headers
@@ -37,6 +38,57 @@ async function getClientIp(): Promise<string> {
 
   // Fallback to a generic identifier if we can't get the IP
   return 'unknown-client';
+}
+
+/**
+ * Server Action: List available slots for a service, respecting both the
+ * database (bookings/availability_rules/time_off) and any event Camila
+ * created directly in Google Calendar (outside the app) — e.g. a personal
+ * appointment blocked manually instead of via /admin/disponibilidade.
+ */
+export async function getAvailableSlotsAction(
+  serviceId: string,
+  from: string,
+  to: string
+): Promise<Slot[]> {
+  const client = await createClient();
+  if (!client) {
+    return [];
+  }
+
+  // @ts-expect-error Supabase types not fully available
+  const rpcResult = client.rpc('get_available_slots', {
+    p_service_id: serviceId,
+    p_from: from,
+    p_to: to,
+  });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data, error } = await (rpcResult as any);
+
+  if (error || !data) {
+    console.warn('Error fetching slots:', error);
+    return [];
+  }
+
+  const slots = data as Slot[];
+
+  // Google Calendar is best-effort: if not configured or unreachable, fall
+  // back to database-only slots instead of breaking the booking flow.
+  let busy: { start: string; end: string }[] = [];
+  try {
+    busy = await getGoogleBusyIntervals(from, to);
+  } catch (err) {
+    console.warn('Google Calendar freebusy unavailable, skipping:', err);
+    return slots;
+  }
+
+  return slots.filter((slot) => {
+    const slotStart = new Date(slot.slot_start).getTime();
+    const slotEnd = new Date(slot.slot_end).getTime();
+    return !busy.some(
+      (b) => slotStart < new Date(b.end).getTime() && slotEnd > new Date(b.start).getTime()
+    );
+  });
 }
 
 /**

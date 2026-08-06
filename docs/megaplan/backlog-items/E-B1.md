@@ -87,3 +87,17 @@ Runbook completo (dois clientes, mesmo horário → erro `23P01`, evento tentati
 3. Execução manual dos cenários descritos na seção "Verificação" do plano em `C:\Users\felps\.claude\plans\hoje-temos-um-mega-misty-pine.md`
 
 Nota: Código está pronto para esses cenários; apenas as validações com dados reais e integração end-to-end não podem ser automatizadas nesta sessão.
+
+### Adição pós-revisão (2026-08-06) — sincronização reversa do Google Agenda
+Lacuna identificada: o espelhamento original era de mão única (banco → Google Agenda);
+um evento criado manualmente por Camila direto no Google Agenda (fora do app) não
+bloqueava o horário para clientes em `/agendar`. Adicionado `getGoogleBusyIntervals()`
+em `src/lib/calendar/google.ts` (usa `calendar.freebusy.query`) e nova Server Action
+`getAvailableSlotsAction()` em `src/app/actions/bookings.ts`, que combina os slots do
+RPC `get_available_slots` com os intervalos ocupados do Google Agenda antes de devolver
+ao cliente — se o Google Agenda estiver indisponível/não configurado, degrada para os
+slots só do banco (não quebra o fluxo). `AgendarFlow.tsx` foi migrado de chamar
+`supabase.rpc` direto do client para essa Server Action (necessário porque a
+Service Account do Google é server-only). `npm run build`, `npm test` (157 testes) e
+`npm run lint` verdes. Verificação end-to-end com evento real no Google Agenda ainda
+pendente de credenciais reais, mesma ressalva já registrada acima.
