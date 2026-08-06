@@ -1,11 +1,11 @@
 import Link from "next/link";
-import ArchFrame from "@/components/ui/ArchFrame";
 import ArchDivider from "@/components/ui/ArchDivider";
 import SignatureCurve from "@/components/ui/SignatureCurve";
 import ResponsivePicture from "@/components/ui/ResponsivePicture";
 import MagneticButton from "@/components/ui/MagneticButton";
 import SectionNumeral from "@/components/ui/SectionNumeral";
 import PullQuote from "@/components/ui/PullQuote";
+import StatBand from "@/components/ui/StatBand";
 import { LayerReveal, StaggerGroup } from "@/components/ui/MotionPrimitives";
 import { getTestimonials } from "@/lib/supabase/queries";
 
@@ -45,54 +45,63 @@ export default async function Home() {
   const testimonials = await getTestimonials();
   return (
     <main className="flex flex-1 flex-col">
-      {/* Hero */}
-      <section className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-6 py-16 md:grid-cols-2 md:py-24">
-        <LayerReveal>
-          <p className="font-body text-sm uppercase tracking-[0.2em] text-sage-600">
-            Método Renata França · Pupila Premium
-          </p>
-          <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800 md:text-5xl">
-            Um refúgio de bem-estar, feito com técnica e cuidado genuíno.
-          </h1>
-          <p className="mt-6 max-w-md font-body text-base text-forest-800/80">
-            Eu sou a Camila Souza — mais de 10 anos dedicados à estética
-            corporal e facial, especialista em pré e pós-operatório, com
-            atendimento em clínica e no conforto do seu lar através do Home
-            Spa.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <MagneticButton
-              href={AGENDAR_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full bg-sage-600 px-6 py-3 font-body text-sm text-cream-50 transition-colors hover:bg-forest-800"
+      {/* Hero — foto de fundo com scrim lateral, texto sobre a imagem */}
+      <section className="relative min-h-[640px] w-full overflow-hidden md:min-h-[720px]">
+        <ResponsivePicture
+          basePath="/img/hero/hero-01"
+          alt="Retrato de Camila Souza"
+          className="absolute inset-0 h-full w-full object-cover"
+          priority
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to right, rgba(70,90,61,0.95) 0%, rgba(70,90,61,0.92) 40%, rgba(70,90,61,0.6) 62%, rgba(70,90,61,0.15) 100%)",
+          }}
+        />
+        <div className="relative mx-auto flex h-full max-w-6xl items-center px-6 py-24">
+          <LayerReveal className="max-w-md">
+            <p className="font-body text-sm uppercase tracking-[0.2em] text-caramel-500">
+              Método Renata França · Pupila Premium
+            </p>
+            <h1 className="mt-4 font-display text-4xl leading-tight text-cream-50 md:text-5xl">
+              Um refúgio de bem-estar, feito com técnica e cuidado genuíno.
+            </h1>
+            <p
+              className="mt-6 font-body text-lg font-medium text-cream-50"
+              style={{ textShadow: "0 2px 14px rgba(0,0,0,0.45)" }}
             >
-              Agendar sessão
-            </MagneticButton>
-            <Link
-              href="/servicos"
-              className="rounded-full border border-forest-800/20 px-6 py-3 font-body text-sm text-forest-800 transition-colors hover:border-sage-600 hover:text-sage-600"
-            >
-              Ver serviços
-            </Link>
-          </div>
-        </LayerReveal>
-
-        <LayerReveal delay={0.15}>
-          <ArchFrame className="mx-auto w-full max-w-sm">
-            <ResponsivePicture
-              basePath="/img/hero/hero-01"
-              alt="Retrato de Camila Souza"
-              className="h-[520px] w-full object-cover"
-              priority
-            />
-          </ArchFrame>
-        </LayerReveal>
+              Eu sou a Camila Souza — mais de 10 anos dedicados à estética
+              corporal e facial, especialista em pré e pós-operatório, com
+              atendimento em clínica e no conforto do seu lar através do Home
+              Spa.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <MagneticButton
+                href={AGENDAR_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full bg-caramel-500 px-6 py-3 font-body text-sm font-semibold text-forest-800 transition-colors hover:bg-cream-50"
+              >
+                Agendar sessão
+              </MagneticButton>
+              <Link
+                href="/servicos"
+                className="rounded-full border border-cream-50/50 px-6 py-3 font-body text-sm text-cream-50 transition-colors hover:border-cream-50 hover:bg-cream-50/10"
+              >
+                Ver serviços
+              </Link>
+            </div>
+          </LayerReveal>
+        </div>
       </section>
+
+      <StatBand />
 
       {/* Marquee de credenciais */}
       <section className="border-y border-sand-200 bg-sand-200/40 py-4">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-2 px-6 font-body text-xs uppercase tracking-[0.15em] text-forest-800/70">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-2 px-6 font-body text-xs uppercase tracking-[0.15em] text-forest-800/90">
           {CREDENTIALS.map((item) => (
             <span key={item}>{item}</span>
           ))}
@@ -116,13 +125,11 @@ export default async function Home() {
             </p>
           </div>
           <LayerReveal delay={0.1}>
-            <ArchFrame className="mx-auto w-full max-w-sm">
-              <ResponsivePicture
-                basePath="/img/hero/hero-02"
-                alt="Retrato de Camila Souza"
-                className="h-[420px] w-full object-cover"
-              />
-            </ArchFrame>
+            <ResponsivePicture
+              basePath="/img/hero/hero-02"
+              alt="Retrato de Camila Souza"
+              className="h-[420px] w-full rounded-2xl object-cover"
+            />
           </LayerReveal>
         </div>
       </section>
@@ -138,7 +145,7 @@ export default async function Home() {
               O Método Renata França
             </h2>
           </div>
-          <p className="mx-auto mt-3 max-w-xl text-center font-body text-sm text-forest-800/70">
+          <p className="mx-auto mt-3 max-w-xl text-center font-body text-sm text-forest-800/90">
             Técnica licenciada, reconhecida internacionalmente — aplicada por
             Camila com a certificação de Pupila Premium.
           </p>
@@ -153,7 +160,7 @@ export default async function Home() {
               <h3 className="font-display text-xl text-sage-600">
                 {technique.name}
               </h3>
-              <p className="mt-3 font-body text-sm text-forest-800/75">
+              <p className="mt-3 font-body text-sm text-forest-800/90">
                 {technique.description}
               </p>
             </div>
@@ -176,14 +183,12 @@ export default async function Home() {
       <section className="bg-forest-800 py-20 text-cream-50">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 md:grid-cols-2">
           <LayerReveal>
-            <ArchFrame className="mx-auto w-full max-w-sm">
-              <ResponsivePicture
-                basePath="/img/home-spa/home-spa-04"
-                alt="Ambiente de Home Spa preparado por Camila Souza"
-                widths={[640, 1280]}
-                className="h-[420px] w-full object-cover"
-              />
-            </ArchFrame>
+            <ResponsivePicture
+              basePath="/img/home-spa/home-spa-04"
+              alt="Ambiente de Home Spa preparado por Camila Souza"
+              widths={[640, 1280]}
+              className="h-[420px] w-full rounded-2xl object-cover"
+            />
           </LayerReveal>
 
           <LayerReveal delay={0.1}>
@@ -191,7 +196,7 @@ export default async function Home() {
             <h2 className="mt-4 font-display text-3xl leading-tight md:text-4xl">
               Um verdadeiro spa, dentro da sua casa.
             </h2>
-            <p className="mt-6 max-w-md font-body text-sm text-cream-50/80">
+            <p className="mt-6 max-w-md font-body text-sm text-cream-50/90">
               Levo comigo todo o material necessário para transformar seu
               espaço — você não precisa se preocupar com nada. Conforto,
               praticidade e o mesmo resultado da clínica, sem sair de casa.

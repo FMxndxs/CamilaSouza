@@ -99,16 +99,26 @@ export async function createBookingAction(
   params: CreateBookingParams
 ): Promise<BookingResult> {
   try {
-    // Rate limiting: max 5 bookings per IP per 10 minutes
+    // Rate limiting: max 5 bookings per 10 minutes, checado por IP e também por
+    // telefone/e-mail — sem isso, variar de IP bastava para contornar o limite.
     const clientIp = await getClientIp();
-    const rateLimitCheck = checkRateLimit(clientIp, 5, 10 * 60 * 1000);
+    const identifiers = [clientIp];
+    if (params.customer_phone) {
+      identifiers.push(`phone:${params.customer_phone.replace(/\D/g, '')}`);
+    }
+    if (params.customer_email) {
+      identifiers.push(`email:${params.customer_email.trim().toLowerCase()}`);
+    }
 
-    if (!rateLimitCheck.allowed) {
-      const retryAfter = rateLimitCheck.retryAfterSeconds || 600;
-      return {
-        success: false,
-        error: `Muitas tentativas de agendamento. Tente novamente em ${retryAfter} segundos ou fale direto pelo WhatsApp.`,
-      };
+    for (const identifier of identifiers) {
+      const rateLimitCheck = checkRateLimit(identifier, 5, 10 * 60 * 1000);
+      if (!rateLimitCheck.allowed) {
+        const retryAfter = rateLimitCheck.retryAfterSeconds || 600;
+        return {
+          success: false,
+          error: `Muitas tentativas de agendamento. Tente novamente em ${retryAfter} segundos ou fale direto pelo WhatsApp.`,
+        };
+      }
     }
 
     // Check if Supabase is configured

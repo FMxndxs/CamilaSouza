@@ -1,7 +1,12 @@
 /**
  * Simple in-memory rate limiter using a sliding window approach.
  * Good for single-instance apps (no Redis needed).
- * Tracks requests per identifier (IP address) and enforces max requests within a time window.
+ * Tracks requests per identifier (IP address, phone, or email) and enforces
+ * max requests within a time window.
+ *
+ * ponytail: in-memory Map — resets on redeploy and doesn't cross serverless
+ * instances. Fine for a single-esthetician booking volume; upgrade to
+ * Upstash/Redis if this ever runs multi-instance in production.
  */
 
 interface RateLimitEntry {

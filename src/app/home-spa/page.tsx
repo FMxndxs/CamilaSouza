@@ -201,10 +201,41 @@ export default async function HomeSpaPage() {
 
       <ArchDivider className="mx-auto max-w-4xl px-6" />
 
+      {/* Como é feita a montagem — organização e equipamentos no lar do cliente */}
+      <section className="mx-auto w-full max-w-6xl px-6 py-20">
+        <LayerReveal className="mb-4 text-center">
+          <SectionNumeral n={2} label="Bastidores" />
+          <h2 className="mt-4 font-display text-4xl text-forest-800">
+            Como monto o seu Home Spa
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl font-body text-base text-forest-800/90">
+            Levo e organizo cada equipamento e produto no conforto da sua
+            casa — o mesmo padrão e cuidado da clínica, sem que você precise
+            se preocupar com nada.
+          </p>
+        </LayerReveal>
+        <StaggerGroup className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {["home-spa-08", "home-spa-02", "home-spa-03", "home-spa-05"].map(
+            (basename) => (
+              <ResponsivePicture
+                key={basename}
+                basePath={`/img/home-spa/${basename}`}
+                alt="Organização e montagem do Home Spa — foto provisória"
+                widths={[640, 1280]}
+                className="h-[280px] w-full rounded-2xl object-cover"
+              />
+            ),
+          )}
+        </StaggerGroup>
+        <p className="mt-3 text-center font-body text-xs uppercase tracking-[0.1em] text-forest-800/60">
+          Fotos provisórias — substituir por fotos reais da montagem
+        </p>
+      </section>
+
       {/* Vantagens redesenhadas */}
       <section className="mx-auto w-full max-w-6xl px-6 py-20">
         <LayerReveal className="mb-12">
-          <SectionNumeral n={2} label="Por que escolher o Home Spa" />
+          <SectionNumeral n={3} label="Por que escolher o Home Spa" />
           <h2 className="mt-4 font-display text-4xl text-forest-800">
             Benefícios pensados em você
           </h2>
@@ -227,7 +258,7 @@ export default async function HomeSpaPage() {
                 <h3 className="mt-4 font-display text-xl text-forest-800">
                   {benefit.title}
                 </h3>
-                <p className="mt-2 text-center font-body text-sm text-forest-800/70">
+                <p className="mt-2 text-center font-body text-sm text-forest-800/90">
                   {benefit.description}
                 </p>
               </div>
@@ -240,11 +271,11 @@ export default async function HomeSpaPage() {
       <section className="w-full bg-gradient-to-b from-forest-800 to-forest-800/95 py-20 text-cream-50">
         <div className="mx-auto max-w-6xl px-6">
           <LayerReveal className="mb-12 text-center">
-            <SectionNumeral n={3} />
+            <SectionNumeral n={4} />
             <h2 className="mt-4 font-display text-4xl">
               Escolha seu plano
             </h2>
-            <p className="mt-4 font-body text-base text-cream-50/80">
+            <p className="mt-4 font-body text-base text-cream-50/90">
               Dois caminhos para uma vida melhor
             </p>
           </LayerReveal>
@@ -252,55 +283,47 @@ export default async function HomeSpaPage() {
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             {plans.map((plan, index) => {
               const isGold = plan.name === "GOLD";
-              const borderColor = isGold
-                ? "border-caramel-500/30"
-                : "border-sage-600/30";
-              const bgGradient = isGold
-                ? "from-caramel-500/10 to-transparent"
-                : "from-sage-600/10 to-transparent";
+              const accentColor = isGold ? "text-caramel-500" : "text-sage-600";
               const badgeClasses = isGold
                 ? "text-caramel-500 bg-caramel-500/10"
                 : "text-sage-600 bg-sage-600/10";
-              const wordmarkColor = isGold ? "text-caramel-500" : "text-sage-600";
               const bulletColor = isGold ? "text-caramel-500" : "text-sage-600";
 
               return (
                 <LayerReveal key={plan.id} delay={index * 0.1}>
-                  <div
-                    className={`group flex flex-col rounded-3xl border ${borderColor} bg-gradient-to-br ${bgGradient} p-8 transition-all hover:shadow-2xl md:p-10`}
-                  >
+                  <div className="group flex flex-col rounded-3xl bg-cream-50 p-8 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)] transition-all hover:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.45)] md:p-10">
                     <div
                       className={`inline-block w-fit rounded-full px-4 py-2 text-xs uppercase tracking-[0.15em] ${badgeClasses}`}
                     >
-                      <p className={`font-wordmark ${wordmarkColor}`}>
+                      <p className={`font-wordmark ${accentColor}`}>
                         {plan.name}
                       </p>
                     </div>
 
                     <div className="mt-6 space-y-3">
                       <div>
-                        <p className="font-body text-xs uppercase tracking-[0.1em] text-cream-50/60">
+                        <p className="font-body text-xs uppercase tracking-[0.1em] text-forest-800/70">
                           Duração por sessão
                         </p>
-                        <p className="mt-1 font-display text-2xl text-cream-50">
+                        <p className="mt-1 font-display text-2xl text-forest-800">
                           {plan.duration_min} min
                         </p>
                       </div>
                       <div>
-                        <p className="font-body text-xs uppercase tracking-[0.1em] text-cream-50/60">
+                        <p className="font-body text-xs uppercase tracking-[0.1em] text-forest-800/70">
                           Frequência semanal
                         </p>
-                        <p className="mt-1 font-display text-2xl text-cream-50">
+                        <p className="mt-1 font-display text-2xl text-forest-800">
                           {plan.frequency_per_week}x/sem
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-8 space-y-2 border-t border-cream-50/10 pt-8">
-                      <p className="font-body text-xs uppercase tracking-[0.1em] text-cream-50/60">
+                    <div className="mt-8 space-y-2 border-t border-forest-800/10 pt-8">
+                      <p className="font-body text-xs uppercase tracking-[0.1em] text-forest-800/70">
                         O que inclui:
                       </p>
-                      <ul className="space-y-2 text-sm text-cream-50/85">
+                      <ul className="space-y-2 text-sm text-forest-800/90">
                         {isGold ? (
                           <>
                             <li className="flex items-start gap-2">
@@ -371,7 +394,7 @@ export default async function HomeSpaPage() {
             })}
           </div>
 
-          <p className="mt-10 text-center font-body text-xs text-cream-50/50">
+          <p className="mt-10 text-center font-body text-xs text-cream-50/85">
             Valores sob consulta — entre em contato para conhecer as
             possibilidades de cada plano
           </p>
@@ -391,7 +414,7 @@ export default async function HomeSpaPage() {
       <section className="w-full bg-forest-800/5 px-6 py-20">
         <div className="mx-auto max-w-6xl">
           <LayerReveal className="mb-12">
-            <SectionNumeral n={4} label="Galeria" />
+            <SectionNumeral n={5} label="Galeria" />
             <h2 className="mt-4 font-display text-4xl text-forest-800">
               Momentos do Home Spa
             </h2>
@@ -407,11 +430,11 @@ export default async function HomeSpaPage() {
       {/* Área de atendimento + CTA final */}
       <section className="mx-auto w-full max-w-4xl px-6 py-20">
         <LayerReveal className="mb-12 text-center">
-          <SectionNumeral n={5} label="Área de atendimento" />
+          <SectionNumeral n={6} label="Área de atendimento" />
           <h2 className="mt-4 font-display text-3xl text-forest-800">
             Pronto para começar?
           </h2>
-          <p className="mx-auto mt-4 max-w-md font-body text-base text-forest-800/75">
+          <p className="mx-auto mt-4 max-w-md font-body text-base text-forest-800/90">
             Atendo Home Spa em São José dos Campos e Jacareí — SP. Trago
             comigo todo o conforto e profissionalismo que você merece.
           </p>

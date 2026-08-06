@@ -3,18 +3,12 @@
 
 import { useEffect, useState } from 'react'
 import { getBookings, updateBookingStatus } from '@/lib/admin/actions'
-import { Calendar, AlertCircle } from 'lucide-react'
+import { Calendar, AlertCircle, List, CalendarDays } from 'lucide-react'
 import { buildCustomerConfirmationMessage } from '@/lib/utils/whatsapp'
+import { AdminCalendar } from '@/components/admin/AdminCalendar'
+import { STATUS_LABELS, STATUS_BADGE_COLORS } from '@/lib/booking/statusLabels'
 
 type Booking = any
-
-const STATUS_LABELS: Record<string, string> = {
-  pending_confirmation: 'Aguardando Confirmação',
-  confirmed: 'Confirmado',
-  cancelled: 'Cancelado',
-  no_show: 'Não Compareceu',
-  done: 'Concluído',
-}
 
 const STATUS_COLORS: Record<string, string> = {
   pending_confirmation: 'bg-yellow-50 border-yellow-200',
@@ -24,19 +18,12 @@ const STATUS_COLORS: Record<string, string> = {
   done: 'bg-blue-50 border-blue-200',
 }
 
-const STATUS_BADGE_COLORS: Record<string, string> = {
-  pending_confirmation: 'bg-yellow-100 text-yellow-800',
-  confirmed: 'bg-green-100 text-green-800',
-  cancelled: 'bg-red-100 text-red-800',
-  no_show: 'bg-orange-100 text-orange-800',
-  done: 'bg-blue-100 text-blue-800',
-}
-
 export default function AgendaPage() {
   const [bookings, setBookings] = useState<Booking[]>([])
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [layout, setLayout] = useState<'list' | 'calendar'>('list')
 
   const filteredBookings = selectedStatus
     ? bookings.filter(b => b.status === selectedStatus)
@@ -92,11 +79,43 @@ export default function AgendaPage() {
 
   return (
     <div>
-      <div className="flex items-center gap-3 mb-6">
-        <Calendar className="w-8 h-8 text-caramel-500" />
-        <h1 className="text-3xl font-bold text-forest-800">Agenda</h1>
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-3">
+          <Calendar className="w-8 h-8 text-caramel-500" />
+          <h1 className="text-3xl font-bold text-forest-800">Agenda</h1>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setLayout('list')}
+            aria-pressed={layout === 'list'}
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+              layout === 'list' ? 'bg-caramel-500 text-white' : 'bg-sand-200 text-forest-800 hover:bg-sand-300'
+            }`}
+          >
+            <List className="w-4 h-4" /> Lista
+          </button>
+          <button
+            onClick={() => setLayout('calendar')}
+            aria-pressed={layout === 'calendar'}
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+              layout === 'calendar' ? 'bg-caramel-500 text-white' : 'bg-sand-200 text-forest-800 hover:bg-sand-300'
+            }`}
+          >
+            <CalendarDays className="w-4 h-4" /> Calendário
+          </button>
+        </div>
       </div>
 
+      {layout === 'calendar' ? (
+        <div className="rounded-xl border border-sage-200 bg-white p-4">
+          <AdminCalendar
+            bookings={bookings}
+            onStatusChange={handleStatusChange}
+            onNotify={handleNotifyCustomer}
+          />
+        </div>
+      ) : (
+        <>
       {/* Filtros */}
       <div className="mb-6 flex flex-wrap gap-2">
         <button
@@ -223,6 +242,8 @@ export default function AgendaPage() {
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   )
 }

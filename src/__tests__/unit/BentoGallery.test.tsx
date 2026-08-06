@@ -34,18 +34,6 @@ jest.mock("@/components/ui/ResponsivePicture", () => {
   };
 });
 
-jest.mock("@/components/ui/ArchFrame", () => {
-  return function ArchFrame({
-    children,
-    className,
-  }: {
-    children: React.ReactNode;
-    className?: string;
-  }) {
-    return <div className={className}>{children}</div>;
-  };
-});
-
 jest.mock("@/components/ui/Lightbox", () => {
   return function Lightbox({
     openIndex,

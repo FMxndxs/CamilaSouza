@@ -1,10 +1,7 @@
 import Link from "next/link";
 import MagneticButton from "@/components/ui/MagneticButton";
-
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "5512988578076";
-const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  "Olá, Camila! Gostaria de agendar um horário.",
-)}`;
+import Logo from "@/components/ui/Logo";
+import UserMenu from "./UserMenu";
 
 const NAV_LINKS = [
   { href: "/sobre", label: "Sobre" },
@@ -19,14 +16,11 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-sand-200/60 bg-cream-50/90 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link
-          href="/"
-          className="font-wordmark text-xl uppercase tracking-[0.18em] text-forest-800"
-        >
-          Camila Souza
+        <Link href="/" aria-label="Camila Souza — página inicial">
+          <Logo tone="dark" iconSize={36} hideSubtitle />
         </Link>
 
-        <nav className="hidden items-center gap-8 text-sm font-body text-forest-800/80 md:flex">
+        <nav className="hidden items-center gap-8 text-sm font-body text-forest-800/90 md:flex">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
@@ -38,15 +32,16 @@ export default function Header() {
           ))}
         </nav>
 
-        <MagneticButton
-          href={WHATSAPP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          strength={8}
-          className="rounded-full bg-sage-600 px-5 py-2 text-sm font-body text-cream-50 transition-colors hover:bg-forest-800"
-        >
-          Agendar
-        </MagneticButton>
+        <div className="flex items-center gap-6">
+          <UserMenu />
+          <MagneticButton
+            href="/agendar"
+            strength={8}
+            className="rounded-full bg-sage-600 px-5 py-2 text-sm font-body text-cream-50 transition-colors hover:bg-forest-800"
+          >
+            Agendar
+          </MagneticButton>
+        </div>
       </div>
     </header>
   );

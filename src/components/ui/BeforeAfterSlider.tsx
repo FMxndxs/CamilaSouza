@@ -73,15 +73,15 @@ export default function BeforeAfterSlider({
     <div className="space-y-4">
       <div
         ref={containerRef}
-        className="group relative w-full overflow-hidden"
-        style={{ borderRadius: "50% 50% 0 0 / 26% 26% 0 0" }}
+        className="group relative h-96 w-full overflow-hidden rounded-2xl"
       >
         {/* After image (base) */}
         <Image
           src={imageAfter}
           alt={alt}
           fill
-          className="h-96 w-full object-cover"
+          sizes="(min-width: 768px) 700px, 100vw"
+          className="object-cover"
         />
 
         {/* Before image (overlay with clip-path) */}
@@ -89,7 +89,8 @@ export default function BeforeAfterSlider({
           src={imageBefore}
           alt={`${alt} - before`}
           fill
-          className="absolute inset-0 h-96 w-full object-cover"
+          sizes="(min-width: 768px) 700px, 100vw"
+          className="absolute inset-0 object-cover"
           style={{
             clipPath: `inset(0 ${100 - position}% 0 0)`,
           }}
@@ -151,7 +152,7 @@ export default function BeforeAfterSlider({
             </p>
           )}
           {caption && (
-            <p className="font-body text-sm text-forest-800/80">{caption}</p>
+            <p className="font-body text-sm text-forest-800/90">{caption}</p>
           )}
         </div>
       )}

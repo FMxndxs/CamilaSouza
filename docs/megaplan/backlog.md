@@ -34,3 +34,14 @@ Notes section. Don't leave it `in-progress` — mark it `done` and list the drif
 | F-B1 | Painel administrativo completo | review | claude | 0-B2, A-B1, C-B1, D-B1, E-B1 | [F-B1.md](backlog-items/F-B1.md) |
 | G-B1 | Endurecimento (LGPD/segurança) + preparação para deploy | review | claude | 0-B2, A-B1, B-B1, C-B1, D-B1, E-B1, F-B1 | [G-B1.md](backlog-items/G-B1.md) |
 | H-B1 | Overhaul criativo e visual (fotos, Home Spa, interatividade) | review | claude | 0-B3, A-B1, B-B1, C-B1, D-B1, D-B2 | [H-B1.md](backlog-items/H-B1.md) |
+| I-B1 | Tabela `profiles` + trigger + RLS + `bookings.user_id` | review | claude | — | [I-B1.md](backlog-items/I-B1.md) |
+| I-B2 | Estender `AuthContext` — perfil, admin, cadastro, reset de senha | review | claude | I-B1 | [I-B2.md](backlog-items/I-B2.md) |
+| I-B3 | UI de cadastro/login (portada de imagination3D, re-estilizada) | review | claude | I-B2 | [I-B3.md](backlog-items/I-B3.md) |
+| I-B4 | `UserMenu` no Header + corrigir botão "Agendar" | review | claude | I-B3 | [I-B4.md](backlog-items/I-B4.md) |
+| I-B5 | Gate de admin server-side (`src/middleware.ts`) | review | claude | I-B1 | [I-B5.md](backlog-items/I-B5.md) |
+| I-B6 | Pré-preencher wizard de agendamento para logada | review | claude | I-B1, I-B2 | [I-B6.md](backlog-items/I-B6.md) |
+| I-B7 | Preço no wizard + aviso de confirmação de pagamento | review | claude | I-B6 | [I-B7.md](backlog-items/I-B7.md) |
+| I-B8 | Home Spa — checagem branda de região | review | claude | I-B7 | [I-B8.md](backlog-items/I-B8.md) |
+| I-B9 | Página "Meus agendamentos" | review | claude | I-B1, I-B2 | [I-B9.md](backlog-items/I-B9.md) |
+| I-B10 | Rate-limit por telefone/e-mail no agendamento | review | claude | — | [I-B10.md](backlog-items/I-B10.md) |
+| I-B11 | Calendário visual dia/semana/mês no admin | review | claude | — | [I-B11.md](backlog-items/I-B11.md) |

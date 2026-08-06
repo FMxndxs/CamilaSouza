@@ -29,6 +29,7 @@ export interface Booking {
   hold_expires_at?: string;
   gcal_event_id?: string;
   manage_token?: string;
+  user_id?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -53,6 +54,7 @@ export interface CreateBookingParams {
   notes?: string;
   location: 'clinic' | 'home_spa';
   address?: HomeSpaPlan | null;
+  user_id?: string; // vincula o booking a uma conta de cliente logada (opcional — guest não tem)
 }
 
 export interface BookingResult {

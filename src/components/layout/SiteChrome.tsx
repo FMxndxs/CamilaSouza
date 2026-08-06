@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import Header from "./Header";
 import Footer from "./Footer";
+import { AuthProvider } from "@/lib/context/AuthContext";
+import { AuthModalProvider } from "@/components/auth/AuthModalProvider";
 
 interface SiteChromeProps {
   children: ReactNode;
@@ -23,10 +25,11 @@ export default function SiteChrome({ children }: SiteChromeProps) {
   }
 
   return (
-    <>
+    <AuthProvider>
       <Header />
       {children}
       <Footer />
-    </>
+      <AuthModalProvider />
+    </AuthProvider>
   );
 }

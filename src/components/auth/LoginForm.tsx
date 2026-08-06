@@ -5,12 +5,14 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { loginSchema, type LoginFormData } from '@/lib/validations/auth'
 import { useAuth } from '@/hooks/useAuth'
+import { mapAuthError } from '@/lib/utils/authErrors'
 
 export interface LoginFormProps {
   onSuccess: () => void
+  onForgotPassword?: () => void
 }
 
-export function LoginForm({ onSuccess }: LoginFormProps) {
+export function LoginForm({ onSuccess, onForgotPassword }: LoginFormProps) {
   const { signIn } = useAuth()
   const [serverError, setServerError] = useState<string | null>(null)
 
@@ -24,7 +26,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     setServerError(null)
     const { error } = await signIn(data.email, data.password)
     if (error) {
-      setServerError(error)
+      setServerError(mapAuthError(error, 'login'))
       return
     }
     onSuccess()
@@ -43,7 +45,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           placeholder="seu@email.com"
           autoComplete="email"
           {...register('email')}
-          className="w-full px-4 py-2.5 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500 focus:border-transparent transition-all"
+          className="w-full px-4 py-2.5 border border-sand-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500 focus:border-transparent transition-all"
         />
         {errors.email && (
           <p role="alert" className="text-red-600 text-xs mt-1">{errors.email.message}</p>
@@ -61,7 +63,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           placeholder="••••••••"
           autoComplete="current-password"
           {...register('password')}
-          className="w-full px-4 py-2.5 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500 focus:border-transparent transition-all"
+          className="w-full px-4 py-2.5 border border-sand-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500 focus:border-transparent transition-all"
         />
         {errors.password && (
           <p role="alert" className="text-red-600 text-xs mt-1">{errors.password.message}</p>
@@ -79,10 +81,22 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full flex items-center justify-center gap-2 bg-caramel-500 hover:bg-caramel-600 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg transition-colors text-sm"
+        className="w-full flex items-center justify-center gap-2 rounded-full bg-sage-600 py-3 font-body text-sm text-cream-50 transition-colors hover:bg-forest-800 disabled:opacity-60"
       >
         {isSubmitting ? 'Entrando...' : 'Entrar'}
       </button>
+
+      {onForgotPassword && (
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={onForgotPassword}
+            className="font-body text-xs text-sage-600 transition-colors hover:text-forest-800"
+          >
+            Esqueceu a senha?
+          </button>
+        </div>
+      )}
     </form>
   )
 }

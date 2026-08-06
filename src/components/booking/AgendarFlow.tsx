@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { LayerReveal } from '@/components/ui/MotionPrimitives';
 import { createBookingAction, getAvailableSlotsAction } from '@/app/actions/bookings';
 import { buildBookingWhatsAppUrl } from '@/lib/utils/whatsapp';
+import { useAuth } from '@/hooks/useAuth';
+import { isInServiceArea } from '@/lib/booking/serviceArea';
 import type { Slot } from '@/types/booking';
 import type { Service } from '@/types/domain';
 import { bookingFormSchema } from '@/lib/validations/booking';
@@ -39,12 +41,20 @@ const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent
 )}`;
 
 export function AgendarFlow({ services }: AgendarFlowProps) {
+  const { user, profile } = useAuth();
   const [step, setStep] = useState<Step>(1);
   const [formData, setFormData] = useState<FormData>({});
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
+
+  // Valores da cliente logada usados como preenchimento inicial dos campos do
+  // passo 4 — derivados a cada render (não gravados em formData) para que ela
+  // ainda possa apagar/editar livremente sem o valor "voltar".
+  const defaultCustomerName = profile ? `${profile.first_name} ${profile.last_name}`.trim() : '';
+  const defaultCustomerPhone = profile?.phone || '';
+  const defaultCustomerEmail = user?.email || '';
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -141,7 +151,11 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         return;
       }
 
-      if (!formData.service_id || !formData.starts_at || !formData.customer_name || !formData.customer_phone || !formData.location) {
+      const customerName = formData.customer_name ?? defaultCustomerName;
+      const customerPhone = formData.customer_phone ?? defaultCustomerPhone;
+      const customerEmail = formData.customer_email ?? defaultCustomerEmail;
+
+      if (!formData.service_id || !formData.starts_at || !customerName || !customerPhone || !formData.location) {
         setError('Preencha todos os campos obrigatórios');
         return;
       }
@@ -150,9 +164,9 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
       const validationData: BookingFormData = {
         service_id: formData.service_id,
         starts_at: formData.starts_at,
-        customer_name: formData.customer_name,
-        customer_phone: formData.customer_phone,
-        customer_email: formData.customer_email,
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        customer_email: customerEmail,
         notes: formData.notes,
         location: formData.location,
         address:
@@ -170,7 +184,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
       const validated = bookingFormSchema.parse(validationData);
 
       // Create booking
-      const result = await createBookingAction(validated);
+      const result = await createBookingAction({ ...validated, user_id: user?.id });
 
       if (!result.success) {
         setError(result.error || 'Erro ao criar agendamento');
@@ -187,6 +201,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         customerPhone: validated.customer_phone,
         notes: validated.notes,
         manageToken: result.token!,
+        price: selectedService?.price_from ?? null,
       });
 
       // Redirect to WhatsApp with pre-filled message
@@ -223,7 +238,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
           <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
             Agendar Horário
           </h1>
-          <p className="mt-6 font-body text-base text-forest-800/80">
+          <p className="mt-6 font-body text-base text-forest-800/90">
             Agendamento online temporariamente indisponível neste momento. Fale direto com
             Camila pelo WhatsApp para agendar.
           </p>
@@ -265,7 +280,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         {/* Step 1: Service Selection */}
         {step === 1 && (
           <div className="mt-10 space-y-4">
-            <p className="font-body text-sm text-forest-800/70">Qual serviço você deseja?</p>
+            <p className="font-body text-sm text-forest-800/90">Qual serviço você deseja?</p>
             <div className="space-y-2">
               {services.map((service) => (
                 <button
@@ -282,7 +297,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                 >
                   <p className="font-semibold text-forest-800">{service.name}</p>
                   {service.description && (
-                    <p className="mt-1 text-sm text-forest-800/70">{service.description}</p>
+                    <p className="mt-1 text-sm text-forest-800/90">{service.description}</p>
                   )}
                 </button>
               ))}
@@ -293,7 +308,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         {/* Step 2: Location Selection */}
         {step === 2 && (
           <div className="mt-10 space-y-6">
-            <p className="font-body text-sm text-forest-800/70">Onde você prefere o atendimento?</p>
+            <p className="font-body text-sm text-forest-800/90">Onde você prefere o atendimento?</p>
             <div className="space-y-3">
               <button
                 onClick={() => {
@@ -307,7 +322,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                 }`}
               >
                 <p className="font-semibold text-forest-800">🏥 Clínica</p>
-                <p className="mt-1 text-sm text-forest-800/70">
+                <p className="mt-1 text-sm text-forest-800/90">
                   Atendimento em nossa clínica em São José dos Campos
                 </p>
               </button>
@@ -325,7 +340,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                   }`}
                 >
                   <p className="font-semibold text-forest-800">🏡 Home Spa</p>
-                  <p className="mt-1 text-sm text-forest-800/70">
+                  <p className="mt-1 text-sm text-forest-800/90">
                     Atendimento em sua casa (exclusivo para este serviço)
                   </p>
                 </button>
@@ -386,6 +401,24 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                   }
                   className="w-full rounded border border-sand-200 px-4 py-2 font-body text-sm focus:border-sage-600 focus:outline-none"
                 />
+
+                {formData.address?.city && !isInServiceArea(formData.address.city) && (
+                  <div className="rounded-lg border border-caramel-500/30 bg-caramel-500/10 p-4">
+                    <p className="font-body text-xs text-forest-800">
+                      Atendemos Home Spa em São José dos Campos e Jacareí. {formData.address.city}{' '}
+                      pode ficar fora da área — combine com Camila pelo{' '}
+                      <a
+                        href={WHATSAPP_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sage-600 underline hover:text-forest-800"
+                      >
+                        WhatsApp
+                      </a>
+                      . Você ainda pode continuar o agendamento normalmente.
+                    </p>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -395,12 +428,12 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         {step === 3 && (
           <div className="mt-10 space-y-4">
             {slotsLoading ? (
-              <p className="font-body text-center text-sm text-forest-800/70">
+              <p className="font-body text-center text-sm text-forest-800/90">
                 Carregando horários disponíveis...
               </p>
             ) : slots.length === 0 ? (
               <div className="rounded-lg border border-sand-200 bg-sand-200/20 p-6 text-center">
-                <p className="font-body text-sm text-forest-800/70">
+                <p className="font-body text-sm text-forest-800/90">
                   Nenhum horário disponível para o próximo período. Fale com Camila pelo WhatsApp.
                 </p>
                 <a
@@ -414,7 +447,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
               </div>
             ) : (
               <div>
-                <p className="font-body text-sm text-forest-800/70">Escolha uma data e hora:</p>
+                <p className="font-body text-sm text-forest-800/90">Escolha uma data e hora:</p>
                 <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {slots.slice(0, 18).map((slot, idx) => (
                     <button
@@ -441,13 +474,23 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         {/* Step 4: Customer Data */}
         {step === 4 && (
           <div className="mt-10 space-y-4">
-            <p className="font-body text-sm text-forest-800/70">
+            <div className="rounded-lg border border-sand-200 bg-sand-200/20 p-4">
+              <p className="font-body text-sm text-forest-800">
+                {selectedService?.name}
+                {' — '}
+                {typeof selectedService?.price_from === 'number'
+                  ? `a partir de R$ ${selectedService.price_from.toFixed(2).replace('.', ',')}`
+                  : 'Sob consulta'}
+              </p>
+            </div>
+
+            <p className="font-body text-sm text-forest-800/90">
               Preencha seus dados para completar o agendamento:
             </p>
             <input
               type="text"
               placeholder="Seu nome completo"
-              value={formData.customer_name || ''}
+              value={formData.customer_name ?? defaultCustomerName}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, customer_name: e.target.value }))
               }
@@ -456,7 +499,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
             <input
               type="tel"
               placeholder="Seu telefone (WhatsApp)"
-              value={formData.customer_phone || ''}
+              value={formData.customer_phone ?? defaultCustomerPhone}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, customer_phone: e.target.value }))
               }
@@ -465,7 +508,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
             <input
               type="email"
               placeholder="Seu e-mail (opcional)"
-              value={formData.customer_email || ''}
+              value={formData.customer_email ?? defaultCustomerEmail}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, customer_email: e.target.value }))
               }
@@ -500,10 +543,18 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
               aria-hidden="true"
             />
 
-            <p className="font-body text-xs text-forest-800/60">
+            <p className="font-body text-xs text-forest-800/90">
               💡 Observação: não inclua dados sensíveis de saúde aqui. Você pode detalhar isso
               diretamente com Camila no WhatsApp.
             </p>
+
+            <div className="rounded-lg border border-caramel-500/30 bg-caramel-500/10 p-4">
+              <p className="font-body text-xs text-forest-800">
+                Seu horário ficará reservado por 30 minutos. O agendamento fica{' '}
+                <strong>aguardando confirmação de pagamento</strong> — assim que Camila confirmar
+                o Pix, você recebe a confirmação pelo WhatsApp.
+              </p>
+            </div>
           </div>
         )}
 
@@ -540,7 +591,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
 
         {/* Alternative WhatsApp CTA */}
         <div className="mt-8 text-center">
-          <p className="font-body text-xs text-forest-800/60">
+          <p className="font-body text-xs text-forest-800/90">
             Prefere agendar pelo WhatsApp?{' '}
             <a
               href={WHATSAPP_URL}

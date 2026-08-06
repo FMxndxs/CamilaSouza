@@ -71,7 +71,7 @@ export default function RitualScroll({ steps, className = "" }: RitualScrollProp
               <p className="font-wordmark text-sm uppercase tracking-[0.2em] text-caramel-500">
                 {step.number} — {step.title}
               </p>
-              <p className="mt-3 font-body text-sm text-forest-800/75">
+              <p className="mt-3 font-body text-sm text-forest-800/90">
                 {step.description}
               </p>
             </div>

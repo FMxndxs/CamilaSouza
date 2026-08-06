@@ -56,14 +56,14 @@ export default async function ServiceDetailPage({
           </h1>
 
           {service.description && (
-            <p className="mt-6 font-body text-base text-forest-800/80">
+            <p className="mt-6 font-body text-base text-forest-800/90">
               {service.description}
             </p>
           )}
 
           <div className="mt-8 flex gap-4">
             <div className="text-center">
-              <p className="font-body text-xs uppercase tracking-widest text-forest-800/60">
+              <p className="font-body text-xs uppercase tracking-widest text-forest-800/90">
                 Duração
               </p>
               <p className="mt-2 font-display text-2xl text-sage-600">
@@ -73,7 +73,7 @@ export default async function ServiceDetailPage({
 
             {service.allows_home_spa && (
               <div className="border-l border-sand-200 pl-4">
-                <p className="font-body text-xs uppercase tracking-widest text-forest-800/60">
+                <p className="font-body text-xs uppercase tracking-widest text-forest-800/90">
                   Disponibilidade
                 </p>
                 <p className="mt-2 font-body text-sm text-sage-600">
@@ -99,7 +99,7 @@ export default async function ServiceDetailPage({
                   {service.indications.map((indication) => (
                     <li
                       key={indication}
-                      className="flex items-start gap-3 font-body text-sm text-forest-800/80"
+                      className="flex items-start gap-3 font-body text-sm text-forest-800/90"
                     >
                       <span className="mt-1 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-sage-600" />
                       {indication}
@@ -120,7 +120,7 @@ export default async function ServiceDetailPage({
                   {service.contraindications.map((contraindication) => (
                     <li
                       key={contraindication}
-                      className="flex items-start gap-3 font-body text-sm text-forest-800/80"
+                      className="flex items-start gap-3 font-body text-sm text-forest-800/90"
                     >
                       <span className="mt-1 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-caramel-500" />
                       {contraindication}
@@ -139,7 +139,7 @@ export default async function ServiceDetailPage({
             <h2 className="font-display text-3xl">
               Pronto para começar?
             </h2>
-            <p className="mt-4 font-body text-base text-cream-50/80">
+            <p className="mt-4 font-body text-base text-cream-50/90">
               Entre em contato pelo WhatsApp para agendar sua sessão de{" "}
               {service.name.toLowerCase()}.
             </p>

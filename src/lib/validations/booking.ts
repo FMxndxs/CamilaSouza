@@ -91,6 +91,7 @@ export const bookingDataSchema = z.object({
   notes: z.string().optional(),
   location: z.enum(['clinic', 'home_spa']),
   address: homeSpaPlanSchema.nullable().optional(),
+  user_id: z.string().uuid().optional(),
 });
 
 export type BookingData = z.infer<typeof bookingDataSchema>;

@@ -18,6 +18,11 @@ interface BuildBookingWhatsAppUrlParams {
   notes?: string;
   manageToken: string;
   siteUrl?: string;
+  price?: number | null;
+}
+
+function formatPriceBRL(price: number): string {
+  return `R$ ${price.toFixed(2).replace('.', ',')}`;
 }
 
 /**
@@ -76,6 +81,13 @@ export function buildBookingWhatsAppUrl(params: BuildBookingWhatsAppUrlParams): 
   if (params.notes && params.notes.trim()) {
     messageParts.push(`📝 Observações: ${params.notes}`);
   }
+
+  // Add price (when known) and the Pix payment instruction — pagamento é
+  // sempre offline/manual, o site nunca processa cobrança.
+  if (typeof params.price === 'number') {
+    messageParts.push(`💰 Valor: ${formatPriceBRL(params.price)}`);
+  }
+  messageParts.push('💳 Pagamento via Pix — envie o comprovante aqui para eu confirmar.');
 
   // Add management link
   messageParts.push('', `Gerenciar agendamento: ${manageUrl}`);

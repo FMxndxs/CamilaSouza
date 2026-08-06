@@ -77,6 +77,22 @@ document (pre) → red → green → blue → document (post) → COMPLETE
 - **Objectives**: Turnstile, rate limit, headers/CSP, `/privacidade` + `/termos`, SEO local, sitemap/robots/OG, deploy Vercel.
 - **Exit Criteria**: `/security-review` sem achado crítico; Lighthouse mobile ≥95 Performance+Acessibilidade.
 
+### Cycle I — Contas de cliente, UX de agendamento e agenda visual
+- **Status**: review (todos os 11 B-items em `review`; execução end-to-end contra
+  Supabase real ainda pendente, ver `project-setup-progress` na memória operacional)
+- **Objectives**: sistema de conta de cliente (cadastro com confirmação de e-mail, login,
+  reset de senha — portado de `FMxndxs/imagination3D` e re-estilizado na paleta Refúgio),
+  gate de admin server-side (`middleware.ts`), wizard `/agendar` pré-preenchido para
+  logada + preço + aviso de pagamento (Pix offline) + checagem branda de região para Home
+  Spa, página "Meus agendamentos", rate-limit por telefone/e-mail, e calendário visual
+  dia/semana/mês no admin. Plano completo em
+  `/Users/felipemendes/.claude/plans/na-tela-de-agendar-agile-valiant.md`.
+- **Exit Criteria**:
+  - Botão "Agendar" do Header leva ao wizard `/agendar`, não direto ao WhatsApp
+  - Cadastro/login funcionam de ponta a ponta com Supabase real (confirmação de e-mail)
+  - `/admin/*` bloqueado server-side para não-admin
+  - `/admin/agenda` com calendário visual funcional, mantendo a tabela existente
+
 ## Errata
 
 - 2026-08-05: Cycles A e B passaram a ser implementados diretamente pelo agente principal

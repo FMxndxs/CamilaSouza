@@ -44,6 +44,15 @@ export interface BeforeAfterItem {
   created_at?: string;
 }
 
+export interface UserProfile {
+  id: string;
+  first_name: string;
+  last_name: string;
+  phone: string;
+  address: Record<string, unknown> | null;
+  created_at: string;
+}
+
 export interface Testimonial {
   id: string;
   customer_name: string;

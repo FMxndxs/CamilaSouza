@@ -51,6 +51,26 @@ const GALLERY_ITEMS: GalleryItem[] = [
 
 const GALLERY_CATEGORIES = ["Atendimento", "Ambiente", "Retrato", "Detalhe"];
 
+// Placeholders exibidos apenas quando não há fotos reais de antes/depois
+// cadastradas (ver admin/antes-depois) — ocupam o espaço reservado até a
+// cliente enviar as fotos reais.
+const BEFORE_AFTER_PLACEHOLDERS = [
+  {
+    id: "placeholder-1",
+    image_before: "/img/resultados/resultados-09-1280w.webp",
+    image_after: "/img/resultados/resultados-20-1280w.webp",
+    caption: "Espaço reservado para foto real de cliente",
+    session_label: "Antes / Depois",
+  },
+  {
+    id: "placeholder-2",
+    image_before: "/img/resultados/resultados-17-1280w.webp",
+    image_after: "/img/resultados/resultados-21-1280w.webp",
+    caption: "Espaço reservado para foto real de cliente",
+    session_label: "Antes / Depois",
+  },
+];
+
 export default async function ResultadosPage() {
   const beforeAfterItems = await getBeforeAfterItems();
   const testimonials = await getTestimonials();
@@ -62,32 +82,39 @@ export default async function ResultadosPage() {
         <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
           Cuidado que se vê e se sente.
         </h1>
-        <p className="mt-6 font-body text-base text-forest-800/80">
+        <p className="mt-6 font-body text-base text-forest-800/90">
           Uma seleção de momentos de atendimento e transformações de nossas
           clientes.
         </p>
       </section>
 
-      {/* Before & After section — only render if we have items */}
-      {beforeAfterItems.length > 0 && (
-        <section className="mx-auto w-full max-w-4xl px-6 py-12">
-          <h2 className="mb-8 font-display text-3xl text-forest-800">
-            Antes & Depois
-          </h2>
-          <StaggerGroup className="space-y-12">
-            {beforeAfterItems.map((item) => (
-              <BeforeAfterSlider
-                key={item.id}
-                imageBefore={item.image_before}
-                imageAfter={item.image_after}
-                caption={item.caption}
-                sessionLabel={item.session_label}
-                alt={`Antes e depois - ${item.session_label || "Resultado"}`}
-              />
-            ))}
-          </StaggerGroup>
-        </section>
-      )}
+      {/* Before & After — sempre visível; usa placeholders até a cliente
+          cadastrar fotos reais em admin/antes-depois */}
+      <section className="mx-auto w-full max-w-4xl px-6 py-12">
+        <h2 className="mb-8 font-display text-3xl text-forest-800">
+          Antes & Depois
+        </h2>
+        {beforeAfterItems.length === 0 && (
+          <p className="-mt-4 mb-8 font-body text-xs uppercase tracking-[0.1em] text-forest-800/60">
+            Fotos provisórias — em breve, casos reais de clientes
+          </p>
+        )}
+        <StaggerGroup className="space-y-12">
+          {(beforeAfterItems.length > 0
+            ? beforeAfterItems
+            : BEFORE_AFTER_PLACEHOLDERS
+          ).map((item) => (
+            <BeforeAfterSlider
+              key={item.id}
+              imageBefore={item.image_before}
+              imageAfter={item.image_after}
+              caption={item.caption}
+              sessionLabel={item.session_label}
+              alt={`Antes e depois - ${item.session_label || "Resultado"}`}
+            />
+          ))}
+        </StaggerGroup>
+      </section>
 
       {/* Curated gallery section with category filter */}
       <section className="mx-auto w-full max-w-6xl px-6 pb-20">

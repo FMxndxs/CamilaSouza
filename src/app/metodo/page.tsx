@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import ArchFrame from "@/components/ui/ArchFrame";
 import ResponsivePicture from "@/components/ui/ResponsivePicture";
 import { LayerReveal, StaggerGroup } from "@/components/ui/MotionPrimitives";
 
@@ -58,7 +57,7 @@ export default function MetodoPage() {
           <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
             A técnica mais reconhecida do Brasil, com o toque de Camila.
           </h1>
-          <p className="mt-6 font-body text-base text-forest-800/80">
+          <p className="mt-6 font-body text-base text-forest-800/90">
             Uma massagem de alto padrão, diferenciada de qualquer outra que já
             exista — conhecida entre as celebridades e reconhecida
             internacionalmente pela precisão e pelos resultados sentidos
@@ -67,13 +66,11 @@ export default function MetodoPage() {
         </LayerReveal>
 
         <LayerReveal delay={0.1}>
-          <ArchFrame className="mx-auto w-full max-w-sm">
-            <ResponsivePicture
-              basePath="/img/metodo/metodo-01"
-              alt="Camila Souza aplicando o Método Renata França"
-              className="h-[440px] w-full object-cover"
-            />
-          </ArchFrame>
+          <ResponsivePicture
+            basePath="/img/metodo/metodo-01"
+            alt="Camila Souza aplicando o Método Renata França"
+            className="h-[440px] w-full rounded-2xl object-cover"
+          />
         </LayerReveal>
       </section>
 
@@ -90,7 +87,7 @@ export default function MetodoPage() {
               <h3 className="font-display text-xl text-sage-600">
                 {technique.name}
               </h3>
-              <p className="mt-3 font-body text-sm text-forest-800/75">
+              <p className="mt-3 font-body text-sm text-forest-800/90">
                 {technique.description}
               </p>
             </div>
@@ -103,7 +100,7 @@ export default function MetodoPage() {
           <h2 className="font-display text-2xl text-forest-800">
             Benefícios sentidos na pele
           </h2>
-          <ul className="mt-6 flex flex-wrap justify-center gap-3 font-body text-sm text-forest-800/80">
+          <ul className="mt-6 flex flex-wrap justify-center gap-3 font-body text-sm text-forest-800/90">
             {RESULTS.map((result) => (
               <li
                 key={result}

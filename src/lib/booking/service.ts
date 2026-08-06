@@ -124,6 +124,7 @@ export async function createBooking(
         notes: params.notes,
         location: params.location,
         address: params.address || null,
+        user_id: params.user_id || null,
         status: 'pending_confirmation',
         hold_expires_at: holdExpiresAt,
       } as any)

@@ -91,6 +91,21 @@ describe('whatsapp', () => {
       const url = buildBookingWhatsAppUrl(mockParams);
       expect(url).toContain('wa.me/5512988578076');
     });
+
+    it('includes the formatted price when provided', () => {
+      const url = buildBookingWhatsAppUrl({ ...mockParams, price: 150 });
+      expect(url).toContain(encodeURIComponent('R$ 150,00'));
+    });
+
+    it('always includes the Pix payment instruction', () => {
+      const url = buildBookingWhatsAppUrl(mockParams);
+      expect(url).toContain(encodeURIComponent('Pix'));
+    });
+
+    it('omits the price line when price is not provided', () => {
+      const url = buildBookingWhatsAppUrl(mockParams);
+      expect(url).not.toContain(encodeURIComponent('💰 Valor'));
+    });
   });
 
   describe('buildCustomerConfirmationMessage', () => {

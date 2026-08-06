@@ -24,7 +24,7 @@ export default async function ServicosPage() {
           <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
             Conheça nossos serviços
           </h1>
-          <p className="mt-6 max-w-2xl font-body text-base text-forest-800/80">
+          <p className="mt-6 max-w-2xl font-body text-base text-forest-800/90">
             Cada serviço foi pensado para oferecer o máximo em acolhimento,
             técnica e resultados. Escolha o que melhor se alinha com seus
             objetivos de bem-estar e beleza.
@@ -44,13 +44,13 @@ export default async function ServicosPage() {
                 </h3>
 
                 {service.description && (
-                  <p className="mt-3 font-body text-sm text-forest-800/75 line-clamp-2">
+                  <p className="mt-3 font-body text-sm text-forest-800/90 line-clamp-2">
                     {service.description}
                   </p>
                 )}
 
                 <div className="mt-4 space-y-2">
-                  <div className="flex items-center gap-2 font-body text-xs text-forest-800/70">
+                  <div className="flex items-center gap-2 font-body text-xs text-forest-800/90">
                     <span>⏱</span>
                     <span>{service.duration_min} minutos</span>
                   </div>
@@ -65,14 +65,14 @@ export default async function ServicosPage() {
 
                 {service.indications && service.indications.length > 0 && (
                   <div className="mt-4 pt-4 border-t border-sand-200/50">
-                    <p className="text-xs font-body text-forest-800/60 uppercase tracking-widest">
+                    <p className="text-xs font-body text-forest-800/90 uppercase tracking-widest">
                       Indicações
                     </p>
                     <ul className="mt-2 space-y-1">
                       {service.indications.slice(0, 2).map((indication) => (
                         <li
                           key={indication}
-                          className="text-xs font-body text-forest-800/70"
+                          className="text-xs font-body text-forest-800/90"
                         >
                           • {indication}
                         </li>

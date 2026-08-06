@@ -69,7 +69,7 @@ export default async function BookingManagementPage({ params }: PageProps) {
               <h1 className="font-display text-4xl leading-tight text-forest-800">
                 Agendamento
               </h1>
-              <p className="mt-6 font-body text-base text-forest-800/80">
+              <p className="mt-6 font-body text-base text-forest-800/90">
                 Agendamento online temporariamente indisponível. Fale diretamente com Camila
                 pelo WhatsApp para gerenciar seu agendamento.
               </p>
@@ -93,7 +93,7 @@ export default async function BookingManagementPage({ params }: PageProps) {
               <h1 className="font-display text-4xl leading-tight text-forest-800">
                 Agendamento não encontrado
               </h1>
-              <p className="mt-6 font-body text-base text-forest-800/80">
+              <p className="mt-6 font-body text-base text-forest-800/90">
                 Desculpe, não conseguimos encontrar este agendamento. Verifique o link ou fale
                 com Camila pelo WhatsApp.
               </p>
