@@ -14,7 +14,7 @@ import { getClientIp } from '@/lib/security/clientIp';
 import { verifyTurnstileToken } from '@/lib/security/turnstile';
 import { getGoogleBusyIntervals } from '@/lib/calendar/google';
 import type { BookingResult, CancelBookingResult, RescheduleBookingResult, CreateBookingParams, Slot } from '@/types/booking';
-
+  
 /**
  * Server Action: List available slots for a service, respecting both the
  * database (bookings/availability_rules/time_off) and any event Camila
