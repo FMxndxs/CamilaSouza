@@ -78,7 +78,7 @@ document (pre) → red → green → blue → document (post) → COMPLETE
 - **Exit Criteria**: `/security-review` sem achado crítico; Lighthouse mobile ≥95 Performance+Acessibilidade.
 
 ### Cycle I — Contas de cliente, UX de agendamento e agenda visual
-- **Status**: review (todos os 11 B-items em `review`; execução end-to-end contra
+- **Status**: review (todos os 12 B-items em `review`; execução end-to-end contra
   Supabase real ainda pendente, ver `project-setup-progress` na memória operacional)
 - **Objectives**: sistema de conta de cliente (cadastro com confirmação de e-mail, login,
   reset de senha — portado de `FMxndxs/imagination3D` e re-estilizado na paleta Refúgio),

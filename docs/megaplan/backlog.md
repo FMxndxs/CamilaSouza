@@ -45,3 +45,4 @@ Notes section. Don't leave it `in-progress` — mark it `done` and list the drif
 | I-B9 | Página "Meus agendamentos" | review | claude | I-B1, I-B2 | [I-B9.md](backlog-items/I-B9.md) |
 | I-B10 | Rate-limit por telefone/e-mail no agendamento | review | claude | — | [I-B10.md](backlog-items/I-B10.md) |
 | I-B11 | Calendário visual dia/semana/mês no admin | review | claude | — | [I-B11.md](backlog-items/I-B11.md) |
+| I-B12 | Corrigir menu mobile renderizado dentro do stacking context do Header | review | claude | — | [I-B12.md](backlog-items/I-B12.md) |

@@ -11,12 +11,7 @@ import { NAV_LINKS } from "./navLinks";
 
 export default function MobileNav() {
   const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);  
   const pathname = usePathname();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -42,7 +37,7 @@ export default function MobileNav() {
         <Menu className="h-6 w-6" />
       </button>
 
-      {mounted && isOpen && createPortal(
+      {isOpen && createPortal(
         <>
           <div
             className="fixed inset-0 z-40 bg-black/20 md:hidden"
