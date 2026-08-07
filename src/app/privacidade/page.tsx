@@ -73,8 +73,9 @@ export default function PrivacidadePage() {
               </ul>
               <p className="mt-4 leading-relaxed text-forest-800/90">
                 <strong>Nunca compartilhamos</strong> seus dados com terceiros, exceto quando
-                necessário para operações técnicas (provedor de hospedagem Vercel, banco de dados
-                Supabase).
+                necessário para operações técnicas: hospedagem (Vercel), banco de dados
+                (Supabase), sincronização de agenda (Google Agenda) e verificação anti-robô no
+                formulário de agendamento (Cloudflare Turnstile).
               </p>
             </div>
 
@@ -147,6 +148,18 @@ export default function PrivacidadePage() {
                 com criptografia em trânsito (HTTPS) e em repouso. Acessos são restritos e auditados.
                 Apesar das medidas de segurança, nenhum sistema é 100% seguro — você usa por sua conta
                 e risco.
+              </p>
+            </div>
+
+            {/* Data Protection Officer */}
+            <div className="space-y-4">
+              <h2 className="font-display text-2xl leading-tight">
+                Encarregado de Dados (DPO)
+              </h2>
+              <p className="leading-relaxed text-forest-800/90">
+                Camila Souza é a encarregada pelo tratamento de dados pessoais (LGPD, Art. 41) e
+                o canal de contato abaixo é o ponto único para dúvidas, solicitações de direitos
+                e eventual comunicação de incidente de segurança.
               </p>
             </div>
 

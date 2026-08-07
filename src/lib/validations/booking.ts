@@ -31,67 +31,79 @@ const phoneSchema = z
 const emailSchema = z.string().email('E-mail inválido').optional().or(z.literal(''));
 
 /**
+ * Campos compartilhados entre o schema do form (client) e o schema da
+ * server action (`bookingDataSchema`, abaixo) — um cliente que fale direto
+ * com a action, contornando o form React, tem que passar pelas mesmas
+ * regras (nome/telefone/e-mail/notes), não só pelo formato solto de antes.
+ */
+const bookingBaseSchema = z.object({
+  service_id: z.string().uuid('Serviço inválido'),
+  location: z.enum(['clinic', 'home_spa']),
+  address: homeSpaPlanSchema.nullable().optional(),
+  starts_at: z.string().datetime('Data/hora deve ser um datetime válido'),
+  customer_name: z
+    .string()
+    .min(2, 'Nome deve ter pelo menos 2 caracteres')
+    .max(100, 'Nome muito longo'),
+  customer_phone: phoneSchema,
+  customer_email: emailSchema,
+  notes: z
+    .string()
+    .max(500, 'Observações não devem exceder 500 caracteres')
+    .optional()
+    .or(z.literal('')),
+});
+
+/**
+ * If location is home_spa, address must be provided; starts_at must be in
+ * the future. Aplicadas separadamente em cada schema (em vez de um helper
+ * genérico) porque o zod v4 não infere bem `.refine()` através de um tipo
+ * genérico de `ZodObject` — duplicar dois refines pequenos é mais simples
+ * e mais seguro em tipos do que forçar essa abstração.
+ */
+function refineHomeSpaAddress<T extends { location: 'clinic' | 'home_spa'; address?: unknown }>(
+  data: T
+) {
+  if (data.location === 'home_spa') {
+    return data.address !== null && data.address !== undefined;
+  }
+  return true;
+}
+
+function refineFutureStartsAt<T extends { starts_at: string }>(data: T) {
+  return new Date(data.starts_at) > new Date();
+}
+
+/**
  * Booking form schema - used for client-side validation and type safety
  */
-export const bookingFormSchema = z
-  .object({
-    service_id: z.string().uuid('Serviço inválido'),
-    location: z.enum(['clinic', 'home_spa']),
-    address: homeSpaPlanSchema.nullable().optional(),
-    starts_at: z.string().datetime('Data/hora deve ser um datetime válido'),
-    customer_name: z
-      .string()
-      .min(2, 'Nome deve ter pelo menos 2 caracteres')
-      .max(100, 'Nome muito longo'),
-    customer_phone: phoneSchema,
-    customer_email: emailSchema,
-    notes: z
-      .string()
-      .max(500, 'Observações não devem exceder 500 caracteres')
-      .optional()
-      .or(z.literal('')),
+export const bookingFormSchema = bookingBaseSchema
+  .refine(refineHomeSpaAddress, {
+    message: 'Endereço é obrigatório para Home Spa',
+    path: ['address'],
   })
-  .refine(
-    (data) => {
-      // If location is home_spa, address must be provided
-      if (data.location === 'home_spa') {
-        return data.address !== null && data.address !== undefined;
-      }
-      return true;
-    },
-    {
-      message: 'Endereço é obrigatório para Home Spa',
-      path: ['address'],
-    }
-  )
-  .refine(
-    (data) => {
-      // starts_at must be in the future
-      const startsAt = new Date(data.starts_at);
-      const now = new Date();
-      return startsAt > now;
-    },
-    {
-      message: 'Data/hora deve ser no futuro',
-      path: ['starts_at'],
-    }
-  );
+  .refine(refineFutureStartsAt, {
+    message: 'Data/hora deve ser no futuro',
+    path: ['starts_at'],
+  });
 
 export type BookingFormData = z.infer<typeof bookingFormSchema>;
 
 /**
- * Simpler validation for internal use (already validated by client)
+ * Schema usado na server action (`createBookingAction`). Mesmas regras de
+ * `bookingFormSchema` — nome, telefone, e-mail, notes, data futura — porque
+ * a action é um endpoint POST invocável direto, sem passar pelo form React;
+ * a única diferença é o campo `user_id`, que o form nunca envia.
  */
-export const bookingDataSchema = z.object({
-  service_id: z.string().uuid(),
-  starts_at: z.string().datetime(),
-  customer_name: z.string(),
-  customer_phone: z.string(),
-  customer_email: z.string().optional(),
-  notes: z.string().optional(),
-  location: z.enum(['clinic', 'home_spa']),
-  address: homeSpaPlanSchema.nullable().optional(),
-  user_id: z.string().uuid().optional(),
-});
+export const bookingDataSchema = bookingBaseSchema
+  .extend({ user_id: z.string().uuid().optional() })
+  .refine(refineHomeSpaAddress, {
+    message: 'Endereço é obrigatório para Home Spa',
+    path: ['address'],
+  })
+  .refine(refineFutureStartsAt, {
+    message: 'Data/hora deve ser no futuro',
+    path: ['starts_at'],
+  });
 
 export type BookingData = z.infer<typeof bookingDataSchema>;

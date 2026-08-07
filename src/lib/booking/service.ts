@@ -140,7 +140,9 @@ export async function createBooking(
           error: 'Este horário acabou de ser reservado. Escolha outro.',
         };
       }
-      console.error('createBooking: erro ao inserir booking', bookingError);
+      // Loga só code/message — nunca o objeto de erro cru: o Postgres pode
+      // incluir os valores da linha (nome/telefone/e-mail) em `details`/`hint`.
+      console.error('createBooking: erro ao inserir booking', { code: error.code, message: error.message });
       return {
         success: false,
         error: 'Não foi possível criar o agendamento. Tente novamente ou fale pelo WhatsApp.',
@@ -203,7 +205,10 @@ export async function createBooking(
       calendarMirrored,
     };
   } catch (error) {
-    console.error('Unexpected error creating booking:', error);
+    console.error(
+      'Unexpected error creating booking:',
+      error instanceof Error ? error.message : String(error)
+    );
     return {
       success: false,
       error: 'Erro inesperado ao criar agendamento',
@@ -268,7 +273,8 @@ export async function cancelBookingByToken(
       .eq('id', bkg.id) as any);
 
     if (updateError) {
-      console.error('cancelBookingByToken: erro ao atualizar booking', updateError);
+      const err = updateError as { code?: string; message?: string };
+      console.error('cancelBookingByToken: erro ao atualizar booking', { code: err.code, message: err.message });
       return {
         success: false,
         error: 'Não foi possível cancelar o agendamento. Fale pelo WhatsApp.',
@@ -280,7 +286,10 @@ export async function cancelBookingByToken(
       message: 'Agendamento cancelado com sucesso',
     };
   } catch (error) {
-    console.error('Unexpected error cancelling booking:', error);
+    console.error(
+      'Unexpected error cancelling booking:',
+      error instanceof Error ? error.message : String(error)
+    );
     return {
       success: false,
       error: 'Erro inesperado ao cancelar agendamento',
@@ -368,7 +377,7 @@ export async function rescheduleBookingByToken(
           error: 'Novo horário não está disponível. Escolha outro.',
         };
       }
-      console.error('rescheduleBookingByToken: erro ao atualizar booking', updateError);
+      console.error('rescheduleBookingByToken: erro ao atualizar booking', { code: error.code, message: error.message });
       return {
         success: false,
         error: 'Não foi possível remarcar o agendamento. Fale pelo WhatsApp.',
@@ -420,7 +429,10 @@ export async function rescheduleBookingByToken(
       },
     };
   } catch (error) {
-    console.error('Unexpected error rescheduling booking:', error);
+    console.error(
+      'Unexpected error rescheduling booking:',
+      error instanceof Error ? error.message : String(error)
+    );
     return {
       success: false,
       error: 'Erro inesperado ao remarcar agendamento',

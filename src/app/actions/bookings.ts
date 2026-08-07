@@ -1,6 +1,8 @@
 'use server';
 
+import { ZodError } from 'zod';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import {
   createBooking,
   cancelBookingByToken,
@@ -111,8 +113,9 @@ export async function createBookingAction(
       };
     }
 
-    // Create Supabase client
-    const client = await createClient();
+    // Create Supabase client — service role, porque quem agenda não tem
+    // sessão (RLS não teria como reconhecer um visitante anônimo).
+    const client = createAdminClient();
     if (!client) {
       return {
         success: false,
@@ -128,9 +131,12 @@ export async function createBookingAction(
 
     return result;
   } catch (error) {
-    console.error('Error in createBookingAction:', error);
+    console.error(
+      'Error in createBookingAction:',
+      error instanceof Error ? error.message : String(error)
+    );
 
-    if (error instanceof Error && error.message.includes('Zod')) {
+    if (error instanceof ZodError) {
       return {
         success: false,
         error: 'Dados inválidos. Por favor, verifique o formulário.',
@@ -159,8 +165,8 @@ export async function cancelBookingAction(
       };
     }
 
-    // Create Supabase client
-    const client = await createClient();
+    // Create Supabase client — service role (mesma razão do createBookingAction)
+    const client = createAdminClient();
     if (!client) {
       return {
         success: false,
@@ -181,7 +187,10 @@ export async function cancelBookingAction(
 
     return result;
   } catch (error) {
-    console.error('Error in cancelBookingAction:', error);
+    console.error(
+      'Error in cancelBookingAction:',
+      error instanceof Error ? error.message : String(error)
+    );
     return {
       success: false,
       error: 'Erro ao cancelar agendamento',
@@ -205,8 +214,8 @@ export async function rescheduleBookingAction(
       };
     }
 
-    // Create Supabase client
-    const client = await createClient();
+    // Create Supabase client — service role (mesma razão do createBookingAction)
+    const client = createAdminClient();
     if (!client) {
       return {
         success: false,
@@ -237,7 +246,10 @@ export async function rescheduleBookingAction(
 
     return result;
   } catch (error) {
-    console.error('Error in rescheduleBookingAction:', error);
+    console.error(
+      'Error in rescheduleBookingAction:',
+      error instanceof Error ? error.message : String(error)
+    );
     return {
       success: false,
       error: 'Erro ao remarcar agendamento',

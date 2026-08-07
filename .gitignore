@@ -47,3 +47,7 @@ next-env.d.ts
 
 # scratch / temp
 *.tmp
+
+# python (scripts/megaplan)
+__pycache__/
+*.pyc

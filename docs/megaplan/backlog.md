@@ -46,3 +46,11 @@ Notes section. Don't leave it `in-progress` — mark it `done` and list the drif
 | I-B10 | Rate-limit por telefone/e-mail no agendamento | review | claude | — | [I-B10.md](backlog-items/I-B10.md) |
 | I-B11 | Calendário visual dia/semana/mês no admin | review | claude | — | [I-B11.md](backlog-items/I-B11.md) |
 | I-B12 | Corrigir menu mobile renderizado dentro do stacking context do Header | review | claude | — | [I-B12.md](backlog-items/I-B12.md) |
+| I-B13 | Escritas de `bookings` via cliente service-role | review | claude | — | [I-B13.md](backlog-items/I-B13.md) |
+| I-B14 | Rate-limit distribuído (Upstash Redis) + IP confiável Vercel | pending | claude | — | [I-B14.md](backlog-items/I-B14.md) |
+| I-B15 | `requireAdminClient()` nas server actions do painel admin | review | claude | — | [I-B15.md](backlog-items/I-B15.md) |
+| I-B16 | Paridade de validação server-side de booking + fix `ZodError` | review | claude | — | [I-B16.md](backlog-items/I-B16.md) |
+| I-B17 | Validação de MIME/tamanho no upload de imagens | review | claude | — | [I-B17.md](backlog-items/I-B17.md) |
+| I-B18 | Logs de booking sem PII crua + checagem do Turnstile em produção | review | claude | — | [I-B18.md](backlog-items/I-B18.md) |
+| I-B19 | Remover SELECT público de `time_off.reason` | review | claude | — | [I-B19.md](backlog-items/I-B19.md) |
+| I-B20 | LGPD — encarregado, terceiros completos, plano de incidente | review | claude | — | [I-B20.md](backlog-items/I-B20.md) |

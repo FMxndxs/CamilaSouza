@@ -2,7 +2,7 @@
 // @ts-nocheck
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { requireAdminClient } from '@/lib/auth/requireAdmin'
 
 // ═══════════════════════════════════════════════════════════════
 // SERVICES
@@ -10,7 +10,7 @@ import { createClient } from '@/lib/supabase/server'
 
 export async function getServices() {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: [], error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -27,7 +27,7 @@ export async function getServices() {
 
 export async function createService(service: any) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = await (supabase
@@ -45,7 +45,7 @@ export async function createService(service: any) {
 
 export async function updateService(id: string, updates: any) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -64,7 +64,7 @@ export async function updateService(id: string, updates: any) {
 
 export async function deleteService(id: string) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { error: 'Supabase not configured' }
 
     const { error } = (await supabase.from('services').delete().eq('id', id)) as any
@@ -81,7 +81,7 @@ export async function deleteService(id: string) {
 
 export async function getAvailabilityRules() {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: [], error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -98,7 +98,7 @@ export async function getAvailabilityRules() {
 
 export async function createAvailabilityRule(rule: any) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -116,7 +116,7 @@ export async function createAvailabilityRule(rule: any) {
 
 export async function updateAvailabilityRule(id: string, updates: any) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -135,7 +135,7 @@ export async function updateAvailabilityRule(id: string, updates: any) {
 
 export async function deleteAvailabilityRule(id: string) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { error: 'Supabase not configured' }
 
     const { error } = (await supabase.from('availability_rules').delete().eq('id', id)) as any
@@ -152,7 +152,7 @@ export async function deleteAvailabilityRule(id: string) {
 
 export async function getTimeOff() {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: [], error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -169,7 +169,7 @@ export async function getTimeOff() {
 
 export async function createTimeOff(timeOff: any) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -187,7 +187,7 @@ export async function createTimeOff(timeOff: any) {
 
 export async function deleteTimeOff(id: string) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { error: 'Supabase not configured' }
 
     const { error } = (await supabase.from('time_off').delete().eq('id', id)) as any
@@ -204,7 +204,7 @@ export async function deleteTimeOff(id: string) {
 
 export async function getBeforeAfter() {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: [], error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -221,7 +221,7 @@ export async function getBeforeAfter() {
 
 export async function createBeforeAfter(item: any) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -239,7 +239,7 @@ export async function createBeforeAfter(item: any) {
 
 export async function updateBeforeAfter(id: string, updates: any) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -258,7 +258,7 @@ export async function updateBeforeAfter(id: string, updates: any) {
 
 export async function deleteBeforeAfter(id: string) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { error: 'Supabase not configured' }
 
     const { error } = (await supabase.from('before_after').delete().eq('id', id)) as any
@@ -275,7 +275,7 @@ export async function deleteBeforeAfter(id: string) {
 
 export async function getTestimonials() {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: [], error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -292,7 +292,7 @@ export async function getTestimonials() {
 
 export async function createTestimonial(testimonial: any) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -310,7 +310,7 @@ export async function createTestimonial(testimonial: any) {
 
 export async function updateTestimonial(id: string, updates: any) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -329,7 +329,7 @@ export async function updateTestimonial(id: string, updates: any) {
 
 export async function deleteTestimonial(id: string) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { error: 'Supabase not configured' }
 
     const { error } = (await supabase.from('testimonials').delete().eq('id', id)) as any
@@ -346,7 +346,7 @@ export async function deleteTestimonial(id: string) {
 
 export async function getPromotions() {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: [], error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -363,7 +363,7 @@ export async function getPromotions() {
 
 export async function createPromotion(promotion: any) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -381,7 +381,7 @@ export async function createPromotion(promotion: any) {
 
 export async function updatePromotion(id: string, updates: any) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -400,7 +400,7 @@ export async function updatePromotion(id: string, updates: any) {
 
 export async function deletePromotion(id: string) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { error: 'Supabase not configured' }
 
     const { error } = (await supabase.from('promotions').delete().eq('id', id)) as any
@@ -417,7 +417,7 @@ export async function deletePromotion(id: string) {
 
 export async function getSettings(key: string) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
@@ -435,7 +435,7 @@ export async function getSettings(key: string) {
 
 export async function updateSettings(key: string, value: any) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { error: 'Supabase not configured' }
 
     const { error } = (await supabase
@@ -455,7 +455,7 @@ export async function updateSettings(key: string, value: any) {
 
 export async function getBookings(status?: string) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: [], error: 'Supabase not configured' }
 
     let query = supabase
@@ -478,7 +478,7 @@ export async function getBookings(status?: string) {
 
 export async function updateBookingStatus(id: string, status: string) {
   try {
-    const supabase = await createClient()
+    const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
 
     const { data, error } = (await supabase
