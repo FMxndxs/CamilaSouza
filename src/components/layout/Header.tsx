@@ -2,15 +2,8 @@ import Link from "next/link";
 import MagneticButton from "@/components/ui/MagneticButton";
 import Logo from "@/components/ui/Logo";
 import UserMenu from "./UserMenu";
-
-const NAV_LINKS = [
-  { href: "/sobre", label: "Sobre" },
-  { href: "/metodo", label: "Método" },
-  { href: "/servicos", label: "Serviços" },
-  { href: "/home-spa", label: "Home Spa" },
-  { href: "/resultados", label: "Resultados" },
-  { href: "/contato", label: "Contato" },
-];
+import MobileNav from "./MobileNav";
+import { NAV_LINKS } from "./navLinks";
 
 export default function Header() {
   return (
@@ -32,8 +25,10 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-6">
-          <UserMenu />
+        <div className="flex items-center gap-4 md:gap-6">
+          <div className="hidden md:block">
+            <UserMenu />
+          </div>
           <MagneticButton
             href="/agendar"
             strength={8}
@@ -41,6 +36,7 @@ export default function Header() {
           >
             Agendar
           </MagneticButton>
+          <MobileNav />
         </div>
       </div>
     </header>
