@@ -11,7 +11,7 @@ import { NAV_LINKS } from "./navLinks";
 
 export default function MobileNav() {
   const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [mounted, setMounted] = useState(false);  
   const pathname = usePathname();
 
   useEffect(() => {
