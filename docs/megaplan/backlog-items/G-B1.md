@@ -31,11 +31,20 @@ Vercel (o deploy em si e o provisionamento de credenciais reais ficam com o oper
 - [x] `src/lib/security/rateLimit.ts`: rate limit simples por IP (portado do padrão do
       TattooRepo/imagination3D), aplicado em `createBookingAction` (e outras actions
       públicas de escrita, se houver)
+- [x] `/admin/login` (2026-08-07, a pedido do operador): rate limit por IP também nas
+      tentativas de login de admin — `checkAdminLoginRateLimit` (`src/app/actions/auth.ts`,
+      5 tentativas / 10 min, mesma janela do booking) chamado via a nova prop
+      `checkRateLimit` de `LoginForm`, antes de sequer chamar o Supabase Auth. Extraído
+      `getClientIp` (antes só em `bookings.ts`) para `src/lib/security/clientIp.ts`,
+      reaproveitado pelas duas actions.
 - [x] Anti-spam no formulário de `/agendar`: honeypot (campo oculto) — Cloudflare Turnstile
-      fica documentado em `.env.example` e como próximo passo (chave real depende do
-      operador criar a conta Cloudflare), mas a integração de client/verificação server-side
-      deve estar pronta para receber a chave (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`/
-      `TURNSTILE_SECRET_KEY` já existem em `.env.example`)
+      documentado em `.env.example` desde o início, mas a integração de código só foi
+      implementada em 2026-08-07 (drift corrigido — este checkbox estava marcado sem o
+      código existir; ver `src/lib/security/turnstile.ts` e `AgendarFlow.tsx`): widget
+      client-side renderizado no passo 4 quando `NEXT_PUBLIC_TURNSTILE_SITE_KEY` está
+      definida, verificação server-side em `createBookingAction` via
+      `TURNSTILE_SECRET_KEY`. Sem as chaves (fase de testes), o bloco é pulado e o
+      honeypot + rate limit seguem como única defesa.
 
 ### LGPD
 - [x] `/privacidade`: política de privacidade em português — minimização de dado de saúde
@@ -63,7 +72,8 @@ Vercel (o deploy em si e o provisionamento de credenciais reais ficam com o oper
 ## Non-goals
 
 - Deploy real na Vercel (feito pelo operador com as credenciais reais)
-- Contratar Cloudflare Turnstile de fato (só a integração de código)
+- Contratar Cloudflare Turnstile de fato (a integração de código está pronta, falta só a
+  conta Cloudflare + chaves, responsabilidade do operador)
 - Lighthouse ao vivo (não há navegador de auditoria automatizada nesta sessão — verificação
   visual manual é o que está disponível)
 

@@ -10,9 +10,15 @@ import { mapAuthError } from '@/lib/utils/authErrors'
 export interface LoginFormProps {
   onSuccess: () => void
   onForgotPassword?: () => void
+  /**
+   * Checagem opcional antes de tentar o login (ex: rate limit por IP em
+   * /admin/login — ver checkAdminLoginRateLimit). Se retornar `allowed: false`,
+   * o submit é bloqueado sem nem chamar o Supabase Auth.
+   */
+  checkRateLimit?: () => Promise<{ allowed: boolean; retryAfterSeconds?: number }>
 }
 
-export function LoginForm({ onSuccess, onForgotPassword }: LoginFormProps) {
+export function LoginForm({ onSuccess, onForgotPassword, checkRateLimit }: LoginFormProps) {
   const { signIn } = useAuth()
   const [serverError, setServerError] = useState<string | null>(null)
 
@@ -24,6 +30,16 @@ export function LoginForm({ onSuccess, onForgotPassword }: LoginFormProps) {
 
   async function onSubmit(data: LoginFormData) {
     setServerError(null)
+
+    if (checkRateLimit) {
+      const result = await checkRateLimit()
+      if (!result.allowed) {
+        const retryAfter = result.retryAfterSeconds || 600
+        setServerError(`Muitas tentativas de login. Tente novamente em ${retryAfter} segundos.`)
+        return
+      }
+    }
+
     const { error } = await signIn(data.email, data.password)
     if (error) {
       setServerError(mapAuthError(error, 'login'))

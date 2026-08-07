@@ -1,6 +1,5 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import {
   createBooking,
@@ -9,36 +8,10 @@ import {
 } from '@/lib/booking/service';
 import { bookingDataSchema } from '@/lib/validations/booking';
 import { checkRateLimit } from '@/lib/security/rateLimit';
+import { getClientIp } from '@/lib/security/clientIp';
+import { verifyTurnstileToken } from '@/lib/security/turnstile';
 import { getGoogleBusyIntervals } from '@/lib/calendar/google';
 import type { BookingResult, CancelBookingResult, RescheduleBookingResult, CreateBookingParams, Slot } from '@/types/booking';
-
-/**
- * Get client IP from request headers
- * Handles proxied requests (Vercel, Cloudflare, etc.)
- */
-async function getClientIp(): Promise<string> {
-  const headersList = await headers();
-
-  // Try common headers in order of preference
-  const forwarded = headersList.get('x-forwarded-for');
-  if (forwarded) {
-    // x-forwarded-for can have multiple IPs, take the first one (client IP)
-    return forwarded.split(',')[0].trim();
-  }
-
-  const realIp = headersList.get('x-real-ip');
-  if (realIp) {
-    return realIp;
-  }
-
-  const cfConnectingIp = headersList.get('cf-connecting-ip');
-  if (cfConnectingIp) {
-    return cfConnectingIp;
-  }
-
-  // Fallback to a generic identifier if we can't get the IP
-  return 'unknown-client';
-}
 
 /**
  * Server Action: List available slots for a service, respecting both the
@@ -99,9 +72,18 @@ export async function createBookingAction(
   params: CreateBookingParams
 ): Promise<BookingResult> {
   try {
+    const clientIp = await getClientIp();
+
+    const turnstileOk = await verifyTurnstileToken(params.turnstileToken, clientIp);
+    if (!turnstileOk) {
+      return {
+        success: false,
+        error: 'Não foi possível confirmar que você não é um robô. Recarregue a página e tente de novo.',
+      };
+    }
+
     // Rate limiting: max 5 bookings per 10 minutes, checado por IP e também por
     // telefone/e-mail — sem isso, variar de IP bastava para contornar o limite.
-    const clientIp = await getClientIp();
     const identifiers = [clientIp];
     if (params.customer_phone) {
       identifiers.push(`phone:${params.customer_phone.replace(/\D/g, '')}`);

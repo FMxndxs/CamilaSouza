@@ -207,10 +207,15 @@ create table admin_users (
 );
 
 alter table admin_users enable row level security;
--- Ninguém lê/escreve admin_users via API pública — só a service role
--- (painel do Supabase ou script do operador) insere o user_id da Camila
--- depois que ela criar a própria conta em Authentication > Users.
-create policy "no public access to admin_users" on admin_users for all using (false);
+-- Ninguém lê/escreve outras linhas de admin_users via API pública — só a
+-- service role (painel do Supabase ou script do operador) insere o user_id
+-- da Camila depois que ela criar a própria conta em Authentication > Users.
+create policy "no public write to admin_users" on admin_users for all using (false);
+-- Excecão: o próprio usuário pode ler SÓ a própria linha — necessário para o
+-- gate de admin em src/middleware.ts (usa a anon key com a sessão do usuário,
+-- não a service role) decidir se libera /admin/*. Sem isto, todo admin real
+-- é redirecionado para "/" mesmo com credenciais corretas.
+create policy "own admin row select" on admin_users for select using (auth.uid() = user_id);
 
 -- Admin (autenticado E presente em admin_users) faz tudo
 create policy "admin all services"         on services          for all using (exists (select 1 from admin_users where user_id = auth.uid()));

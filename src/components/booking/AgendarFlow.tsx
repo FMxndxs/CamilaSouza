@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import Script from 'next/script';
 import { LayerReveal } from '@/components/ui/MotionPrimitives';
 import { createBookingAction, getAvailableSlotsAction } from '@/app/actions/bookings';
 import { buildBookingWhatsAppUrl } from '@/lib/utils/whatsapp';
@@ -35,6 +36,8 @@ interface FormData {
   };
 }
 
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '5512988578076';
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   'Olá, Camila! Gostaria de agendar um horário.'
@@ -48,6 +51,28 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string>('');
+  const [turnstileScriptLoaded, setTurnstileScriptLoaded] = useState(false);
+  const turnstileRef = useRef<HTMLDivElement>(null);
+
+  // Renderiza o widget Turnstile quando o passo 4 (dados de contato) aparece —
+  // sem site key configurada (fase de testes local), o bloco inteiro é pulado.
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || step !== 4 || !turnstileScriptLoaded || !turnstileRef.current) return;
+    const win = window as unknown as {
+      turnstile?: {
+        render: (el: HTMLElement, opts: { sitekey: string; callback: (token: string) => void }) => string;
+        remove: (id: string) => void;
+      };
+    };
+    if (!win.turnstile) return;
+
+    const widgetId = win.turnstile.render(turnstileRef.current, {
+      sitekey: TURNSTILE_SITE_KEY,
+      callback: setTurnstileToken,
+    });
+    return () => win.turnstile?.remove(widgetId);
+  }, [step, turnstileScriptLoaded]);
 
   // Valores da cliente logada usados como preenchimento inicial dos campos do
   // passo 4 — derivados a cada render (não gravados em formData) para que ela
@@ -160,6 +185,11 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         return;
       }
 
+      if (TURNSTILE_SITE_KEY && !turnstileToken) {
+        setError('Confirme que você não é um robô antes de enviar.');
+        return;
+      }
+
       // Validate form data
       const validationData: BookingFormData = {
         service_id: formData.service_id,
@@ -184,7 +214,11 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
       const validated = bookingFormSchema.parse(validationData);
 
       // Create booking
-      const result = await createBookingAction({ ...validated, user_id: user?.id });
+      const result = await createBookingAction({
+        ...validated,
+        user_id: user?.id,
+        turnstileToken: turnstileToken || undefined,
+      });
 
       if (!result.success) {
         setError(result.error || 'Erro ao criar agendamento');
@@ -542,6 +576,18 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
               }}
               aria-hidden="true"
             />
+
+            {TURNSTILE_SITE_KEY && (
+              <>
+                <Script
+                  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+                  async
+                  defer
+                  onLoad={() => setTurnstileScriptLoaded(true)}
+                />
+                <div ref={turnstileRef} />
+              </>
+            )}
 
             <p className="font-body text-xs text-forest-800/90">
               💡 Observação: não inclua dados sensíveis de saúde aqui. Você pode detalhar isso

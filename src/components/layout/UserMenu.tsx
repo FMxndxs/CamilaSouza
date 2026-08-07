@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAuthModalStore } from "@/lib/store/authModalStore";
 
 export default function UserMenu() {
-  const { isAuthenticated, profile, signOut } = useAuth();
+  const { isAuthenticated, isAdmin, profile, signOut } = useAuth();
   const { openModal } = useAuthModalStore();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -48,6 +48,15 @@ export default function UserMenu() {
 
       {open && (
         <div className="absolute right-0 top-full mt-2 min-w-44 rounded-lg border border-sand-200 bg-cream-50 py-1 shadow-lg">
+          {isAdmin && (
+            <Link
+              href="/admin"
+              onClick={() => setOpen(false)}
+              className="block px-4 py-2 font-body text-sm text-forest-800 transition-colors hover:bg-sand-200/50"
+            >
+              Painel admin
+            </Link>
+          )}
           <Link
             href="/minha-conta/agendamentos"
             onClick={() => setOpen(false)}

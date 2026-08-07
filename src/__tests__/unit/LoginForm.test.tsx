@@ -71,4 +71,22 @@ describe('LoginForm', () => {
     expect(submitButton).toBeInTheDocument()
     expect(submitButton).not.toBeDisabled()
   })
+
+  it('blocks submit and shows a message when checkRateLimit disallows it', async () => {
+    const mockCheckRateLimit = jest.fn().mockResolvedValue({ allowed: false, retryAfterSeconds: 300 })
+    render(
+      <AuthProvider>
+        <LoginForm onSuccess={mockOnSuccess} checkRateLimit={mockCheckRateLimit} />
+      </AuthProvider>
+    )
+
+    fireEvent.change(screen.getByPlaceholderText('seu@email.com'), { target: { value: 'test@example.com' } })
+    fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'password123' } })
+    fireEvent.click(screen.getByRole('button', { name: /entrar/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/muitas tentativas de login/i)).toBeInTheDocument()
+    })
+    expect(mockOnSuccess).not.toHaveBeenCalled()
+  })
 })

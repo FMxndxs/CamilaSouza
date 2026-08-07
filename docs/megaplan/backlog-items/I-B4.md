@@ -25,6 +25,12 @@ de entrar.
 - [x] `Header.tsx`: trocar o `href` do CTA de `WHATSAPP_URL` para `/agendar`
 - [x] `UserMenu.tsx` (novo): deslogado → botão "Entrar / Criar conta" que abre o `AuthModal`
       (I-B3); logado → nome + dropdown (Meus agendamentos → I-B9, Sair)
+- [x] `UserMenu.tsx` (2026-08-07, a pedido do operador, padrão do imagination3D): dropdown
+      logado ganha link "Painel admin" → `/admin` quando `useAuth().isAdmin` é `true`
+      (dropdown já mostra "Meus agendamentos"/"Sair" só pra logados; este item some pra
+      quem não é admin). Objetivo: dar um caminho descoberto pro painel em vez de depender
+      de saber/digitar `/admin/login` — a rota e o gate de `src/middleware.ts` (I-B5)
+      continuam sendo o enforcement real, o link é só descoberta de UI.
 - [x] `SiteChrome.tsx` (em vez de `layout.tsx` diretamente — é o client component que já
       decide o chrome público vs. admin): envolve as páginas públicas em `AuthProvider` +
       monta `AuthModalProvider` uma vez

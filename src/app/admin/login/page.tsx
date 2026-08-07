@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import { useEffect } from 'react'
 import { LoginForm } from '@/components/auth/LoginForm'
+import { checkAdminLoginRateLimit } from '@/app/actions/auth'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -31,7 +32,10 @@ export default function LoginPage() {
             <h1 className="text-2xl font-bold text-forest-800 mb-2">Painel Admin</h1>
             <p className="text-sage-600 text-sm">Faça login para gerenciar o atendimento</p>
           </div>
-          <LoginForm onSuccess={() => router.push('/admin')} />
+          <LoginForm
+            onSuccess={() => router.push('/admin')}
+            checkRateLimit={checkAdminLoginRateLimit}
+          />
         </div>
       </div>
     </div>

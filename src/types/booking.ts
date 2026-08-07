@@ -55,6 +55,7 @@ export interface CreateBookingParams {
   location: 'clinic' | 'home_spa';
   address?: HomeSpaPlan | null;
   user_id?: string; // vincula o booking a uma conta de cliente logada (opcional — guest não tem)
+  turnstileToken?: string; // token do widget Cloudflare Turnstile (anti-spam)
 }
 
 export interface BookingResult {

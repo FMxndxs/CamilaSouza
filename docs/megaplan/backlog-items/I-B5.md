@@ -54,8 +54,8 @@ client-side do `AdminLayout`.
 
 - [x] Testes unitários passam (5 novos, `@jest-environment node` por usar `NextRequest`;
       suíte completa: 193/193)
-- [ ] Teste manual (pós-provisionamento Supabase): usuário comum logado não acessa
-      `/admin/agenda` mesmo digitando a URL — pendente até I-B1 ser aplicado a um projeto real
+- [x] Teste manual (pós-provisionamento Supabase, 2026-08-07): confirmado bug (I-B5.B1,
+      abaixo) e corrigido — depois do fix, admin real acessa `/admin/agenda` normalmente.
 - [x] Lint/typecheck limpos
 - [x] Documentação (glossário) atualizada
 - [x] Status setado para `review` em `backlog.md` e neste arquivo (mesmo commit)
@@ -65,6 +65,33 @@ client-side do `AdminLayout`.
 - Glossary: [[Administrador (admin)]]
 - ADR: —
 - Related items: I-B1, I-B2
+
+## Bugs
+
+### I-B5.B1 — admin real sempre redirecionado para "/" (RLS bloqueia a própria linha)
+- **Severidade:** bloqueante
+- **Arquivo:** `docs/database/migrations/101_camila_domain.sql` (policy de `admin_users`),
+  consumida por `src/middleware.ts`
+- **Sintoma:** login de admin com credenciais corretas em `/admin/login` sempre redireciona
+  para `/` — nunca entra no painel. Reproduzido com script de diagnóstico: logado como o
+  próprio admin (via anon key), `select user_id from admin_users where user_id = auth.uid()`
+  retorna vazio.
+- **Causa:** a policy `"no public access to admin_users" on admin_users for all using
+  (false)` bloqueia SELECT para QUALQUER role, inclusive o próprio dono da linha. O
+  middleware consulta `admin_users` usando a anon key com a sessão do usuário (não a
+  service role, que é a única role com bypass de RLS) — então `adminRow` é sempre `null`,
+  mesmo para um admin real. Item já previa isso como risco não testado ("Teste manual...
+  pendente até I-B1 ser aplicado a um projeto real").
+- **Fix:** nova policy `create policy "own admin row select" on admin_users for select
+  using (auth.uid() = user_id);` — permite ler somente a própria linha; escrita continua
+  bloqueada para todos exceto service role. Renomeada a policy antiga para
+  `"no public write to admin_users"` (mesma condição `using (false)`, nome só reflete que
+  agora coexiste com a de select).
+- **Verificação:** reproduzido o bug e a correção com script de diagnóstico simulando a
+  query do middleware via `signInWithPassword` + anon key. SQL de correção aplicado
+  manualmente pelo operador no SQL Editor (idêntico ao que passou a estar em
+  `101_camila_domain.sql`, que já roda em bases novas a partir de agora).
+- **Status:** review
 
 ## Notes
 
