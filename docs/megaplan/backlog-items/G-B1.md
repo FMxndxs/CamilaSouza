@@ -175,3 +175,23 @@ usuários autenticados.
 
 `npm run build` (24 rotas), `npm test` (141 testes) e `npm run lint` revalidados após as
 duas correções — todos verdes.
+
+### G-B1.B1 — Turnstile nunca renderiza em produção (CSP bloqueia o script/iframe) (2026-08-08)
+
+- **Severidade:** HIGH (bloqueia 100% dos agendamentos sem conta quando `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+  está configurada em produção).
+- **Arquivo:** `next.config.ts` (CSP definido nesta B-item).
+- **Sintoma:** operador relatou que, ao confirmar um agendamento sem estar logada, a mensagem
+  "Confirme que você não é um robô antes de enviar" aparecia, mas nenhum widget era exibido para
+  completar a verificação.
+- **Causa:** o CSP em `next.config.ts` definia `script-src 'self' 'unsafe-inline' 'unsafe-eval'`
+  sem incluir `https://challenges.cloudflare.com` — o navegador bloqueia o `api.js` do Turnstile
+  antes de carregar, então `onLoad` (`AgendarFlow.tsx`) nunca dispara, `turnstileScriptLoaded`
+  fica `false` para sempre e o `<div ref={turnstileRef}>` nunca recebe o widget. Faltava também
+  `frame-src` para o iframe do próprio desafio.
+- **Fix:** adicionado `https://challenges.cloudflare.com` a `script-src` e um `frame-src
+  https://challenges.cloudflare.com` novo no CSP.
+- **Verification:** `Verification: none` para este bug — é uma correção de header estático, sem
+  suíte automatizada de CSP no projeto; validado manualmente via `curl -I` local confirmando o
+  header atualizado e inspeção visual do widget renderizando no passo 4 do fluxo de agendamento.
+- **Status:** review (aguardando o operador confirmar em produção com as chaves reais do Turnstile).

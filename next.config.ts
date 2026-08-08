@@ -28,10 +28,13 @@ const nextConfig: NextConfig = {
             // CSP: allow self + Google Fonts (served via next/font, so mostly self)
             // Next.js requires 'unsafe-inline' for its own scripts in some cases,
             // so we keep it pragmatic for compatibility with next/font and dynamic styles.
+            // challenges.cloudflare.com: script-src carrega o widget do Turnstile (anti-bot
+            // do agendamento/contato), frame-src permite o iframe do desafio em si — sem os
+            // dois, o widget nunca renderiza e a validação falha sem exibir nenhum campo.
             // Frame-ancestors: DENY (redundant with X-Frame-Options but explicit)
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https:; frame-ancestors 'none';",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https:; frame-src https://challenges.cloudflare.com; frame-ancestors 'none';",
           },
         ],
       },
