@@ -2,7 +2,7 @@
 
 > Rascunho de escopo. Não é megaplan ainda — quando entrar em execução, isso se
 > vira B-items em `docs/megaplan/backlog-items/` com o ciclo completo
-> `document (pre) → red → green → blue → document (post)`.
+> `document (pre) → red → green → blue → document (post)`.  
      
 ## 1. Controle de pacotes de sessões  
 
