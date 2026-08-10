@@ -40,7 +40,7 @@ const bookingBaseSchema = z.object({
   service_id: z.string().uuid('Serviço inválido'),
   location: z.enum(['clinic', 'home_spa']),
   address: homeSpaPlanSchema.nullable().optional(),
-  starts_at: z.string().datetime('Data/hora deve ser um datetime válido'),
+  starts_at: z.string().datetime({ offset: true, message: 'Data/hora deve ser um datetime válido' }),
   customer_name: z
     .string()
     .min(2, 'Nome deve ter pelo menos 2 caracteres')
