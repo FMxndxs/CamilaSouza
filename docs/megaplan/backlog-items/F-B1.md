@@ -79,6 +79,39 @@ de login.
 - ADR: —
 - Related items: 0-B2, D-B1, E-B1
 
+## Bugs
+
+### F-B1.B1 — cancelamento pelo painel admin não remove o evento do Google Agenda
+
+| Field | Value |
+|-------|-------|
+| Severity | Média |
+| File | `src/lib/admin/actions.ts` (`updateBookingStatus`) |
+| Status | review |
+| Workflow Step | document (post) |
+
+**Symptom:** ao cancelar um agendamento em `/admin/agenda` (ou pelo `AdminCalendar`), o
+`booking` muda para `status='cancelled'` no Supabase, mas o evento espelhado no Google
+Agenda (`gcal_event_id`) permanece visível na agenda da Camila.
+
+**Cause:** `updateBookingStatus` só executa um `UPDATE` na tabela `bookings`; ela nunca lê
+`gcal_event_id` nem chama `deleteCalendarEvent`. O fluxo de cancelamento pelo cliente
+(`cancelBookingByToken`, `src/lib/booking/service.ts`) já fazia isso corretamente — o painel
+admin ficou de fora quando F-B1 foi construído.
+
+**Fix:** `updateBookingStatus` agora busca o `gcal_event_id` do booking antes do update e,
+quando o novo `status` é `'cancelled'` e há um evento mirrorado, chama
+`deleteCalendarEvent(gcal_event_id)` best-effort (falha na API do Google não bloqueia o
+cancelamento, só gera `console.warn`) — mesmo padrão de `cancelBookingByToken`.
+
+**Verification:** teste unitário
+`src/__tests__/unit/adminActionsCancelCalendar.test.ts` (red confirmado antes do fix, green
+depois — 3 cenários: deleta quando há `gcal_event_id` e status vira `cancelled`, não deleta
+sem `gcal_event_id`, não deleta em outras transições de status); suite completa
+`npm test` (255 testes, 36 suites) verde; `npm run build` (26 rotas) verde; `npm run lint`
+sem novos erros (os 2 erros existentes em `AgendarFlow.tsx` são pré-existentes e não
+relacionados — confirmado via `git stash`).
+
 ## Notes
 
 ### Correção pós-revisão manual (2026-08-05)

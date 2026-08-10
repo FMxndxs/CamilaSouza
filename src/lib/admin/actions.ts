@@ -3,6 +3,7 @@
 'use server'
 
 import { requireAdminClient } from '@/lib/auth/requireAdmin'
+import { deleteCalendarEvent } from '@/lib/calendar/google'
 
 // ═══════════════════════════════════════════════════════════════
 // SERVICES
@@ -480,6 +481,25 @@ export async function updateBookingStatus(id: string, status: string) {
   try {
     const supabase = await requireAdminClient()
     if (!supabase) return { data: null, error: 'Supabase not configured' }
+
+    if (status === 'cancelled') {
+      const { data: existing } = (await supabase
+        .from('bookings')
+        .select('gcal_event_id')
+        .eq('id', id)
+        .single()) as any
+
+      if (existing?.gcal_event_id) {
+        try {
+          await deleteCalendarEvent(existing.gcal_event_id)
+        } catch (calendarError) {
+          console.warn(
+            'Failed to delete event from Google Calendar:',
+            calendarError instanceof Error ? calendarError.message : String(calendarError)
+          )
+        }
+      }
+    }
 
     const { data, error } = (await supabase
       .from('bookings')
