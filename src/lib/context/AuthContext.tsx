@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/browser'
-import type { UserProfile } from '@/types/domain'
+import type { UserProfile } from '@/types/domain' 
 
 interface SignUpParams {
   email: string
