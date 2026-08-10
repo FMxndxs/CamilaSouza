@@ -5,7 +5,7 @@
 > `document (pre) → red → green → blue → document (post)`.  
      
 ## 1. Controle de pacotes de sessões  
-
+ 
 **Problema:** Home Spa vende planos GOLD/DIAMANTE com múltiplas sessões, mas
 nada no sistema rastreia quantas sessões o cliente já usou vs. quantas restam.
 Controle hoje é manual (cabeça/caderno).
