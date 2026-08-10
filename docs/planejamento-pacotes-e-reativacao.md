@@ -4,7 +4,7 @@
 > vira B-items em `docs/megaplan/backlog-items/` com o ciclo completo
 > `document (pre) → red → green → blue → document (post)`.
      
-## 1. Controle de pacotes de sessões
+## 1. Controle de pacotes de sessões  
 
 **Problema:** Home Spa vende planos GOLD/DIAMANTE com múltiplas sessões, mas
 nada no sistema rastreia quantas sessões o cliente já usou vs. quantas restam.
