@@ -49,6 +49,11 @@ Widths: 640, 1280, 1920px
 | `home-spa-08` | Retrato de Camila em pé junto à maca, sorrindo, bandeja de produtos ao lado | local | retrato |
 | `home-spa-09` | Camila aplicando massagem nas costas da cliente, luz dourada de fim de tarde | local | atendimento |
 | `home-spa-10` | Camila com as mãos nas costas da cliente, luz dourada, rosto da cliente visível relaxado | local | atendimento |
+| `home-spa-11` | Cliente relaxada pós-sessão — foto real, substitui `home-spa-10` como imagem da etapa "Resultado" no `RitualScroll` | local (IMG_1879) | atendimento |
+| `home-spa-12` | Retrato de Camila em pé junto à maca, produtos Renata França — foto real da montagem ("Bastidores") | local (IMG_1862) | ambiente |
+| `home-spa-13` | Camila com as mãos no rosto (gesto de moldura), sorrindo — foto real da montagem | local (IMG_1853) | retrato |
+| `home-spa-14` | Camila com as mãos em moldura no rosto, retrato vertical — usa `object-position`/`aspect-ratio` customizado no card para não cortar rosto/mãos | local (IMG_1868) | retrato |
+| `home-spa-15` | Detalhe de mãos aplicando óleo de massagem sobre toalha — foto real da montagem | local (IMG_1880) | detalhe |
 
 ## RESULTADOS
 
@@ -137,4 +142,27 @@ a repetição de ângulo é aceitável, não para uma grade estática onde ficar
   restante do Cycle H).
 - `docs/media-manifest.json` não foi atualizado nesta correção manual (só o `.md`) — se for
   necessário consumir os dados via JSON no futuro, gerar a partir desta tabela.
+
+## Sessão 2026-08-12 — ajustes ad-hoc (fora do fluxo megaplan)
+
+Mudanças de conteúdo/visual pedidas diretamente pelo operador, sem passar pelo ciclo
+`document (pre) → red → green → blue → document (post)` (são ajustes de copy/estilo, não
+comportamento testável). Registradas aqui para continuidade entre máquinas:
+
+- **`/servicos`** — nova seção "Outros procedimentos" (Pós Operatório, Atendimento para
+  gestante, Tratamento para linfedema e lipedema, Limpeza de pele, Peeling de diamante).
+  **As descrições de cada card foram escritas por mim (Claude), não são copy validado pela
+  Camila** — revisar/aprovar o texto antes de considerar definitivo.
+- **`home-spa-11` a `home-spa-15`** (ver tabela HOME-SPA acima) — fotos reais processadas
+  com `sharp` a partir de `Fotos/Camila Souza/IMG_*.jpg` (pasta agora no `.gitignore`,
+  fotos-fonte não versionadas). Substituem placeholders nas seções "4 momentos" (Resultado)
+  e "Bastidores" (Como monto o seu Home Spa).
+- **`ResponsivePicture`** ganhou prop `style` (permite `aspectRatio` inline) — usado pelos
+  cards de "Bastidores" para exibir a foto inteira sem cortes (`object-contain` +
+  `aspect-ratio` real de cada imagem, em vez do `object-cover` com altura fixa).
+- **`RitualScroll`** — título e descrição de cada passo ficaram maiores/mais fortes
+  (`font-extrabold` no título, `font-semibold` + tamanho maior na descrição) nas duas
+  variantes (scroll animado e fallback `prefers-reduced-motion`).
+- Commit: `7cd18ca` (`feat(I-B21): tipografia de alto contraste e ajustes de conteudo/fotos`) —
+  bundlado junto com o trabalho pendente de I-B21 que já estava no working tree.
 
