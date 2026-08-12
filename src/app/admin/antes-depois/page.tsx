@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Image, Trash2, Edit2 } from 'lucide-react'
 import {
-  getBeforeAfter,
+  getBeforeAfter,  
   createBeforeAfter,
   updateBeforeAfter,
   deleteBeforeAfter,
