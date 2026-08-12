@@ -7,7 +7,7 @@
  * to ensure the site remains available (prioritizing uptime over freshness on a marketing site).
  */
 
-import type { Service, HomeSpaPlan, BeforeAfterItem, Testimonial } from "@/types/domain";
+import type { Service, HomeSpaPlan, BeforeAfterItem, Testimonial, Promotion } from "@/types/domain";
 import { FALLBACK_SERVICES, FALLBACK_HOME_SPA_PLANS, TESTIMONIALS_FALLBACK } from "./fallback-data";
 import { createClient } from "./server";
 
@@ -188,5 +188,45 @@ export async function getTestimonials(): Promise<Testimonial[]> {
   } catch (err) {
     console.warn("Exception fetching testimonials:", err);
     return TESTIMONIALS_FALLBACK;
+  }
+}
+
+/**
+ * Fetch active promotions currently within their validity window, ordered by sort_order
+ *
+ * CRITICAL: no static fallback — a promotion that isn't really registered would be a false
+ * offer shown to a customer. When Supabase is not configured or unreachable, returns an
+ * empty array (same principle as getBeforeAfterItems).
+ */
+export async function getActivePromotions(): Promise<Promotion[]> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    return [];
+  }
+
+  try {
+    const client = await createClient();
+    if (!client) {
+      return [];
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    const { data, error } = await client
+      .from("promotions")
+      .select("*")
+      .eq("is_active", true)
+      .or(`valid_from.is.null,valid_from.lte.${today}`)
+      .or(`valid_until.is.null,valid_until.gte.${today}`)
+      .order("sort_order", { ascending: true });
+
+    if (error) {
+      console.warn("Error fetching promotions from Supabase:", error);
+      return [];
+    }
+
+    return (data as Promotion[]) || [];
+  } catch (err) {
+    console.warn("Exception fetching promotions:", err);
+    return [];
   }
 }

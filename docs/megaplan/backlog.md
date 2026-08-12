@@ -55,3 +55,4 @@ Notes section. Don't leave it `in-progress` — mark it `done` and list the drif
 | I-B19 | Remover SELECT público de `time_off.reason` | review | claude | — | [I-B19.md](backlog-items/I-B19.md) |
 | I-B20 | LGPD — encarregado, terceiros completos, plano de incidente | review | claude | — | [I-B20.md](backlog-items/I-B20.md) |
 | I-B21 | Tipografia de alto contraste no header e nas superficies de cor | review | claude | A-B1 | [I-B21.md](backlog-items/I-B21.md) |
+| I-B22 | Depoimentos do site no banco + aba com visualização e ordem | review | claude | — | [I-B22.md](backlog-items/I-B22.md) |

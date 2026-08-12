@@ -5,7 +5,7 @@
  * queries return the static fallback data without errors.
  */
 
-import { getServices, getServiceBySlug, getHomeSpaPlans, getBeforeAfterItems, getTestimonials } from "@/lib/supabase/queries";
+import { getServices, getServiceBySlug, getHomeSpaPlans, getBeforeAfterItems, getTestimonials, getActivePromotions } from "@/lib/supabase/queries";
 
 describe("Supabase queries with fallback", () => {
   // Note: Environment variables are not set in the test environment by default
@@ -235,6 +235,27 @@ describe("Supabase queries with fallback", () => {
         expect(typeof testimonial.body).toBe("string");
         expect(testimonial.customer_name).toBeTruthy();
       });
+    });
+  });
+
+  /**
+   * I-B25 — a home só deve exibir promoções que realmente existem e estão
+   * ativas/dentro da validade; nada é fabricado (mesma regra de
+   * getBeforeAfterItems: um item inventado seria uma oferta falsa).
+   */
+  describe("getActivePromotions()", () => {
+    it("returns empty array when NEXT_PUBLIC_SUPABASE_URL is not configured", async () => {
+      const promotions = await getActivePromotions();
+
+      expect(promotions).toBeDefined();
+      expect(Array.isArray(promotions)).toBe(true);
+      expect(promotions).toEqual([]);
+    });
+
+    it("never returns fabricated promotion data", async () => {
+      const promotions = await getActivePromotions();
+
+      expect(promotions.length).toBe(0);
     });
   });
 });

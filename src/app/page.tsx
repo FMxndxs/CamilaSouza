@@ -8,7 +8,7 @@ import PullQuote from "@/components/ui/PullQuote";
 import StatBand from "@/components/ui/StatBand";
 import CredentialScroll from "@/components/ui/CredentialScroll";
 import { LayerReveal, StaggerGroup } from "@/components/ui/MotionPrimitives";
-import { getTestimonials } from "@/lib/supabase/queries";
+import { getTestimonials, getActivePromotions } from "@/lib/supabase/queries";
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "5512988578076";
 const AGENDAR_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
@@ -56,6 +56,7 @@ const TREATMENTS = [
 
 export default async function Home() {
   const testimonials = await getTestimonials();
+  const promotions = await getActivePromotions();
   return (
     <main className="flex flex-1 flex-col">
       {/* Hero — foto em tela cheia com scrim escuro, frase de impacto sobre a imagem */}
@@ -164,6 +165,54 @@ export default async function Home() {
         </LayerReveal>
       </section> */}
 
+      {/* Promoções — só aparece quando há promoção ativa cadastrada em
+          admin/promocoes; nenhum dado é inventado (ver getActivePromotions) */}
+      {promotions.length > 0 && (
+        <section id="promocoes" className="mx-auto w-full max-w-6xl px-6 py-20">
+          <LayerReveal>
+            <div className="mx-auto flex flex-col items-center">
+              <SectionNumeral n={3} label="Promoções" />
+              <h2 className="mt-4 text-center font-display text-3xl text-forest-800">
+                Ofertas do momento
+              </h2>
+            </div>
+          </LayerReveal>
+
+          <StaggerGroup className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {promotions.map((promotion) => (
+              <div
+                key={promotion.id}
+                className="flex flex-col overflow-hidden rounded-t-[2rem] border border-sand-200 bg-cream-50"
+              >
+                {promotion.image_url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={promotion.image_url}
+                    alt={promotion.title}
+                    className="h-48 w-full object-cover"
+                  />
+                )}
+                <div className="flex flex-1 flex-col p-8">
+                  <h3 className="font-display text-xl text-forest-800">
+                    {promotion.title}
+                  </h3>
+                  {promotion.description && (
+                    <p className="mt-3 flex-1 font-body text-base text-forest-800">
+                      {promotion.description}
+                    </p>
+                  )}
+                  {promotion.valid_until && (
+                    <p className="mt-5 font-body text-sm font-semibold uppercase tracking-[0.1em] text-caramel-500">
+                      Válida até {promotion.valid_until}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </StaggerGroup>
+        </section>
+      )}
+
       {/* Home Spa — bloco de inversão intencional */}
       <section className="bg-forest-800 py-20 text-cream-50">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 md:grid-cols-2">
@@ -177,7 +226,7 @@ export default async function Home() {
           </LayerReveal>
 
           <LayerReveal delay={0.1}>
-            <SectionNumeral n={3} label="Home Spa" color="text-caramel-500" />
+            <SectionNumeral n={4} label="Home Spa" color="text-caramel-500" />
             <h2 className="mt-4 font-display text-3xl leading-tight md:text-4xl">
               Um verdadeiro spa, dentro da sua casa.
             </h2>

@@ -79,3 +79,52 @@ describe("AntesDepoisPage (real component) — trava de consentimento", () => {
     await waitFor(() => expect(publishCheckbox).toBeDisabled());
   });
 });
+
+/**
+ * I-B23 — Camila precisa ver, na aba Antes & Depois, o que já está no site: as
+ * 2 fotos provisórias (enquanto não há nada real publicado) e as miniaturas de
+ * cada item real cadastrado.
+ */
+describe("AntesDepoisPage — visualização de itens existentes", () => {
+  it('mostra o painel "Hoje no site (provisório)" quando não há itens cadastrados', async () => {
+    render(<AntesDepoisPage />);
+
+    expect(await screen.findByText(/hoje no site/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/nenhum item de antes & depois cadastrado ainda/i)
+    ).toBeInTheDocument();
+  });
+
+  it('não mostra o painel provisório quando já existe item real cadastrado', async () => {
+    const { getBeforeAfter } = jest.requireMock("@/lib/admin/actions") as {
+      getBeforeAfter: jest.Mock;
+    };
+    getBeforeAfter.mockResolvedValueOnce({
+      data: [
+        {
+          id: "real-1",
+          service_id: null,
+          image_before: "https://example.com/antes.jpg",
+          image_after: "https://example.com/depois.jpg",
+          caption: "Caso real",
+          session_label: "Sessão 1",
+          consent_signed: true,
+          consent_date: "2026-08-01",
+          is_published: true,
+          sort_order: 1,
+        },
+      ],
+      error: null,
+    });
+
+    render(<AntesDepoisPage />);
+
+    expect(await screen.findByText("Caso real")).toBeInTheDocument();
+    expect(screen.queryByText(/hoje no site/i)).not.toBeInTheDocument();
+
+    const beforeThumb = screen.getByAltText("Antes") as HTMLImageElement;
+    const afterThumb = screen.getByAltText("Depois") as HTMLImageElement;
+    expect(beforeThumb.src).toBe("https://example.com/antes.jpg");
+    expect(afterThumb.src).toBe("https://example.com/depois.jpg");
+  });
+});

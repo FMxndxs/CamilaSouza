@@ -63,3 +63,15 @@ export interface Testimonial {
   sort_order: number;
   created_at?: string;
 }
+
+export interface Promotion {
+  id: string;
+  title: string;
+  description: string | null;
+  image_url: string | null;
+  valid_from: string | null;
+  valid_until: string | null;
+  is_active: boolean;
+  sort_order: number;
+  created_at?: string;
+}

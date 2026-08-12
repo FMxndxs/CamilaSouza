@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Image, Trash2, Edit2 } from 'lucide-react'
 import {
   getBeforeAfter,
@@ -9,16 +9,18 @@ import {
   deleteBeforeAfter,
   getServices,
 } from '@/lib/admin/actions'
-import { uploadImage } from '@/lib/supabase/storage'
+import ImageUploadField from '@/components/admin/ImageUploadField'
+import { BEFORE_AFTER_PLACEHOLDERS } from '@/lib/content/beforeAfterPlaceholders'
 import type { BeforeAfterItem, Service } from '@/types/domain'
 
 export default function AntesDepoisPage() {
   const [items, setItems] = useState<BeforeAfterItem[]>([])
   const [services, setServices] = useState<Service[]>([])
   const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [uploading, setUploading] = useState(false)
+  const formRef = useRef<HTMLDivElement>(null)
 
   const [formData, setFormData] = useState({
     service_id: '',
@@ -48,21 +50,6 @@ export default function AntesDepoisPage() {
     setLoading(false)
   }
 
-  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>, field: 'image_before' | 'image_after') {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    setUploading(true)
-    try {
-      const url = await uploadImage(file, 'before-after')
-      setFormData({ ...formData, [field]: url })
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao fazer upload')
-    } finally {
-      setUploading(false)
-    }
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
@@ -83,6 +70,7 @@ export default function AntesDepoisPage() {
       is_published: formData.is_published,
     }
 
+    setSaving(true)
     let result
     if (editingId) {
       result = await updateBeforeAfter(editingId, itemData)
@@ -90,6 +78,7 @@ export default function AntesDepoisPage() {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       result = await createBeforeAfter(itemData as any)
     }
+    setSaving(false)
 
     if (result.error) {
       setError(result.error)
@@ -125,6 +114,9 @@ export default function AntesDepoisPage() {
       consent_date: item.consent_date || '',
       is_published: item.is_published,
     })
+    // No mobile o formulário fica acima da lista, mas fora da viewport quando
+    // ela rola para encontrar o item — leva o foco até ele ao entrar em edição.
+    formRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
   }
 
   async function handleDelete(id: string) {
@@ -160,7 +152,7 @@ export default function AntesDepoisPage() {
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Formulário */}
         <div className="lg:col-span-1">
-          <div className="bg-white rounded-xl border border-sage-200 p-6 sticky top-6">
+          <div ref={formRef} className="bg-white rounded-xl border border-sage-200 p-6 sticky top-6">
             <h2 className="text-lg font-bold text-forest-800 mb-4">
               {editingId ? 'Editar Item' : 'Novo Item'}
             </h2>
@@ -179,49 +171,21 @@ export default function AntesDepoisPage() {
                 </select>
               </div>
 
-              <div>
-                <label htmlFor="upload-before" className="block text-sm font-medium text-forest-800 mb-2">Foto Antes</label>
-                <div className="border-2 border-dashed border-sage-300 rounded-lg p-4 text-center cursor-pointer hover:border-caramel-500 transition-colors">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleImageUpload(e, 'image_before')}
-                    disabled={uploading}
-                    className="hidden"
-                    id="upload-before"
-                    aria-label="Upload foto antes"
-                  />
-                  <label htmlFor="upload-before" className="cursor-pointer block" role="img" aria-label={formData.image_before ? 'Imagem antes carregada' : 'Área para upload da imagem antes'}>
-                    {formData.image_before ? (
-                      <div className="text-sm text-green-600 font-medium">Imagem carregada ✓</div>
-                    ) : (
-                      <div className="text-sm text-sage-600">Clique para upload</div>
-                    )}
-                  </label>
-                </div>
-              </div>
+              <ImageUploadField
+                label="Foto Antes"
+                value={formData.image_before}
+                bucket="before-after"
+                onChange={(url) => setFormData({ ...formData, image_before: url })}
+                onError={setError}
+              />
 
-              <div>
-                <label htmlFor="upload-after" className="block text-sm font-medium text-forest-800 mb-2">Foto Depois</label>
-                <div className="border-2 border-dashed border-sage-300 rounded-lg p-4 text-center cursor-pointer hover:border-caramel-500 transition-colors">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleImageUpload(e, 'image_after')}
-                    disabled={uploading}
-                    className="hidden"
-                    id="upload-after"
-                    aria-label="Upload foto depois"
-                  />
-                  <label htmlFor="upload-after" className="cursor-pointer block" role="img" aria-label={formData.image_after ? 'Imagem depois carregada' : 'Área para upload da imagem depois'}>
-                    {formData.image_after ? (
-                      <div className="text-sm text-green-600 font-medium">Imagem carregada ✓</div>
-                    ) : (
-                      <div className="text-sm text-sage-600">Clique para upload</div>
-                    )}
-                  </label>
-                </div>
-              </div>
+              <ImageUploadField
+                label="Foto Depois"
+                value={formData.image_after}
+                bucket="before-after"
+                onChange={(url) => setFormData({ ...formData, image_after: url })}
+                onError={setError}
+              />
 
               <div>
                 <label className="block text-sm font-medium text-forest-800 mb-1">Caption</label>
@@ -295,10 +259,10 @@ export default function AntesDepoisPage() {
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  disabled={uploading}
+                  disabled={saving}
                   className="flex-1 px-4 py-2 bg-caramel-500 text-white rounded-lg hover:bg-caramel-600 transition-colors font-medium disabled:opacity-50"
                 >
-                  {editingId ? 'Atualizar' : 'Criar'}
+                  {saving ? 'Salvando...' : editingId ? 'Atualizar' : 'Criar'}
                 </button>
                 {editingId && (
                   <button
@@ -316,36 +280,79 @@ export default function AntesDepoisPage() {
 
         {/* Lista */}
         <div className="lg:col-span-2">
-          <div className="space-y-3">
-            {items.map((item) => (
-              <div key={item.id} className="bg-white rounded-lg border border-sage-200 p-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      {item.is_published && <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">Publicado</span>}
-                      {!item.consent_signed && <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded">Sem Consentimento</span>}
+          {items.length === 0 && (
+            <div className="mb-6">
+              <h2 className="text-sm font-semibold text-forest-800 mb-1">Hoje no site (provisório)</h2>
+              <p className="text-xs text-sage-600 mb-3">
+                Nenhum caso real foi cadastrado ainda, então o site exibe estas 2 fotos
+                provisórias do acervo. Elas serão substituídas automaticamente assim que você
+                publicar o primeiro item real com consentimento abaixo.
+              </p>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {BEFORE_AFTER_PLACEHOLDERS.map((placeholder) => (
+                  <div key={placeholder.id} className="bg-white rounded-lg border border-dashed border-sage-300 p-3">
+                    <div className="flex gap-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={placeholder.image_before} alt={`${placeholder.session_label} — antes`} className="w-1/2 rounded object-cover aspect-square" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={placeholder.image_after} alt={`${placeholder.session_label} — depois`} className="w-1/2 rounded object-cover aspect-square" />
                     </div>
-                    {item.caption && <p className="text-sm text-forest-800 mb-1">{item.caption}</p>}
-                    {item.session_label && <p className="text-xs text-sage-600">Sessão: {item.session_label}</p>}
+                    <p className="text-xs text-sage-600 mt-2">{placeholder.caption}</p>
                   </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => handleEdit(item)}
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(item.id)}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {items.length === 0 ? (
+            <div className="bg-white rounded-lg border border-dashed border-sage-300 p-8 text-center text-sm text-sage-600">
+              Nenhum item de Antes & Depois cadastrado ainda. Use o formulário ao lado para adicionar o primeiro.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {items.map((item) => (
+                <div
+                  key={item.id}
+                  className={`bg-white rounded-lg border p-4 transition-colors ${
+                    editingId === item.id ? 'border-caramel-500 ring-1 ring-caramel-500' : 'border-sage-200'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex gap-2 shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.image_before} alt="Antes" className="w-16 h-16 rounded object-cover" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.image_after} alt="Depois" className="w-16 h-16 rounded object-cover" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        {item.is_published && <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">Publicado</span>}
+                        {!item.consent_signed && <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded">Sem Consentimento</span>}
+                      </div>
+                      {item.caption && <p className="text-sm text-forest-800 mb-1">{item.caption}</p>}
+                      {item.session_label && <p className="text-xs text-sage-600">Sessão: {item.session_label}</p>}
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleEdit(item)}
+                        aria-label={`Editar item ${item.session_label || item.id}`}
+                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(item.id)}
+                        aria-label={`Excluir item ${item.session_label || item.id}`}
+                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

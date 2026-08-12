@@ -6,6 +6,7 @@ import Filmstrip from "@/components/ui/Filmstrip";
 import SectionNumeral from "@/components/ui/SectionNumeral";
 import { StaggerGroup } from "@/components/ui/MotionPrimitives";
 import { getBeforeAfterItems, getTestimonials } from "@/lib/supabase/queries";
+import { BEFORE_AFTER_PLACEHOLDERS } from "@/lib/content/beforeAfterPlaceholders";
 
 export const metadata: Metadata = {
   title: "Resultados — Camila Souza",
@@ -51,25 +52,6 @@ const GALLERY_ITEMS: GalleryItem[] = [
 
 const GALLERY_CATEGORIES = ["Atendimento", "Ambiente", "Retrato", "Detalhe"];
 
-// Placeholders exibidos apenas quando não há fotos reais de antes/depois
-// cadastradas (ver admin/antes-depois) — ocupam o espaço reservado até a
-// cliente enviar as fotos reais.
-const BEFORE_AFTER_PLACEHOLDERS = [
-  {
-    id: "placeholder-1",
-    image_before: "/img/resultados/resultados-09-1280w.webp",
-    image_after: "/img/resultados/resultados-20-1280w.webp",
-    caption: "Espaço reservado para foto real de cliente",
-    session_label: "Antes / Depois",
-  },
-  {
-    id: "placeholder-2",
-    image_before: "/img/resultados/resultados-17-1280w.webp",
-    image_after: "/img/resultados/resultados-21-1280w.webp",
-    caption: "Espaço reservado para foto real de cliente",
-    session_label: "Antes / Depois",
-  },
-];
 
 export default async function ResultadosPage() {
   const beforeAfterItems = await getBeforeAfterItems();

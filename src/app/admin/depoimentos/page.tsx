@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MessageSquare, Trash2, Edit2 } from 'lucide-react'
 import { getTestimonials, createTestimonial, updateTestimonial, deleteTestimonial, getServices } from '@/lib/admin/actions'
 import type { Testimonial, Service } from '@/types/domain'
@@ -10,8 +10,10 @@ export default function DepoimentosPage() {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([])
   const [services, setServices] = useState<Service[]>([])
   const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const formRef = useRef<HTMLDivElement>(null)
 
   const [formData, setFormData] = useState({
     customer_name: '',
@@ -52,12 +54,14 @@ export default function DepoimentosPage() {
       sort_order: formData.sort_order,
     }
 
+    setSaving(true)
     let result
     if (editingId) {
       result = await updateTestimonial(editingId, testimonialData)
     } else {
       result = await createTestimonial(testimonialData as any)
     }
+    setSaving(false)
 
     if (result.error) {
       setError(result.error)
@@ -89,6 +93,14 @@ export default function DepoimentosPage() {
       is_published: testimonial.is_published,
       sort_order: testimonial.sort_order,
     })
+    // No mobile o formulário fica acima da lista, mas fora da viewport quando
+    // ela rola para encontrar o item — leva o foco até ele ao entrar em edição.
+    formRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }
+
+  function serviceName(serviceId: string | null) {
+    if (!serviceId) return null
+    return services.find(s => s.id === serviceId)?.name || null
   }
 
   async function handleDelete(id: string) {
@@ -120,7 +132,7 @@ export default function DepoimentosPage() {
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Formulário */}
         <div className="lg:col-span-1">
-          <div className="bg-white rounded-xl border border-sage-200 p-6 sticky top-6">
+          <div ref={formRef} className="bg-white rounded-xl border border-sage-200 p-6 sticky top-6">
             <h2 className="text-lg font-bold text-forest-800 mb-4">
               {editingId ? 'Editar Depoimento' : 'Novo Depoimento'}
             </h2>
@@ -177,6 +189,17 @@ export default function DepoimentosPage() {
               </div>
 
               <div>
+                <label htmlFor="testimonial-sort-order" className="block text-sm font-medium text-forest-800 mb-1">Ordem de exibição</label>
+                <input
+                  id="testimonial-sort-order"
+                  type="number"
+                  value={formData.sort_order}
+                  onChange={(e) => setFormData({ ...formData, sort_order: parseInt(e.target.value) || 0 })}
+                  className="w-full px-3 py-2 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500"
+                />
+              </div>
+
+              <div>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -191,9 +214,10 @@ export default function DepoimentosPage() {
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  className="flex-1 px-4 py-2 bg-caramel-500 text-white rounded-lg hover:bg-caramel-600 transition-colors font-medium"
+                  disabled={saving}
+                  className="flex-1 px-4 py-2 bg-caramel-500 text-white rounded-lg hover:bg-caramel-600 transition-colors font-medium disabled:opacity-50"
                 >
-                  {editingId ? 'Atualizar' : 'Criar'}
+                  {saving ? 'Salvando...' : editingId ? 'Atualizar' : 'Criar'}
                 </button>
                 {editingId && (
                   <button
@@ -211,38 +235,57 @@ export default function DepoimentosPage() {
 
         {/* Lista */}
         <div className="lg:col-span-2">
-          <div className="space-y-3">
-            {testimonials.map((testimonial) => (
-              <div key={testimonial.id} className="bg-white rounded-lg border border-sage-200 p-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold text-forest-800">{testimonial.customer_name}</h3>
-                      {testimonial.is_published && <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">Publicado</span>}
+          {testimonials.length === 0 ? (
+            <div className="bg-white rounded-lg border border-dashed border-sage-300 p-8 text-center text-sm text-sage-600">
+              Nenhum depoimento cadastrado ainda. Use o formulário ao lado para adicionar o primeiro.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {testimonials.map((testimonial) => (
+                <div
+                  key={testimonial.id}
+                  className={`bg-white rounded-lg border p-4 transition-colors ${
+                    editingId === testimonial.id ? 'border-caramel-500 ring-1 ring-caramel-500' : 'border-sage-200'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-xs text-sage-500">#{testimonial.sort_order}</span>
+                        <h3 className="font-semibold text-forest-800">{testimonial.customer_name}</h3>
+                        {testimonial.is_published ? (
+                          <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">Publicado</span>
+                        ) : (
+                          <span className="text-xs bg-sand-200 text-forest-800 px-2 py-1 rounded">Rascunho</span>
+                        )}
+                      </div>
+                      <p className="text-sm text-sage-700 mb-2">{testimonial.body}</p>
+                      <div className="flex gap-3 text-xs text-sage-600">
+                        <span>{'⭐'.repeat(testimonial.rating || 5)}</span>
+                        {serviceName(testimonial.service_id) && <span>· {serviceName(testimonial.service_id)}</span>}
+                      </div>
                     </div>
-                    <p className="text-sm text-sage-700 mb-2">{testimonial.body}</p>
-                    <div className="flex gap-3 text-xs text-sage-600">
-                      <span>{'⭐'.repeat(testimonial.rating || 5)}</span>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleEdit(testimonial)}
+                        aria-label={`Editar depoimento de ${testimonial.customer_name}`}
+                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(testimonial.id)}
+                        aria-label={`Excluir depoimento de ${testimonial.customer_name}`}
+                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => handleEdit(testimonial)}
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(testimonial.id)}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -282,7 +282,7 @@ export async function getTestimonials() {
     const { data, error } = (await supabase
       .from('testimonials')
       .select('*')
-      .order('created_at', { ascending: false })) as any
+      .order('sort_order', { ascending: true })) as any
 
     if (error) return { data: [], error: error.message }
     return { data: data || [], error: null }
