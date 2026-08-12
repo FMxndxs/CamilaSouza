@@ -7,7 +7,7 @@ import "./globals.css";
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin", "latin-ext"],
-  weight: ["300", "400"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -21,7 +21,6 @@ const italiana = Italiana({
 const jost = Jost({
   variable: "--font-jost",
   subsets: ["latin", "latin-ext"],
-  weight: ["300", "400", "500"],
   display: "swap",
 });
 

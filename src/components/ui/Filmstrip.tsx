@@ -110,7 +110,7 @@ export default function Filmstrip({
           type="button"
           onClick={() => scrollByCard(-1)}
           aria-label="Anterior"
-          className="absolute left-2 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-cream-50 p-2.5 text-forest-800 shadow-lg ring-1 ring-forest-800/10 transition-transform hover:scale-105 hover:text-sage-600 md:flex"
+          className="absolute left-2 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-cream-50 p-2.5 text-forest-800 shadow-lg ring-1 ring-forest-800/10 transition-transform hover:scale-105 hover:text-forest-800 md:flex"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -120,7 +120,7 @@ export default function Filmstrip({
           type="button"
           onClick={() => scrollByCard(1)}
           aria-label="Próximo"
-          className="absolute right-2 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-cream-50 p-2.5 text-forest-800 shadow-lg ring-1 ring-forest-800/10 transition-transform hover:scale-105 hover:text-sage-600 md:flex"
+          className="absolute right-2 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-cream-50 p-2.5 text-forest-800 shadow-lg ring-1 ring-forest-800/10 transition-transform hover:scale-105 hover:text-forest-800 md:flex"
         >
           <ChevronRight className="h-5 w-5" />
         </button>

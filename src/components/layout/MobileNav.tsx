@@ -32,7 +32,7 @@ export default function MobileNav() {
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label="Abrir menu"
-        className="flex md:hidden items-center justify-center p-2 text-forest-800 transition-colors hover:text-sage-600"
+        className="flex lg:hidden items-center justify-center p-2 text-forest-800 transition-colors hover:text-forest-800"
       >
         <Menu className="h-6 w-6" />
       </button>
@@ -40,12 +40,12 @@ export default function MobileNav() {
       {isOpen && createPortal(
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/20 md:hidden"
+            className="fixed inset-0 z-40 bg-black/20 lg:hidden"
             onClick={() => setIsOpen(false)}
             aria-hidden="true"
           />
           <aside
-            className="fixed inset-y-0 right-0 z-50 flex w-72 flex-col bg-cream-50 shadow-xl md:hidden"
+            className="fixed inset-y-0 right-0 z-50 flex w-72 flex-col bg-cream-50 shadow-xl lg:hidden"
             aria-label="Menu de navegação"
           >
             <div className="flex items-center justify-between border-b border-sand-200/60 p-4">
@@ -54,7 +54,7 @@ export default function MobileNav() {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Fechar menu"
-                className="p-1.5 text-forest-800 transition-colors hover:text-sage-600"
+                className="p-1.5 text-forest-800 transition-colors hover:text-forest-800"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -69,10 +69,10 @@ export default function MobileNav() {
                     href={link.href}
                     onClick={() => setIsOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className={`rounded-lg px-3 py-2.5 font-body text-base font-medium transition-colors ${
+                    className={`rounded-lg px-3 py-2.5 font-body text-base font-semibold transition-colors ${
                       active
-                        ? "bg-sage-600/10 text-sage-600"
-                        : "text-forest-800 hover:bg-sand-200/50 hover:text-sage-600"
+                        ? "bg-sage-600/15 text-forest-800 border-l-4 border-sage-600"
+                        : "text-forest-800 hover:bg-sand-200/50"
                     }`}
                   >
                     {link.label}

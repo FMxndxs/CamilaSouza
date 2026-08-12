@@ -169,7 +169,7 @@ export default function Lightbox({
             </button>
 
             {/* Image counter */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-cream-50/10 px-4 py-2 font-body text-xs text-cream-50 backdrop-blur-sm">
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-cream-50/10 px-4 py-2 font-body text-sm font-semibold text-cream-50 backdrop-blur-sm">
               {openIndex + 1} / {images.length}
             </div>
           </>

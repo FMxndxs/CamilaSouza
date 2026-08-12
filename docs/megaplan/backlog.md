@@ -54,3 +54,4 @@ Notes section. Don't leave it `in-progress` — mark it `done` and list the drif
 | I-B18 | Logs de booking sem PII crua + checagem do Turnstile em produção | review | claude | — | [I-B18.md](backlog-items/I-B18.md) |
 | I-B19 | Remover SELECT público de `time_off.reason` | review | claude | — | [I-B19.md](backlog-items/I-B19.md) |
 | I-B20 | LGPD — encarregado, terceiros completos, plano de incidente | review | claude | — | [I-B20.md](backlog-items/I-B20.md) |
+| I-B21 | Tipografia de alto contraste no header e nas superficies de cor | review | claude | A-B1 | [I-B21.md](backlog-items/I-B21.md) |

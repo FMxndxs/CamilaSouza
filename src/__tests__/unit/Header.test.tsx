@@ -26,9 +26,9 @@ describe('Header', () => {
     expect(link).toHaveAttribute('href', '/agendar')
   })
 
-  it('shows "Entrar / Criar conta" when logged out', () => {
+  it('shows "Entrar" when logged out', () => {
     render(<Header />)
-    fireEvent.click(screen.getByRole('button', { name: /entrar.*criar conta/i }))
+    fireEvent.click(screen.getByRole('button', { name: /entrar/i }))
     expect(mockOpenModal).toHaveBeenCalledWith('login')
   })
 

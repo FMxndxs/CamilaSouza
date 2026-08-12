@@ -30,15 +30,15 @@ export function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
   if (sent) {
     return (
       <div className="space-y-3 py-4 text-center">
-        <CheckCircle className="mx-auto h-12 w-12 text-sage-600" />
+        <CheckCircle className="mx-auto h-12 w-12 text-forest-800" />
         <p className="font-display text-lg text-forest-800">Link enviado!</p>
-        <p className="font-body text-sm text-forest-800/70">
+        <p className="font-body text-sm text-forest-800">
           Se este e-mail estiver cadastrado, você receberá um link para redefinir sua senha.
         </p>
         <button
           type="button"
           onClick={onBack}
-          className="mx-auto flex items-center gap-1 font-body text-sm text-sage-600 transition-colors hover:text-forest-800"
+          className="mx-auto flex items-center gap-1 font-body text-sm text-forest-800 transition-colors hover:text-forest-800"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Voltar para login
@@ -50,10 +50,10 @@ export function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
       <div>
-        <p className="mb-4 font-body text-sm text-forest-800/70">
+        <p className="mb-4 font-body text-sm text-forest-800">
           Informe seu e-mail e enviaremos um link para redefinir sua senha.
         </p>
-        <label htmlFor="forgot-email" className="mb-1.5 block text-sm font-medium text-forest-800">
+        <label htmlFor="forgot-email" className="mb-1.5 block text-sm font-semibold text-forest-800">
           E-mail
         </label>
         <input
@@ -70,7 +70,7 @@ export function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full flex items-center justify-center gap-2 rounded-full bg-sage-600 py-3 font-body text-sm text-cream-50 transition-colors hover:bg-forest-800 disabled:opacity-60"
+        className="w-full flex items-center justify-center gap-2 rounded-full bg-forest-800 py-3 font-body text-sm text-cream-50 transition-colors hover:bg-sage-600 disabled:opacity-60"
       >
         {isSubmitting ? 'Enviando...' : 'Enviar link'}
       </button>
@@ -79,7 +79,7 @@ export function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
         <button
           type="button"
           onClick={onBack}
-          className="mx-auto flex items-center gap-1 font-body text-xs text-forest-800/70 transition-colors hover:text-forest-800"
+          className="mx-auto flex items-center gap-1 font-body text-sm text-forest-800 transition-colors hover:text-forest-800"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Voltar para login

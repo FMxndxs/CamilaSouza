@@ -5,6 +5,7 @@ interface ResponsivePictureProps {
   widths?: number[];
   sizes?: string;
   priority?: boolean;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -18,6 +19,7 @@ export default function ResponsivePicture({
   widths = [640, 1280, 1920],
   sizes = "100vw",
   priority = false,
+  style,
 }: ResponsivePictureProps) {
   const avifSrcSet = widths.map((w) => `${basePath}-${w}w.avif ${w}w`).join(", ");
   const webpSrcSet = widths.map((w) => `${basePath}-${w}w.webp ${w}w`).join(", ");
@@ -31,6 +33,7 @@ export default function ResponsivePicture({
         src={fallback}
         alt={alt}
         className={className}
+        style={style}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
       />

@@ -52,7 +52,7 @@ export function LoginForm({ onSuccess, onForgotPassword, checkRateLimit }: Login
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
       {/* E-mail */}
       <div>
-        <label htmlFor="login-email" className="block text-sm font-medium text-forest-800 mb-1.5">
+        <label htmlFor="login-email" className="block text-sm font-semibold text-forest-800 mb-1.5">
           E-mail
         </label>
         <input
@@ -70,7 +70,7 @@ export function LoginForm({ onSuccess, onForgotPassword, checkRateLimit }: Login
 
       {/* Senha */}
       <div>
-        <label htmlFor="login-password" className="block text-sm font-medium text-forest-800 mb-1.5">
+        <label htmlFor="login-password" className="block text-sm font-semibold text-forest-800 mb-1.5">
           Senha
         </label>
         <input
@@ -97,7 +97,7 @@ export function LoginForm({ onSuccess, onForgotPassword, checkRateLimit }: Login
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full flex items-center justify-center gap-2 rounded-full bg-sage-600 py-3 font-body text-sm text-cream-50 transition-colors hover:bg-forest-800 disabled:opacity-60"
+        className="w-full flex items-center justify-center gap-2 rounded-full bg-forest-800 py-3 font-body text-sm text-cream-50 transition-colors hover:bg-sage-600 disabled:opacity-60"
       >
         {isSubmitting ? 'Entrando...' : 'Entrar'}
       </button>
@@ -107,7 +107,7 @@ export function LoginForm({ onSuccess, onForgotPassword, checkRateLimit }: Login
           <button
             type="button"
             onClick={onForgotPassword}
-            className="font-body text-xs text-sage-600 transition-colors hover:text-forest-800"
+            className="font-body text-sm text-forest-800 transition-colors hover:text-forest-800"
           >
             Esqueceu a senha?
           </button>

@@ -28,9 +28,9 @@ export default function UserMenu() {
       <button
         type="button"
         onClick={() => openModal("login")}
-        className="font-body text-sm text-forest-800/90 transition-colors hover:text-sage-600"
+        className="font-body text-base font-semibold text-forest-800 transition-colors hover:underline hover:decoration-sage-600"
       >
-        Entrar / Criar conta
+        Entrar
       </button>
     );
   }
@@ -40,7 +40,7 @@ export default function UserMenu() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 font-body text-sm text-forest-800/90 transition-colors hover:text-sage-600"
+        className="flex items-center gap-1 font-body text-base font-semibold text-forest-800 transition-colors hover:underline hover:decoration-sage-600"
       >
         {profile?.first_name || "Minha conta"}
         <ChevronDown className="h-4 w-4" />
@@ -52,7 +52,7 @@ export default function UserMenu() {
             <Link
               href="/admin"
               onClick={() => setOpen(false)}
-              className="block px-4 py-2 font-body text-sm text-forest-800 transition-colors hover:bg-sand-200/50"
+              className="block px-4 py-2 font-body text-base text-forest-800 transition-colors hover:bg-sand-200/50"
             >
               Painel admin
             </Link>

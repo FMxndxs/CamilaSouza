@@ -9,7 +9,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* Paleta "Refúgio" — hex exatos do brand book de Camila Souza */
+  /* Paleta "Refúgio" — hex exatos do brand book de Camila Souza
+     forest-800: texto no claro; cream-50: texto no escuro; sand-200: secundário só no escuro
+     sage-600, caramel-500: nunca texto (borda, regua, sublinhado, tinta, ícone apenas) */
   --color-sage-600: #6e825d;
   --color-sand-200: #ddd9c1;
   --color-caramel-500: #ba8758;
@@ -31,10 +33,25 @@ body {
 h1,
 h2,
 h3,
-h4 {
+h4,
+h5,
+h6 {
   font-family: var(--font-display), Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 28s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

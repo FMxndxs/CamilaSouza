@@ -15,7 +15,7 @@ interface SignupFormProps {
 
 const inputClass =
   'w-full px-4 py-2.5 border border-sand-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500 focus:border-transparent transition-all'
-const labelClass = 'block text-sm font-medium text-forest-800 mb-1.5'
+const labelClass = 'block text-sm font-semibold text-forest-800 mb-1.5'
 const errorClass = 'text-red-600 text-xs mt-1'
 
 export function SignupForm({ onSuccess }: SignupFormProps) {
@@ -153,7 +153,7 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
       </div>
 
       {emailConfirmation && (
-        <div role="status" className="flex items-start gap-2 rounded-lg bg-sage-600/10 py-2.5 px-3 text-xs text-sage-600">
+        <div role="status" className="flex items-start gap-2 rounded-lg bg-sage-600/10 py-2.5 px-3 text-sm font-semibold text-forest-800 uppercase tracking-[0.08em]">
           <CheckCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>Conta criada! Verifique seu e-mail para confirmar o cadastro antes de entrar.</span>
         </div>
@@ -168,7 +168,7 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full flex items-center justify-center gap-2 rounded-full bg-sage-600 py-3 font-body text-sm text-cream-50 transition-colors hover:bg-forest-800 disabled:opacity-60"
+        className="w-full flex items-center justify-center gap-2 rounded-full bg-forest-800 py-3 font-body text-sm text-cream-50 transition-colors hover:bg-sage-600 disabled:opacity-60"
       >
         {isSubmitting ? 'Criando conta...' : 'Criar conta'}
       </button>

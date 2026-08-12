@@ -22,7 +22,7 @@ export default function PullQuote({
         &ldquo;{quote}&rdquo;
       </p>
       {author && (
-        <p className="mt-4 font-body text-sm uppercase tracking-[0.15em] text-sage-600">
+        <p className="mt-4 font-body text-sm uppercase tracking-[0.08em] font-semibold text-forest-800">
           — {author}
         </p>
       )}

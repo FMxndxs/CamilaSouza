@@ -21,7 +21,7 @@ export default function Logo({
   iconSize = 40,
 }: LogoProps) {
   const textColor = tone === "dark" ? "text-forest-800" : "text-cream-50";
-  const subtitleColor = tone === "dark" ? "text-sage-600" : "text-cream-50/70";
+  const subtitleColor = tone === "dark" ? "text-forest-800" : "text-sand-200";
   const iconSrc =
     tone === "dark"
       ? "/img/brand/logo-icon.png"
@@ -39,13 +39,13 @@ export default function Logo({
       />
       <span className="flex flex-col leading-none">
         <span
-          className={`font-wordmark text-xl uppercase tracking-[0.18em] ${textColor}`}
+          className={`font-wordmark text-2xl font-semibold uppercase tracking-[0.14em] ${textColor}`}
         >
           Camila Souza
         </span>
         {!hideSubtitle && (
           <span
-            className={`mt-1 font-body text-[0.6rem] uppercase tracking-[0.2em] ${subtitleColor}`}
+            className={`mt-1 font-body text-xs font-semibold uppercase tracking-[0.2em] ${subtitleColor}`}
           >
             Método Renata França
           </span>

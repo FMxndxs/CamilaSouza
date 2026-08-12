@@ -23,6 +23,7 @@ SPEC.md
 # production
 /build
 
+/Fotos/ 
 # misc
 .DS_Store
 *.pem

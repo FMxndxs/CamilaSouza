@@ -54,13 +54,13 @@ export function BookingManagementClient({
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending_confirmation':
-        return 'text-caramel-500';
+        return 'text-forest-800';
       case 'confirmed':
-        return 'text-sage-600';
+        return 'text-forest-800';
       case 'cancelled':
         return 'text-red-600';
       case 'done':
-        return 'text-sage-600';
+        return 'text-forest-800';
       case 'no_show':
         return 'text-red-600';
       default:
@@ -116,7 +116,7 @@ export function BookingManagementClient({
         <div className="mt-12 space-y-6 rounded-lg border border-sand-200 bg-cream-50/50 p-8 text-left">
           {/* Service */}
           <div>
-            <p className="font-body text-sm uppercase tracking-[0.1em] text-sage-600">
+            <p className="font-body text-sm uppercase tracking-[0.1em] font-semibold text-forest-800">
               Serviço
             </p>
             <p className="mt-2 font-body text-lg text-forest-800">{booking.service_name}</p>
@@ -124,7 +124,7 @@ export function BookingManagementClient({
 
           {/* Date and Time */}
           <div>
-            <p className="font-body text-sm uppercase tracking-[0.1em] text-sage-600">
+            <p className="font-body text-sm uppercase tracking-[0.1em] font-semibold text-forest-800">
               Data e Hora
             </p>
             <p className="mt-2 font-body text-lg text-forest-800">
@@ -134,7 +134,7 @@ export function BookingManagementClient({
 
           {/* Location */}
           <div>
-            <p className="font-body text-sm uppercase tracking-[0.1em] text-sage-600">
+            <p className="font-body text-sm uppercase tracking-[0.1em] font-semibold text-forest-800">
               Local
             </p>
             <p className="mt-2 font-body text-lg text-forest-800">
@@ -144,7 +144,7 @@ export function BookingManagementClient({
 
           {/* Status */}
           <div>
-            <p className="font-body text-sm uppercase tracking-[0.1em] text-sage-600">
+            <p className="font-body text-sm uppercase tracking-[0.1em] font-semibold text-forest-800">
               Status
             </p>
             <p className={`mt-2 font-body text-lg ${getStatusColor(booking.status)}`}>
@@ -154,7 +154,7 @@ export function BookingManagementClient({
 
           {/* Name */}
           <div>
-            <p className="font-body text-sm uppercase tracking-[0.1em] text-sage-600">
+            <p className="font-body text-sm uppercase tracking-[0.1em] font-semibold text-forest-800">
               Nome
             </p>
             <p className="mt-2 font-body text-lg text-forest-800">{booking.customer_name}</p>
@@ -197,7 +197,7 @@ export function BookingManagementClient({
         </div>
 
         {!canCancel && (
-          <p className="mt-6 font-body text-sm text-forest-800/70">
+          <p className="mt-6 font-body text-sm text-forest-800 uppercase tracking-[0.08em]">
             Este agendamento não pode ser cancelado ou modificado. Fale com Camila se tiver
             dúvidas.
           </p>

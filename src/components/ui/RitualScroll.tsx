@@ -68,10 +68,10 @@ export default function RitualScroll({ steps, className = "" }: RitualScrollProp
               />
             </div>
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center md:items-start md:text-left">
-              <p className="font-wordmark text-sm uppercase tracking-[0.2em] text-caramel-500">
+              <p className="font-wordmark text-lg md:text-xl uppercase tracking-[0.1em] font-extrabold text-forest-800">
                 {step.number} — {step.title}
               </p>
-              <p className="mt-3 font-body text-sm text-forest-800/90">
+              <p className="mt-3 font-display text-xl text-forest-800 md:text-2xl">
                 {step.description}
               </p>
             </div>
@@ -125,10 +125,10 @@ export default function RitualScroll({ steps, className = "" }: RitualScrollProp
               <div className="absolute inset-0 bg-gradient-to-t from-forest-800/90 via-forest-800/30 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 px-6 pb-16 text-center md:pb-24">
                 <div className="mx-auto inline-block rounded-2xl bg-forest-800/35 px-6 py-4 backdrop-blur-sm">
-                  <p className="font-wordmark text-sm uppercase tracking-[0.25em] text-caramel-500">
+                  <p className="font-wordmark text-xl md:text-2xl uppercase tracking-[0.12em] font-extrabold text-cream-50">
                     {step.number} — {step.title}
                   </p>
-                  <p className="mx-auto mt-3 max-w-md font-display text-2xl text-cream-50 md:text-3xl">
+                  <p className="mx-auto mt-3 max-w-lg font-display text-2xl font-semibold text-cream-50 md:text-3xl">
                     {step.description}
                   </p>
                 </div>

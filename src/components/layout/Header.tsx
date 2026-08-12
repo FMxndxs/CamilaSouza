@@ -13,26 +13,26 @@ export default function Header() {
           <Logo tone="dark" iconSize={36} hideSubtitle />
         </Link>
 
-        <nav className="hidden items-center gap-8 text-sm font-body text-forest-800/90 md:flex">
+        <nav className="hidden items-center lg:gap-6 xl:gap-8 text-base font-semibold font-body text-forest-800 lg:flex">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="transition-colors hover:text-sage-600"
+              className="transition-colors hover:underline hover:decoration-sage-600 hover:decoration-2 hover:underline-offset-8"
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-4 md:gap-6">
-          <div className="hidden md:block">
+        <div className="flex items-center gap-4 lg:gap-6">
+          <div className="hidden lg:block">
             <UserMenu />
           </div>
           <MagneticButton
             href="/agendar"
             strength={8}
-            className="rounded-full bg-sage-600 px-5 py-2 text-sm font-body text-cream-50 transition-colors hover:bg-forest-800"
+            className="rounded-full bg-forest-800 px-5 py-2 text-base font-semibold font-body text-cream-50 transition-colors hover:ring-2 hover:ring-caramel-500 hover:ring-offset-2 hover:ring-offset-cream-50"
           >
             Agendar
           </MagneticButton>

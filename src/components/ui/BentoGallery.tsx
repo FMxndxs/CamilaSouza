@@ -85,10 +85,10 @@ export default function BentoGallery({
         <div className="mb-10 flex flex-wrap gap-3">
           <button
             onClick={() => setActiveCategory(null)}
-            className={`rounded-full px-4 py-2 font-body text-sm transition-all ${
+            className={`rounded-full px-4 py-2 font-body text-sm font-semibold transition-all ${
               activeCategory === null
-                ? "bg-sage-600 text-cream-50"
-                : "border border-sage-600/30 text-sage-600 hover:border-sage-600"
+                ? "bg-forest-800 text-cream-50 hover:bg-sage-600"
+                : "border border-forest-800/30 text-forest-800 hover:border-forest-800"
             }`}
           >
             Todos
@@ -97,10 +97,10 @@ export default function BentoGallery({
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`rounded-full px-4 py-2 font-body text-sm transition-all ${
+              className={`rounded-full px-4 py-2 font-body text-sm font-semibold transition-all ${
                 activeCategory === cat
-                  ? "bg-sage-600 text-cream-50"
-                  : "border border-sage-600/30 text-sage-600 hover:border-sage-600"
+                  ? "bg-forest-800 text-cream-50 hover:bg-sage-600"
+                  : "border border-forest-800/30 text-forest-800 hover:border-forest-800"
               }`}
             >
               {cat}

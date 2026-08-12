@@ -56,7 +56,7 @@ export default async function MinhaContaAgendamentosPage() {
   return (
     <LayerReveal>
       <div className="mx-auto max-w-2xl px-6 py-20">
-        <p className="font-body text-sm uppercase tracking-[0.2em] text-sage-600">
+        <p className="font-body text-sm uppercase tracking-[0.2em] font-semibold text-forest-800">
           Minha conta
         </p>
         <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
@@ -64,21 +64,21 @@ export default async function MinhaContaAgendamentosPage() {
         </h1>
 
         {list.length === 0 ? (
-          <p className="mt-10 font-body text-sm text-forest-800/90">
-            Nenhum agendamento encontrado. <Link href="/agendar" className="text-sage-600 underline hover:text-forest-800">Agendar um horário</Link>.
+          <p className="mt-10 font-body text-base text-forest-800">
+            Nenhum agendamento encontrado. <Link href="/agendar" className="text-forest-800 underline">Agendar um horário</Link>.
           </p>
         ) : (
           <div className="mt-10 space-y-4">
             {list.map((booking: any) => (
               <div key={booking.id} className="rounded-lg border border-sand-200 p-4">
                 <p className="font-semibold text-forest-800">{booking.services?.name || 'Serviço'}</p>
-                <p className="mt-1 text-sm text-forest-800/90">{formatDateTime(booking.starts_at)}</p>
-                <p className="mt-1 text-sm text-forest-800/90">
+                <p className="mt-1 text-base text-forest-800">{formatDateTime(booking.starts_at)}</p>
+                <p className="mt-1 text-base text-forest-800">
                   {STATUS_LABELS[booking.status] || booking.status}
                 </p>
                 <Link
                   href={`/agendamento/${booking.manage_token}`}
-                  className="mt-2 inline-block text-sm text-sage-600 underline hover:text-forest-800"
+                  className="mt-2 inline-block text-base text-forest-800 underline"
                 >
                   Gerenciar agendamento
                 </Link>

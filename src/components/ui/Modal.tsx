@@ -81,7 +81,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
                 <button
                   onClick={onClose}
                   aria-label="Fechar"
-                  className="rounded-lg p-1 text-forest-800/60 transition-colors hover:bg-sand-200/60 hover:text-forest-800"
+                  className="rounded-lg p-1 text-forest-800 transition-colors hover:bg-sand-200/60 hover:text-forest-800"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -92,7 +92,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
               <button
                 onClick={onClose}
                 aria-label="Fechar"
-                className="absolute right-4 top-4 z-10 rounded-lg p-1 text-forest-800/60 transition-colors hover:bg-sand-200/60 hover:text-forest-800"
+                className="absolute right-4 top-4 z-10 rounded-lg p-1 text-forest-800 transition-colors hover:bg-sand-200/60 hover:text-forest-800"
               >
                 <X className="h-5 w-5" />
               </button>

@@ -40,7 +40,7 @@ export function AuthModal({ isOpen, onClose, defaultTab = 'login' }: AuthModalPr
               onClick={() => setTab(t)}
               aria-label={t === 'login' ? 'Aba Entrar' : 'Aba Cadastro'}
               className={`relative z-10 flex-1 rounded-lg py-2 font-body text-sm transition-colors ${
-                tab === t ? 'text-cream-50' : 'text-forest-800/70 hover:text-forest-800'
+                tab === t ? 'text-cream-50' : 'text-forest-800 hover:text-forest-800'
               }`}
             >
               {tab === t && (

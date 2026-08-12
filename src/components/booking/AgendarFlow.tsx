@@ -53,7 +53,15 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string>('');
   const [turnstileScriptLoaded, setTurnstileScriptLoaded] = useState(false);
+  const [redirectUrl, setRedirectUrl] = useState<string | null>(null);
   const turnstileRef = useRef<HTMLDivElement>(null);
+
+  // Handle redirects to external URLs
+  useEffect(() => {
+    if (redirectUrl) {
+      window.location.href = redirectUrl;
+    }
+  }, [redirectUrl]);
 
   // Renderiza o widget Turnstile quando o passo 4 (dados de contato) aparece —
   // sem site key configurada (fase de testes local), o bloco inteiro é pulado.
@@ -172,7 +180,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         console.warn('Honeypot field detected - rejecting submission');
         setError(null);
         // Pretend success to avoid revealing the honeypot
-        window.location.href = WHATSAPP_URL;
+        setRedirectUrl(WHATSAPP_URL);
         return;
       }
 
@@ -239,7 +247,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
       });
 
       // Redirect to WhatsApp with pre-filled message
-      window.location.href = whatsappUrl;
+      setRedirectUrl(whatsappUrl);
     } catch (error) {
       console.error('Error in handleSubmit:', error);
       setError(
@@ -266,13 +274,13 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
     return (
       <LayerReveal>
         <div className="text-center">
-          <p className="font-body text-sm uppercase tracking-[0.2em] text-sage-600">
+          <p className="font-body text-sm uppercase tracking-[0.2em] font-semibold text-forest-800">
             Agendamento
           </p>
           <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
             Agendar Horário
           </h1>
-          <p className="mt-6 font-body text-base text-forest-800/90">
+          <p className="mt-6 font-body text-base text-forest-800">
             Agendamento online temporariamente indisponível neste momento. Fale direto com
             Camila pelo WhatsApp para agendar.
           </p>
@@ -296,7 +304,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
       <div>
         {/* Header */}
         <div className="text-center">
-          <p className="font-body text-sm uppercase tracking-[0.2em] text-sage-600">
+          <p className="font-body text-sm uppercase tracking-[0.2em] font-semibold text-forest-800">
             Etapa {step} de 4
           </p>
           <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
@@ -314,7 +322,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         {/* Step 1: Service Selection */}
         {step === 1 && (
           <div className="mt-10 space-y-4">
-            <p className="font-body text-sm text-forest-800/90">Qual serviço você deseja?</p>
+            <p className="font-body text-sm text-forest-800">Qual serviço você deseja?</p>
             <div className="space-y-2">
               {services.map((service) => (
                 <button
@@ -331,7 +339,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                 >
                   <p className="font-semibold text-forest-800">{service.name}</p>
                   {service.description && (
-                    <p className="mt-1 text-sm text-forest-800/90">{service.description}</p>
+                    <p className="mt-1 text-sm text-forest-800">{service.description}</p>
                   )}
                 </button>
               ))}
@@ -342,7 +350,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         {/* Step 2: Location Selection */}
         {step === 2 && (
           <div className="mt-10 space-y-6">
-            <p className="font-body text-sm text-forest-800/90">Onde você prefere o atendimento?</p>
+            <p className="font-body text-sm text-forest-800">Onde você prefere o atendimento?</p>
             <div className="space-y-3">
               <button
                 onClick={() => {
@@ -356,7 +364,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                 }`}
               >
                 <p className="font-semibold text-forest-800">🏥 Clínica</p>
-                <p className="mt-1 text-sm text-forest-800/90">
+                <p className="mt-1 text-sm text-forest-800">
                   Atendimento em nossa clínica em São José dos Campos
                 </p>
               </button>
@@ -374,7 +382,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                   }`}
                 >
                   <p className="font-semibold text-forest-800">🏡 Home Spa</p>
-                  <p className="mt-1 text-sm text-forest-800/90">
+                  <p className="mt-1 text-sm text-forest-800">
                     Atendimento em sua casa (exclusivo para este serviço)
                   </p>
                 </button>
@@ -438,14 +446,14 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
 
                 {formData.address?.city && !isInServiceArea(formData.address.city) && (
                   <div className="rounded-lg border border-caramel-500/30 bg-caramel-500/10 p-4">
-                    <p className="font-body text-xs text-forest-800">
+                    <p className="font-body text-sm text-forest-800">
                       Atendemos Home Spa em São José dos Campos e Jacareí. {formData.address.city}{' '}
                       pode ficar fora da área — combine com Camila pelo{' '}
                       <a
                         href={WHATSAPP_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sage-600 underline hover:text-forest-800"
+                        className="text-forest-800 underline hover:text-forest-800"
                       >
                         WhatsApp
                       </a>
@@ -462,12 +470,12 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         {step === 3 && (
           <div className="mt-10 space-y-4">
             {slotsLoading ? (
-              <p className="font-body text-center text-sm text-forest-800/90">
+              <p className="font-body text-center text-sm text-forest-800">
                 Carregando horários disponíveis...
               </p>
             ) : slots.length === 0 ? (
               <div className="rounded-lg border border-sand-200 bg-sand-200/20 p-6 text-center">
-                <p className="font-body text-sm text-forest-800/90">
+                <p className="font-body text-sm text-forest-800">
                   Nenhum horário disponível para o próximo período. Fale com Camila pelo WhatsApp.
                 </p>
                 <a
@@ -481,7 +489,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
               </div>
             ) : (
               <div>
-                <p className="font-body text-sm text-forest-800/90">Escolha uma data e hora:</p>
+                <p className="font-body text-sm text-forest-800">Escolha uma data e hora:</p>
                 <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {slots.slice(0, 18).map((slot, idx) => (
                     <button
@@ -490,7 +498,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                         setFormData((prev) => ({ ...prev, starts_at: slot.slot_start }));
                         setError(null);
                       }}
-                      className={`rounded border px-3 py-2 font-body text-xs transition-all ${
+                      className={`rounded border px-3 py-2 font-body text-sm font-semibold transition-all ${
                         formData.starts_at === slot.slot_start
                           ? 'border-sage-600 bg-sage-600/10'
                           : 'border-sand-200 hover:border-sage-600/50'
@@ -518,7 +526,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
               </p>
             </div>
 
-            <p className="font-body text-sm text-forest-800/90">
+            <p className="font-body text-sm text-forest-800">
               Preencha seus dados para completar o agendamento:
             </p>
             <input
@@ -589,13 +597,13 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
               </>
             )}
 
-            <p className="font-body text-xs text-forest-800/90">
+            <p className="font-body text-sm text-forest-800">
               💡 Observação: não inclua dados sensíveis de saúde aqui. Você pode detalhar isso
               diretamente com Camila no WhatsApp.
             </p>
 
             <div className="rounded-lg border border-caramel-500/30 bg-caramel-500/10 p-4">
-              <p className="font-body text-xs text-forest-800">
+              <p className="font-body text-sm text-forest-800">
                 Seu horário ficará reservado por 30 minutos. O agendamento fica{' '}
                 <strong>aguardando confirmação de pagamento</strong> — assim que Camila confirmar
                 o Pix, você recebe a confirmação pelo WhatsApp.
@@ -610,7 +618,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
             <button
               onClick={handleBack}
               disabled={isLoading}
-              className="rounded-full border border-forest-800 px-8 py-4 font-body text-sm text-forest-800 transition-colors hover:bg-forest-800/10 disabled:opacity-50"
+              className="rounded-full border border-forest-800 px-8 py-4 font-body text-sm font-semibold text-forest-800 transition-colors hover:bg-forest-800/10 disabled:opacity-50"
             >
               Voltar
             </button>
@@ -620,7 +628,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
             <button
               onClick={handleNext}
               disabled={isLoading}
-              className="rounded-full bg-sage-600 px-8 py-4 font-body text-sm text-cream-50 transition-colors hover:bg-forest-800 disabled:opacity-50"
+              className="rounded-full bg-sage-600 px-8 py-4 font-body text-sm font-semibold text-cream-50 transition-colors hover:bg-forest-800 disabled:opacity-50"
             >
               Próximo
             </button>
@@ -628,7 +636,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
             <button
               onClick={handleSubmit}
               disabled={isLoading}
-              className="rounded-full bg-sage-600 px-8 py-4 font-body text-sm text-cream-50 transition-colors hover:bg-forest-800 disabled:opacity-50"
+              className="rounded-full bg-sage-600 px-8 py-4 font-body text-sm font-semibold text-cream-50 transition-colors hover:bg-forest-800 disabled:opacity-50"
             >
               {isLoading ? 'Processando...' : 'Confirmar Agendamento'}
             </button>
@@ -637,13 +645,13 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
 
         {/* Alternative WhatsApp CTA */}
         <div className="mt-8 text-center">
-          <p className="font-body text-xs text-forest-800/90">
+          <p className="font-body text-sm text-forest-800">
             Prefere agendar pelo WhatsApp?{' '}
             <a
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sage-600 underline hover:text-forest-800"
+              className="text-forest-800 underline hover:text-forest-800"
             >
               Clique aqui
             </a>

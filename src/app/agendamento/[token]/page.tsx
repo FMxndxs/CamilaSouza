@@ -69,7 +69,7 @@ export default async function BookingManagementPage({ params }: PageProps) {
               <h1 className="font-display text-4xl leading-tight text-forest-800">
                 Agendamento
               </h1>
-              <p className="mt-6 font-body text-base text-forest-800/90">
+              <p className="mt-6 font-body text-base text-forest-800">
                 Agendamento online temporariamente indisponível. Fale diretamente com Camila
                 pelo WhatsApp para gerenciar seu agendamento.
               </p>
@@ -78,7 +78,7 @@ export default async function BookingManagementPage({ params }: PageProps) {
                   href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '5512988578076'}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-full bg-sage-600 px-8 py-4 font-body text-sm text-cream-50 transition-colors hover:bg-forest-800"
+                  className="rounded-full bg-forest-800 px-8 py-4 font-body text-base text-cream-50 transition-colors hover:bg-sage-600"
                 >
                   Falar com Camila
                 </a>
@@ -93,7 +93,7 @@ export default async function BookingManagementPage({ params }: PageProps) {
               <h1 className="font-display text-4xl leading-tight text-forest-800">
                 Agendamento não encontrado
               </h1>
-              <p className="mt-6 font-body text-base text-forest-800/90">
+              <p className="mt-6 font-body text-base text-forest-800">
                 Desculpe, não conseguimos encontrar este agendamento. Verifique o link ou fale
                 com Camila pelo WhatsApp.
               </p>
@@ -102,7 +102,7 @@ export default async function BookingManagementPage({ params }: PageProps) {
                   href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '5512988578076'}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-full bg-sage-600 px-8 py-4 font-body text-sm text-cream-50 transition-colors hover:bg-forest-800"
+                  className="rounded-full bg-forest-800 px-8 py-4 font-body text-base text-cream-50 transition-colors hover:bg-sage-600"
                 >
                   Falar com Camila
                 </a>

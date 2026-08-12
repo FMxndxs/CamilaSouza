@@ -82,7 +82,7 @@ export default async function ResultadosPage() {
         <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
           Cuidado que se vê e se sente.
         </h1>
-        <p className="mt-6 font-body text-base text-forest-800/90">
+        <p className="mt-6 font-body text-base text-forest-800">
           Uma seleção de momentos de atendimento e transformações de nossas
           clientes.
         </p>
@@ -95,7 +95,7 @@ export default async function ResultadosPage() {
           Antes & Depois
         </h2>
         {beforeAfterItems.length === 0 && (
-          <p className="-mt-4 mb-8 font-body text-xs uppercase tracking-[0.1em] text-forest-800/60">
+          <p className="-mt-4 mb-8 font-body text-sm uppercase tracking-[0.1em] font-semibold text-forest-800">
             Fotos provisórias — em breve, casos reais de clientes
           </p>
         )}
@@ -134,7 +134,7 @@ export default async function ResultadosPage() {
         <section className="bg-sand-200/40 py-20">
           <div className="mx-auto max-w-6xl px-6">
             <div className="text-center">
-              <p className="font-body text-sm uppercase tracking-[0.2em] text-sage-600">
+              <p className="font-body text-sm uppercase tracking-[0.2em] font-semibold text-forest-800">
                 Depoimentos
               </p>
               <h2 className="mt-3 font-display text-3xl text-forest-800">
@@ -159,18 +159,18 @@ export default async function ResultadosPage() {
                       &ldquo;
                     </span>
 
-                    <p className="mt-2 flex-1 font-display text-lg italic leading-relaxed text-forest-800/90">
+                    <p className="mt-2 flex-1 font-display text-lg italic leading-relaxed text-forest-800">
                       {testimonial.body}
                     </p>
 
                     <div className="mt-6 flex items-center justify-between border-t border-sand-200 pt-4">
-                      <p className="font-body text-xs font-semibold uppercase tracking-[0.1em] text-sage-600">
+                      <p className="font-body text-sm font-semibold uppercase tracking-[0.1em] text-forest-800">
                         {testimonial.customer_name}
                       </p>
                       {testimonial.rating && (
                         <div className="flex items-center gap-0.5" aria-label={`${testimonial.rating} de 5 estrelas`}>
                           {Array.from({ length: testimonial.rating }).map((_, i) => (
-                            <span key={i} className="text-caramel-500" aria-hidden="true">
+                            <span key={i} className="text-forest-800" aria-hidden="true">
                               ★
                             </span>
                           ))}

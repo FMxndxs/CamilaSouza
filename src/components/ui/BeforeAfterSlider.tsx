@@ -98,12 +98,12 @@ export default function BeforeAfterSlider({
 
         {/* Label badges */}
         <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2">
-          <span className="rounded-full bg-caramel-500 px-3 py-1 font-body text-xs uppercase text-cream-50">
+          <span className="rounded-full bg-forest-800 px-3 py-1 font-body text-sm uppercase font-semibold text-cream-50 hover:bg-sage-600">
             Antes
           </span>
         </div>
         <div className="pointer-events-none absolute right-4 top-4 flex items-center gap-2">
-          <span className="rounded-full bg-sage-600 px-3 py-1 font-body text-xs uppercase text-cream-50">
+          <span className="rounded-full bg-forest-800 px-3 py-1 font-body text-sm uppercase font-semibold text-cream-50 hover:bg-sage-600">
             Depois
           </span>
         </div>
@@ -132,7 +132,7 @@ export default function BeforeAfterSlider({
           <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 left-0">
             <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-caramel-500 bg-cream-50 shadow-md">
               <svg
-                className="h-5 w-5 text-caramel-500"
+                className="h-5 w-5 text-forest-800"
                 fill="currentColor"
                 viewBox="0 0 20 20"
               >
@@ -147,12 +147,12 @@ export default function BeforeAfterSlider({
       {(caption || sessionLabel) && (
         <div className="space-y-1 px-2">
           {sessionLabel && (
-            <p className="font-body text-xs uppercase tracking-widest text-sage-600">
+            <p className="font-body text-sm uppercase tracking-[0.08em] font-semibold text-forest-800">
               {sessionLabel}
             </p>
           )}
           {caption && (
-            <p className="font-body text-sm text-forest-800/90">{caption}</p>
+            <p className="font-body text-base text-forest-800">{caption}</p>
           )}
         </div>
       )}

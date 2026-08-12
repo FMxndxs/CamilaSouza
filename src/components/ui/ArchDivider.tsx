@@ -11,7 +11,7 @@ export default function ArchDivider({ className = "" }: ArchDividerProps) {
     <svg
       viewBox="0 0 400 24"
       preserveAspectRatio="none"
-      className={`h-6 w-full text-caramel-500 ${className}`}
+      className={`h-6 w-full text-forest-800 ${className}`}
       aria-hidden="true"
     >
       <path

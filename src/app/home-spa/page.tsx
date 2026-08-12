@@ -66,7 +66,7 @@ const RITUAL_STEPS = [
   {
     number: "01",
     title: "Chegada",
-    description: "Recebo você com total discrição e acolhimento",
+    description: "Eu te atendo no conforto de seu lar, hotel ou espaço escolhido para seu atendimento, com total discrição e acolhimento",
     image: "/img/home-spa/home-spa-06",
     alt: "Ambiente de Home Spa preparado com produtos e maca",
   },
@@ -79,7 +79,7 @@ const RITUAL_STEPS = [
   },
   {
     number: "03",
-    title: "Sessão",
+    title: "A sessão",
     description: "Técnica impecável com o mesmo padrão da clínica",
     image: "/img/home-spa/home-spa-09",
     alt: "Aplicação de massagem do Método Renata França",
@@ -88,7 +88,7 @@ const RITUAL_STEPS = [
     number: "04",
     title: "Resultado",
     description: "Corpo relaxado, mente em paz, resultado visível",
-    image: "/img/home-spa/home-spa-10",
+    image: "/img/home-spa/home-spa-11",
     alt: "Cliente em total relaxamento pós-sessão",
   },
 ];
@@ -169,17 +169,17 @@ export default async function HomeSpaPage() {
             <h1 className="font-display text-5xl leading-tight text-cream-50 md:text-6xl">
               Um verdadeiro spa, sem sair de casa.
             </h1>
-            <p className="mt-6 font-body text-base text-cream-50/90 md:text-lg">
+            <p className="mt-6 font-body text-base text-cream-50 md:text-lg">
               Experiência exclusiva em seu lar com o padrão de resultado da
-              clínica
+              clínica e o selo de qualidade do método Renata França
             </p>
             <a
               href={AGENDAR_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-8 inline-block rounded-full bg-caramel-500 px-8 py-4 font-body text-sm font-semibold text-cream-50 transition-all hover:bg-caramel-500/90 hover:shadow-lg"
+              className="mt-8 inline-block rounded-full bg-forest-800 px-8 py-4 font-body text-sm font-semibold text-cream-50 ring-2 ring-caramel-500 transition-all hover:bg-forest-800/90 hover:shadow-lg"
             >
-              Agendar Home Spa
+              Agendar Meu Home Spa
             </a>
           </LayerReveal>
         </div>
@@ -208,28 +208,29 @@ export default async function HomeSpaPage() {
           <h2 className="mt-4 font-display text-4xl text-forest-800">
             Como monto o seu Home Spa
           </h2>
-          <p className="mx-auto mt-4 max-w-xl font-body text-base text-forest-800/90">
+          <p className="mx-auto mt-4 max-w-xl font-body text-base text-forest-800">
             Levo e organizo cada equipamento e produto no conforto da sua
             casa — o mesmo padrão e cuidado da clínica, sem que você precise
             se preocupar com nada.
           </p>
         </LayerReveal>
         <StaggerGroup className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {["home-spa-08", "home-spa-02", "home-spa-03", "home-spa-05"].map(
-            (basename) => (
-              <ResponsivePicture
-                key={basename}
-                basePath={`/img/home-spa/${basename}`}
-                alt="Organização e montagem do Home Spa — foto provisória"
-                widths={[640, 1280]}
-                className="h-[280px] w-full rounded-2xl object-cover"
-              />
-            ),
-          )}
+          {[
+            { basename: "home-spa-12", ratio: "2/3" },
+            { basename: "home-spa-13", ratio: "1.3838" },
+            { basename: "home-spa-14", ratio: "2/3" },
+            { basename: "home-spa-15", ratio: "2/3" },
+          ].map(({ basename, ratio }) => (
+            <ResponsivePicture
+              key={basename}
+              basePath={`/img/home-spa/${basename}`}
+              alt="Organização e montagem do Home Spa"
+              widths={[640, 1280]}
+              className="w-full rounded-2xl object-contain bg-sand-100"
+              style={{ aspectRatio: ratio }}
+            />
+          ))}
         </StaggerGroup>
-        <p className="mt-3 text-center font-body text-xs uppercase tracking-[0.1em] text-forest-800/60">
-          Fotos provisórias — substituir por fotos reais da montagem
-        </p>
       </section>
 
       {/* Vantagens redesenhadas */}
@@ -253,12 +254,12 @@ export default async function HomeSpaPage() {
                 className="flex flex-col items-center rounded-2xl border border-sage-600/20 bg-gradient-to-br from-sage-600/5 to-transparent p-8 transition-all hover:border-sage-600/40 hover:shadow-lg"
               >
                 <div className="rounded-full bg-caramel-500/10 p-4 transition-colors group-hover:bg-caramel-500/20">
-                  <IconComponent className="h-6 w-6 text-caramel-500" />
+                  <IconComponent className="h-6 w-6 text-forest-800" />
                 </div>
                 <h3 className="mt-4 font-display text-xl text-forest-800">
                   {benefit.title}
                 </h3>
-                <p className="mt-2 text-center font-body text-sm text-forest-800/90">
+                <p className="mt-2 text-center font-body text-sm text-forest-800">
                   {benefit.description}
                 </p>
               </div>
@@ -275,7 +276,7 @@ export default async function HomeSpaPage() {
             <h2 className="mt-4 font-display text-4xl">
               Escolha seu plano
             </h2>
-            <p className="mt-4 font-body text-base text-cream-50/90">
+            <p className="mt-4 font-body text-base text-cream-50">
               Dois caminhos para uma vida melhor
             </p>
           </LayerReveal>
@@ -283,26 +284,26 @@ export default async function HomeSpaPage() {
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             {plans.map((plan, index) => {
               const isGold = plan.name === "GOLD";
-              const accentColor = isGold ? "text-caramel-500" : "text-sage-600";
+              const borderColor = isGold ? "border-caramel-500" : "border-sage-600";
+              const bgTint = isGold ? "bg-caramel-500/15" : "bg-sage-600/15";
               const badgeClasses = isGold
-                ? "text-caramel-500 bg-caramel-500/10"
-                : "text-sage-600 bg-sage-600/10";
-              const bulletColor = isGold ? "text-caramel-500" : "text-sage-600";
+                ? "text-forest-800 bg-caramel-500/15 border-2 border-caramel-500"
+                : "text-forest-800 bg-sage-600/15 border-2 border-sage-600";
 
               return (
                 <LayerReveal key={plan.id} delay={index * 0.1}>
-                  <div className="group flex flex-col rounded-3xl bg-cream-50 p-8 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)] transition-all hover:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.45)] md:p-10">
+                  <div className={`group flex flex-col rounded-3xl bg-cream-50 p-8 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)] transition-all hover:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.45)] md:p-10 border-2 ${borderColor}`}>
                     <div
-                      className={`inline-block w-fit rounded-full px-4 py-2 text-xs uppercase tracking-[0.15em] ${badgeClasses}`}
+                      className={`inline-block w-fit rounded-full px-4 py-2 text-sm uppercase tracking-[0.08em] font-semibold ${badgeClasses}`}
                     >
-                      <p className={`font-wordmark ${accentColor}`}>
+                      <p className="font-wordmark text-forest-800">
                         {plan.name}
                       </p>
                     </div>
 
                     <div className="mt-6 space-y-3">
                       <div>
-                        <p className="font-body text-xs uppercase tracking-[0.1em] text-forest-800/70">
+                        <p className="font-body text-sm uppercase tracking-[0.08em] text-forest-800 font-semibold">
                           Duração por sessão
                         </p>
                         <p className="mt-1 font-display text-2xl text-forest-800">
@@ -310,7 +311,7 @@ export default async function HomeSpaPage() {
                         </p>
                       </div>
                       <div>
-                        <p className="font-body text-xs uppercase tracking-[0.1em] text-forest-800/70">
+                        <p className="font-body text-sm uppercase tracking-[0.08em] text-forest-800 font-semibold">
                           Frequência semanal
                         </p>
                         <p className="mt-1 font-display text-2xl text-forest-800">
@@ -320,26 +321,26 @@ export default async function HomeSpaPage() {
                     </div>
 
                     <div className="mt-8 space-y-2 border-t border-forest-800/10 pt-8">
-                      <p className="font-body text-xs uppercase tracking-[0.1em] text-forest-800/70">
+                      <p className="font-body text-sm uppercase tracking-[0.08em] text-forest-800 font-semibold">
                         O que inclui:
                       </p>
-                      <ul className="space-y-2 text-sm text-forest-800/90">
+                      <ul className="space-y-2 text-sm text-forest-800">
                         {isGold ? (
                           <>
                             <li className="flex items-start gap-2">
-                              <span className={`${bulletColor} mt-0.5`}>
+                              <span className="text-forest-800 mt-0.5 font-semibold">
                                 +
                               </span>
                               <span>Técnica essencial do Método Renata França</span>
                             </li>
                             <li className="flex items-start gap-2">
-                              <span className={`${bulletColor} mt-0.5`}>
+                              <span className="text-forest-800 mt-0.5 font-semibold">
                                 +
                               </span>
                               <span>Produtos premium Renata França</span>
                             </li>
                             <li className="flex items-start gap-2">
-                              <span className={`${bulletColor} mt-0.5`}>
+                              <span className="text-forest-800 mt-0.5 font-semibold">
                                 +
                               </span>
                               <span>Acompanhamento personalizado</span>
@@ -348,25 +349,25 @@ export default async function HomeSpaPage() {
                         ) : (
                           <>
                             <li className="flex items-start gap-2">
-                              <span className={`${bulletColor} mt-0.5`}>
+                              <span className="text-forest-800 mt-0.5 font-semibold">
                                 +
                               </span>
                               <span>Protocolo completo — técnicas avançadas</span>
                             </li>
                             <li className="flex items-start gap-2">
-                              <span className={`${bulletColor} mt-0.5`}>
+                              <span className="text-forest-800 mt-0.5 font-semibold">
                                 +
                               </span>
                               <span>Produtos premium + complementos</span>
                             </li>
                             <li className="flex items-start gap-2">
-                              <span className={`${bulletColor} mt-0.5`}>
+                              <span className="text-forest-800 mt-0.5 font-semibold">
                                 +
                               </span>
                               <span>Acompanhamento aprofundado</span>
                             </li>
                             <li className="flex items-start gap-2">
-                              <span className={`${bulletColor} mt-0.5`}>
+                              <span className="text-forest-800 mt-0.5 font-semibold">
                                 +
                               </span>
                               <span>Sessões mais longas (90 min)</span>
@@ -394,7 +395,7 @@ export default async function HomeSpaPage() {
             })}
           </div>
 
-          <p className="mt-10 text-center font-body text-xs text-cream-50/85">
+          <p className="mt-10 text-center font-body text-sm text-cream-50 font-semibold">
             Valores sob consulta — entre em contato para conhecer as
             possibilidades de cada plano
           </p>
@@ -434,7 +435,7 @@ export default async function HomeSpaPage() {
           <h2 className="mt-4 font-display text-3xl text-forest-800">
             Pronto para começar?
           </h2>
-          <p className="mx-auto mt-4 max-w-md font-body text-base text-forest-800/90">
+          <p className="mx-auto mt-4 max-w-md font-body text-base text-forest-800">
             Atendo Home Spa em São José dos Campos e Jacareí — SP. Trago
             comigo todo o conforto e profissionalismo que você merece.
           </p>
@@ -451,7 +452,7 @@ export default async function HomeSpaPage() {
           </a>
           <Link
             href="/"
-            className="inline-block rounded-full border-2 border-sage-600 px-8 py-4 font-body text-sm font-semibold text-sage-600 transition-all hover:border-forest-800 hover:text-forest-800"
+            className="inline-block rounded-full border-2 border-forest-800 px-8 py-4 font-body text-sm font-semibold text-forest-800 transition-all hover:border-sage-600 hover:bg-forest-800/5"
           >
             Conhecer outros serviços
           </Link>
