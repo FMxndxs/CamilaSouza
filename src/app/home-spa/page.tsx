@@ -12,7 +12,7 @@ import { TESTIMONIALS_FALLBACK } from "@/lib/supabase/fallback-data";
 import {
   Smartphone,
   Clock,
-  Sparkles,
+  Sparkles,  
   Heart,
   Crown,
   TrendingDown,
