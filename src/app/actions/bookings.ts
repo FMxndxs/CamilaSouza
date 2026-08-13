@@ -10,7 +10,7 @@ import {
 } from '@/lib/booking/service';
 import { bookingDataSchema } from '@/lib/validations/booking';
 import { checkRateLimit } from '@/lib/security/rateLimit';
-import { getClientIp } from '@/lib/security/clientIp';
+import { getClientIp } from '@/lib/security/clientIp';  
 import { verifyTurnstileToken } from '@/lib/security/turnstile';
 import { getGoogleBusyIntervals } from '@/lib/calendar/google';
 import type {
