@@ -66,6 +66,40 @@ export interface BookingResult {
   calendarMirrored?: boolean;
 }
 
+/**
+ * Um atendimento dentro do carrinho de agendamento (I-B28) — os dados de
+ * contato (nome/telefone/e-mail/notas) são compartilhados entre todos os
+ * itens do lote, então não entram aqui.
+ */
+export interface AppointmentInput {
+  service_id: string;
+  starts_at: string; // ISO datetime
+  location: 'clinic' | 'home_spa';
+  address?: HomeSpaPlan | null;
+}
+
+export interface CreateBookingsParams {
+  appointments: AppointmentInput[];
+  customer_name: string;
+  customer_phone: string;
+  customer_email?: string;
+  notes?: string;
+  user_id?: string;
+  turnstileToken?: string;
+}
+
+export interface BookingsResult {
+  success: boolean;
+  results: Array<{
+    token: string;
+    service_id: string;
+    service_name?: string;
+    starts_at: string;
+    location: 'clinic' | 'home_spa';
+  }>;
+  errors: string[];
+}
+
 export interface CancelBookingResult {
   success: boolean;
   message?: string;

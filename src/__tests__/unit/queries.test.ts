@@ -17,7 +17,7 @@ describe("Supabase queries with fallback", () => {
 
       expect(services).toBeDefined();
       expect(Array.isArray(services)).toBe(true);
-      expect(services.length).toBe(8);
+      expect(services.length).toBe(13);
 
       // Verify known services are present
       const serviceNames = services.map((s) => s.name);
@@ -29,6 +29,12 @@ describe("Supabase queries with fallback", () => {
       expect(serviceNames).toContain("Pré-Operatório");
       expect(serviceNames).toContain("Pós-Operatório");
       expect(serviceNames).toContain("Home Spa");
+      // I-B26: procedimentos que antes só existiam como texto fixo em /servicos
+      expect(serviceNames).toContain("Limpeza de pele");
+      expect(serviceNames).toContain("Peeling de diamante");
+      expect(serviceNames).toContain("Pós-Operatório Facial");
+      expect(serviceNames).toContain("Atendimento para gestante");
+      expect(serviceNames).toContain("Tratamento para linfedema e lipedema");
     });
 
     it("returns services ordered by sort_order", async () => {

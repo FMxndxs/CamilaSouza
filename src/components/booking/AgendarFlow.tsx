@@ -3,37 +3,57 @@
 import { useState, useEffect, useRef } from 'react';
 import Script from 'next/script';
 import { LayerReveal } from '@/components/ui/MotionPrimitives';
-import { createBookingAction, getAvailableSlotsAction } from '@/app/actions/bookings';
-import { buildBookingWhatsAppUrl } from '@/lib/utils/whatsapp';
+import { createBookingsAction, getAvailableSlotsAction } from '@/app/actions/bookings';
+import { buildMultiBookingWhatsAppUrl } from '@/lib/utils/whatsapp';
 import { useAuth } from '@/hooks/useAuth';
 import { isInServiceArea } from '@/lib/booking/serviceArea';
+import { formatPriceBRL } from '@/lib/utils/price';
 import type { Slot } from '@/types/booking';
 import type { Service } from '@/types/domain';
-import { bookingFormSchema } from '@/lib/validations/booking';
-import type { BookingFormData } from '@/lib/validations/booking';
 
 interface AgendarFlowProps {
   services: Service[];
 }
 
-type Step = 1 | 2 | 3 | 4;
+// 5 etapas: Serviço → Local → Data/Hora → Revisão (carrinho) → Dados de contato.
+type Step = 1 | 2 | 3 | 4 | 5;
 
-interface FormData {
+const MAX_APPOINTMENTS = 5;
+
+interface Address {
+  street?: string;
+  number?: string;
+  neighborhood?: string;
+  city?: string;
+  notes?: string;
+}
+
+/**
+ * O atendimento em construção — passos 1 a 3 preenchem isto. Ao confirmar um
+ * horário (passo 3), o draft é empurrado para `appointments` (o carrinho) e
+ * limpo, para a cliente poder adicionar outro procedimento do zero.
+ */
+interface AppointmentDraft {
   service_id?: string;
   location?: 'clinic' | 'home_spa';
   starts_at?: string;
+  address?: Address;
+}
+
+/** Um item já confirmado no carrinho. */
+interface CartAppointment {
+  service_id: string;
+  location: 'clinic' | 'home_spa';
+  starts_at: string;
+  address?: Address;
+}
+
+interface ContactData {
   customer_name?: string;
   customer_phone?: string;
   customer_email?: string;
   notes?: string;
   website?: string; // Honeypot field - should remain empty
-  address?: {
-    street?: string;
-    number?: string;
-    neighborhood?: string;
-    city?: string;
-    notes?: string;
-  };
 }
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -46,7 +66,9 @@ const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent
 export function AgendarFlow({ services }: AgendarFlowProps) {
   const { user, profile } = useAuth();
   const [step, setStep] = useState<Step>(1);
-  const [formData, setFormData] = useState<FormData>({});
+  const [draft, setDraft] = useState<AppointmentDraft>({});
+  const [appointments, setAppointments] = useState<CartAppointment[]>([]);
+  const [contact, setContact] = useState<ContactData>({});
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -63,10 +85,10 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
     }
   }, [redirectUrl]);
 
-  // Renderiza o widget Turnstile quando o passo 4 (dados de contato) aparece —
+  // Renderiza o widget Turnstile quando o passo 5 (dados de contato) aparece —
   // sem site key configurada (fase de testes local), o bloco inteiro é pulado.
   useEffect(() => {
-    if (!TURNSTILE_SITE_KEY || step !== 4 || !turnstileScriptLoaded || !turnstileRef.current) return;
+    if (!TURNSTILE_SITE_KEY || step !== 5 || !turnstileScriptLoaded || !turnstileRef.current) return;
     const win = window as unknown as {
       turnstile?: {
         render: (el: HTMLElement, opts: { sitekey: string; callback: (token: string) => void }) => string;
@@ -83,7 +105,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
   }, [step, turnstileScriptLoaded]);
 
   // Valores da cliente logada usados como preenchimento inicial dos campos do
-  // passo 4 — derivados a cada render (não gravados em formData) para que ela
+  // passo 5 — derivados a cada render (não gravados em contact) para que ela
   // ainda possa apagar/editar livremente sem o valor "voltar".
   const defaultCustomerName = profile ? `${profile.first_name} ${profile.last_name}`.trim() : '';
   const defaultCustomerPhone = profile?.phone || '';
@@ -93,28 +115,56 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const hasSupabase = supabaseUrl && supabaseAnonKey;
 
-  const selectedService = services.find((s) => s.id === formData.service_id);
-  const showHomeSpaPlanOption = selectedService?.allows_home_spa;
+  const draftService = services.find((s) => s.id === draft.service_id);
+  const showHomeSpaPlanOption = draftService?.allows_home_spa;
 
-  // Fetch slots when date changes
+  // Preço/total do carrinho — parcial quando algum item não tem price_from
+  // conhecido; o total é só informativo, o pagamento continua manual via Pix.
+  const cartKnownPrices = appointments
+    .map((a) => services.find((s) => s.id === a.service_id)?.price_from)
+    .filter((p): p is number => typeof p === 'number');
+  const cartTotal = cartKnownPrices.reduce((sum, p) => sum + p, 0);
+  const cartTotalLabel =
+    cartKnownPrices.length === 0
+      ? 'Sob consulta'
+      : cartKnownPrices.length === appointments.length
+        ? `Total: ${formatPriceBRL(cartTotal)}`
+        : `Total parcial: ${formatPriceBRL(cartTotal)} (alguns valores sob consulta)`;
+
+  // Fetch slots when the draft's service changes, filtrando os horários que
+  // colidem com um atendimento já confirmado no carrinho — mesma lógica de
+  // sobreposição usada para o Google Calendar, só que contra o próprio carrinho.
   useEffect(() => {
-    if (!hasSupabase || step !== 3 || !formData.service_id) {
+    if (!hasSupabase || step !== 3 || !draft.service_id) {
       return;
     }
 
     const fetchSlots = async () => {
       setSlotsLoading(true);
       try {
-        // We'll just get slots for the next 7 days for demo
         const fromDate = new Date();
         const toDate = new Date(fromDate.getTime() + 7 * 24 * 60 * 60 * 1000);
 
         const data = await getAvailableSlotsAction(
-          formData.service_id!,
+          draft.service_id!,
           fromDate.toISOString(),
           toDate.toISOString()
         );
-        setSlots(data);
+
+        const cartBusy = appointments.map((a) => {
+          const svc = services.find((s) => s.id === a.service_id);
+          const start = new Date(a.starts_at).getTime();
+          const end = start + (svc?.duration_min ?? 60) * 60 * 1000;
+          return { start, end };
+        });
+
+        const filtered = data.filter((slot) => {
+          const slotStart = new Date(slot.slot_start).getTime();
+          const slotEnd = new Date(slot.slot_end).getTime();
+          return !cartBusy.some((b) => slotStart < b.end && slotEnd > b.start);
+        });
+
+        setSlots(filtered);
       } catch (err) {
         console.warn('Exception fetching slots:', err);
         setSlots([]);
@@ -124,48 +174,81 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
     };
 
     fetchSlots();
-  }, [formData.service_id, step, hasSupabase, supabaseUrl, supabaseAnonKey]);
+  }, [draft.service_id, step, hasSupabase, supabaseUrl, supabaseAnonKey, appointments, services]);
 
   const handleNext = () => {
     setError(null);
 
-    // Validate current step
     if (step === 1) {
-      if (!formData.service_id) {
+      if (!draft.service_id) {
         setError('Selecione um serviço');
         return;
       }
       setStep(2);
     } else if (step === 2) {
-      if (!formData.location) {
+      if (!draft.location) {
         setError('Selecione um local');
         return;
       }
       if (
-        formData.location === 'home_spa' &&
-        (!formData.address?.street ||
-          !formData.address?.number ||
-          !formData.address?.neighborhood ||
-          !formData.address?.city)
+        draft.location === 'home_spa' &&
+        (!draft.address?.street ||
+          !draft.address?.number ||
+          !draft.address?.neighborhood ||
+          !draft.address?.city)
       ) {
         setError('Preencha o endereço completo');
         return;
       }
       setStep(3);
     } else if (step === 3) {
-      if (!formData.starts_at) {
+      if (!draft.starts_at) {
         setError('Selecione uma data e hora');
         return;
       }
+      // Move o draft confirmado para o carrinho e limpa para o próximo item.
+      setAppointments((prev) => [
+        ...prev,
+        {
+          service_id: draft.service_id!,
+          location: draft.location!,
+          starts_at: draft.starts_at!,
+          address: draft.location === 'home_spa' ? draft.address : undefined,
+        },
+      ]);
+      setDraft({});
       setStep(4);
     }
   };
 
   const handleBack = () => {
     setError(null);
-    if (step > 1) {
+    if (step > 1 && step !== 4) {
       setStep((step - 1) as Step);
     }
+  };
+
+  const handleAddAnother = () => {
+    setError(null);
+    if (appointments.length >= MAX_APPOINTMENTS) {
+      setError(`Você pode agendar no máximo ${MAX_APPOINTMENTS} atendimentos por vez.`);
+      return;
+    }
+    setDraft({});
+    setStep(1);
+  };
+
+  const handleRemoveAppointment = (index: number) => {
+    setAppointments((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleContinueToContact = () => {
+    setError(null);
+    if (appointments.length === 0) {
+      setError('Adicione ao menos um atendimento antes de continuar');
+      return;
+    }
+    setStep(5);
   };
 
   const handleSubmit = async () => {
@@ -174,21 +257,18 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
 
     try {
       // Honeypot check: if the hidden field is filled, reject silently
-      if (formData.website && formData.website.trim().length > 0) {
-        // Silently pretend success (don't reveal it's a bot trap)
-        // Show a generic success message
+      if (contact.website && contact.website.trim().length > 0) {
         console.warn('Honeypot field detected - rejecting submission');
         setError(null);
-        // Pretend success to avoid revealing the honeypot
         setRedirectUrl(WHATSAPP_URL);
         return;
       }
 
-      const customerName = formData.customer_name ?? defaultCustomerName;
-      const customerPhone = formData.customer_phone ?? defaultCustomerPhone;
-      const customerEmail = formData.customer_email ?? defaultCustomerEmail;
+      const customerName = contact.customer_name ?? defaultCustomerName;
+      const customerPhone = contact.customer_phone ?? defaultCustomerPhone;
+      const customerEmail = contact.customer_email ?? defaultCustomerEmail;
 
-      if (!formData.service_id || !formData.starts_at || !customerName || !customerPhone || !formData.location) {
+      if (appointments.length === 0 || !customerName || !customerPhone) {
         setError('Preencha todos os campos obrigatórios');
         return;
       }
@@ -198,55 +278,55 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         return;
       }
 
-      // Validate form data
-      const validationData: BookingFormData = {
-        service_id: formData.service_id,
-        starts_at: formData.starts_at,
+      const result = await createBookingsAction({
+        appointments: appointments.map((a) => ({
+          service_id: a.service_id,
+          starts_at: a.starts_at,
+          location: a.location,
+          address:
+            a.location === 'home_spa' && a.address
+              ? {
+                  street: a.address.street || '',
+                  number: a.address.number || '',
+                  neighborhood: a.address.neighborhood || '',
+                  city: a.address.city || '',
+                  notes: a.address.notes,
+                }
+              : null,
+        })),
         customer_name: customerName,
         customer_phone: customerPhone,
         customer_email: customerEmail,
-        notes: formData.notes,
-        location: formData.location,
-        address:
-          formData.location === 'home_spa' && formData.address
-            ? {
-                street: formData.address.street || '',
-                number: formData.address.number || '',
-                neighborhood: formData.address.neighborhood || '',
-                city: formData.address.city || '',
-                notes: formData.address.notes,
-              }
-            : null,
-      };
-
-      const validated = bookingFormSchema.parse(validationData);
-
-      // Create booking
-      const result = await createBookingAction({
-        ...validated,
+        notes: contact.notes,
         user_id: user?.id,
         turnstileToken: turnstileToken || undefined,
       });
 
       if (!result.success) {
-        setError(result.error || 'Erro ao criar agendamento');
+        setError(result.errors[0] || 'Erro ao criar agendamento');
         return;
       }
 
-      // Build WhatsApp URL for Camila
-      const whatsappUrl = buildBookingWhatsAppUrl({
-        serviceName: selectedService?.name || 'Serviço',
-        location: validated.location,
-        address: validated.address || undefined,
-        startTime: validated.starts_at,
-        customerName: validated.customer_name,
-        customerPhone: validated.customer_phone,
-        notes: validated.notes,
-        manageToken: result.token!,
-        price: selectedService?.price_from ?? null,
+      const whatsappUrl = buildMultiBookingWhatsAppUrl({
+        appointments: result.results.map((r) => {
+          const svc = services.find((s) => s.id === r.service_id);
+          const cartItem = appointments.find(
+            (a) => a.service_id === r.service_id && a.starts_at === r.starts_at
+          );
+          return {
+            serviceName: r.service_name || svc?.name || 'Serviço',
+            location: r.location,
+            address: r.location === 'home_spa' ? cartItem?.address : undefined,
+            startTime: r.starts_at,
+            price: svc?.price_from ?? null,
+            manageToken: r.token,
+          };
+        }),
+        customerName,
+        customerPhone,
+        notes: contact.notes,
       });
 
-      // Redirect to WhatsApp with pre-filled message
       setRedirectUrl(whatsappUrl);
     } catch (error) {
       console.error('Error in handleSubmit:', error);
@@ -305,7 +385,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         {/* Header */}
         <div className="text-center">
           <p className="font-body text-sm uppercase tracking-[0.2em] font-semibold text-forest-800">
-            Etapa {step} de 4
+            Etapa {step} de 5
           </p>
           <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
             Agendar Horário
@@ -328,19 +408,29 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                 <button
                   key={service.id}
                   onClick={() => {
-                    setFormData((prev) => ({ ...prev, service_id: service.id }));
+                    setDraft((prev) => ({ ...prev, service_id: service.id }));
                     setError(null);
                   }}
                   className={`w-full rounded-lg border px-6 py-4 text-left font-body transition-all ${
-                    formData.service_id === service.id
+                    draft.service_id === service.id
                       ? 'border-sage-600 bg-sage-600/10'
                       : 'border-sand-200 hover:border-sage-600/50'
                   }`}
                 >
-                  <p className="font-semibold text-forest-800">{service.name}</p>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <p className="font-semibold text-forest-800">{service.name}</p>
+                    <p className="whitespace-nowrap font-body text-sm font-semibold text-sage-600">
+                      {typeof service.price_from === 'number'
+                        ? `a partir de ${formatPriceBRL(service.price_from)}`
+                        : 'Sob consulta'}
+                    </p>
+                  </div>
                   {service.description && (
                     <p className="mt-1 text-sm text-forest-800">{service.description}</p>
                   )}
+                  <p className="mt-2 text-xs uppercase tracking-widest text-forest-800/70">
+                    ⏱ {service.duration_min} min
+                  </p>
                 </button>
               ))}
             </div>
@@ -354,11 +444,11 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
             <div className="space-y-3">
               <button
                 onClick={() => {
-                  setFormData((prev) => ({ ...prev, location: 'clinic' }));
+                  setDraft((prev) => ({ ...prev, location: 'clinic' }));
                   setError(null);
                 }}
                 className={`w-full rounded-lg border px-6 py-4 text-left font-body transition-all ${
-                  formData.location === 'clinic'
+                  draft.location === 'clinic'
                     ? 'border-sage-600 bg-sage-600/10'
                     : 'border-sand-200 hover:border-sage-600/50'
                 }`}
@@ -372,11 +462,11 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
               {showHomeSpaPlanOption && (
                 <button
                   onClick={() => {
-                    setFormData((prev) => ({ ...prev, location: 'home_spa' }));
+                    setDraft((prev) => ({ ...prev, location: 'home_spa' }));
                     setError(null);
                   }}
                   className={`w-full rounded-lg border px-6 py-4 text-left font-body transition-all ${
-                    formData.location === 'home_spa'
+                    draft.location === 'home_spa'
                       ? 'border-sage-600 bg-sage-600/10'
                       : 'border-sand-200 hover:border-sage-600/50'
                   }`}
@@ -390,7 +480,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
             </div>
 
             {/* Home Spa Address Form */}
-            {formData.location === 'home_spa' && (
+            {draft.location === 'home_spa' && (
               <div className="mt-6 space-y-4 rounded-lg border border-sand-200 bg-cream-50/50 p-6">
                 <p className="font-body text-sm font-semibold text-forest-800">
                   Endereço do atendimento
@@ -398,9 +488,9 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                 <input
                   type="text"
                   placeholder="Rua"
-                  value={formData.address?.street || ''}
+                  value={draft.address?.street || ''}
                   onChange={(e) =>
-                    setFormData((prev) => ({
+                    setDraft((prev) => ({
                       ...prev,
                       address: { ...prev.address, street: e.target.value },
                     }))
@@ -410,9 +500,9 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                 <input
                   type="text"
                   placeholder="Número"
-                  value={formData.address?.number || ''}
+                  value={draft.address?.number || ''}
                   onChange={(e) =>
-                    setFormData((prev) => ({
+                    setDraft((prev) => ({
                       ...prev,
                       address: { ...prev.address, number: e.target.value },
                     }))
@@ -422,9 +512,9 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                 <input
                   type="text"
                   placeholder="Bairro"
-                  value={formData.address?.neighborhood || ''}
+                  value={draft.address?.neighborhood || ''}
                   onChange={(e) =>
-                    setFormData((prev) => ({
+                    setDraft((prev) => ({
                       ...prev,
                       address: { ...prev.address, neighborhood: e.target.value },
                     }))
@@ -434,9 +524,9 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                 <input
                   type="text"
                   placeholder="Cidade"
-                  value={formData.address?.city || ''}
+                  value={draft.address?.city || ''}
                   onChange={(e) =>
-                    setFormData((prev) => ({
+                    setDraft((prev) => ({
                       ...prev,
                       address: { ...prev.address, city: e.target.value },
                     }))
@@ -444,10 +534,10 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                   className="w-full rounded border border-sand-200 px-4 py-2 font-body text-sm focus:border-sage-600 focus:outline-none"
                 />
 
-                {formData.address?.city && !isInServiceArea(formData.address.city) && (
+                {draft.address?.city && !isInServiceArea(draft.address.city) && (
                   <div className="rounded-lg border border-caramel-500/30 bg-caramel-500/10 p-4">
                     <p className="font-body text-sm text-forest-800">
-                      Atendemos Home Spa em São José dos Campos e Jacareí. {formData.address.city}{' '}
+                      Atendemos Home Spa em São José dos Campos e Jacareí. {draft.address.city}{' '}
                       pode ficar fora da área — combine com Camila pelo{' '}
                       <a
                         href={WHATSAPP_URL}
@@ -495,11 +585,11 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                     <button
                       key={idx}
                       onClick={() => {
-                        setFormData((prev) => ({ ...prev, starts_at: slot.slot_start }));
+                        setDraft((prev) => ({ ...prev, starts_at: slot.slot_start }));
                         setError(null);
                       }}
                       className={`rounded border px-3 py-2 font-body text-sm font-semibold transition-all ${
-                        formData.starts_at === slot.slot_start
+                        draft.starts_at === slot.slot_start
                           ? 'border-sage-600 bg-sage-600/10'
                           : 'border-sand-200 hover:border-sage-600/50'
                       }`}
@@ -513,17 +603,55 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
           </div>
         )}
 
-        {/* Step 4: Customer Data */}
+        {/* Step 4: Review / Cart */}
         {step === 4 && (
+          <div className="mt-10 space-y-4">
+            <p className="font-body text-sm text-forest-800">Revise seus atendimentos:</p>
+            <div className="space-y-3">
+              {appointments.map((appointment, index) => {
+                const svc = services.find((s) => s.id === appointment.service_id);
+                return (
+                  <div
+                    key={index}
+                    className="flex items-start justify-between gap-4 rounded-lg border border-sand-200 bg-sand-200/20 p-4"
+                  >
+                    <div>
+                      <p className="font-semibold text-forest-800">{svc?.name}</p>
+                      <p className="mt-1 text-sm text-forest-800">
+                        {formatDate(appointment.starts_at)} ·{' '}
+                        {appointment.location === 'clinic' ? 'Clínica' : 'Home Spa'}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-sage-600">
+                        {typeof svc?.price_from === 'number' ? formatPriceBRL(svc.price_from) : 'Sob consulta'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveAppointment(index)}
+                      className="whitespace-nowrap font-body text-sm text-red-700 underline"
+                    >
+                      Remover
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="rounded-lg border border-sage-600/30 bg-sage-600/10 p-4">
+              <p className="font-body text-sm font-semibold text-forest-800">{cartTotalLabel}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Step 5: Customer Data */}
+        {step === 5 && (
           <div className="mt-10 space-y-4">
             <div className="rounded-lg border border-sand-200 bg-sand-200/20 p-4">
               <p className="font-body text-sm text-forest-800">
-                {selectedService?.name}
-                {' — '}
-                {typeof selectedService?.price_from === 'number'
-                  ? `a partir de R$ ${selectedService.price_from.toFixed(2).replace('.', ',')}`
-                  : 'Sob consulta'}
+                {appointments.length} {appointments.length === 1 ? 'atendimento' : 'atendimentos'}{' '}
+                selecionado{appointments.length === 1 ? '' : 's'}
               </p>
+              <p className="mt-1 font-body text-sm text-forest-800">{cartTotalLabel}</p>
             </div>
 
             <p className="font-body text-sm text-forest-800">
@@ -532,35 +660,35 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
             <input
               type="text"
               placeholder="Seu nome completo"
-              value={formData.customer_name ?? defaultCustomerName}
+              value={contact.customer_name ?? defaultCustomerName}
               onChange={(e) =>
-                setFormData((prev) => ({ ...prev, customer_name: e.target.value }))
+                setContact((prev) => ({ ...prev, customer_name: e.target.value }))
               }
               className="w-full rounded border border-sand-200 px-4 py-2 font-body text-sm focus:border-sage-600 focus:outline-none"
             />
             <input
               type="tel"
               placeholder="Seu telefone (WhatsApp)"
-              value={formData.customer_phone ?? defaultCustomerPhone}
+              value={contact.customer_phone ?? defaultCustomerPhone}
               onChange={(e) =>
-                setFormData((prev) => ({ ...prev, customer_phone: e.target.value }))
+                setContact((prev) => ({ ...prev, customer_phone: e.target.value }))
               }
               className="w-full rounded border border-sand-200 px-4 py-2 font-body text-sm focus:border-sage-600 focus:outline-none"
             />
             <input
               type="email"
               placeholder="Seu e-mail (opcional)"
-              value={formData.customer_email ?? defaultCustomerEmail}
+              value={contact.customer_email ?? defaultCustomerEmail}
               onChange={(e) =>
-                setFormData((prev) => ({ ...prev, customer_email: e.target.value }))
+                setContact((prev) => ({ ...prev, customer_email: e.target.value }))
               }
               className="w-full rounded border border-sand-200 px-4 py-2 font-body text-sm focus:border-sage-600 focus:outline-none"
             />
             <textarea
               placeholder="Observações (opcional)"
-              value={formData.notes || ''}
+              value={contact.notes || ''}
               onChange={(e) =>
-                setFormData((prev) => ({ ...prev, notes: e.target.value }))
+                setContact((prev) => ({ ...prev, notes: e.target.value }))
               }
               className="w-full rounded border border-sand-200 px-4 py-2 font-body text-sm focus:border-sage-600 focus:outline-none"
               rows={3}
@@ -570,9 +698,9 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
             <input
               type="text"
               name="website"
-              value={formData.website || ''}
+              value={contact.website || ''}
               onChange={(e) =>
-                setFormData((prev) => ({ ...prev, website: e.target.value }))
+                setContact((prev) => ({ ...prev, website: e.target.value }))
               }
               tabIndex={-1}
               autoComplete="off"
@@ -604,7 +732,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
 
             <div className="rounded-lg border border-caramel-500/30 bg-caramel-500/10 p-4">
               <p className="font-body text-sm text-forest-800">
-                Seu horário ficará reservado por 30 minutos. O agendamento fica{' '}
+                Seu(s) horário(s) ficará(ão) reservado(s) por 30 minutos. O agendamento fica{' '}
                 <strong>aguardando confirmação de pagamento</strong> — assim que Camila confirmar
                 o Pix, você recebe a confirmação pelo WhatsApp.
               </p>
@@ -614,7 +742,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
 
         {/* Navigation Buttons */}
         <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:justify-between">
-          {step > 1 && (
+          {step > 1 && step !== 4 && (
             <button
               onClick={handleBack}
               disabled={isLoading}
@@ -624,7 +752,24 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
             </button>
           )}
 
-          {step < 4 ? (
+          {step === 4 ? (
+            <div className="flex flex-col gap-3 sm:ml-auto sm:flex-row">
+              <button
+                onClick={handleAddAnother}
+                disabled={isLoading}
+                className="rounded-full border border-forest-800 px-8 py-4 font-body text-sm font-semibold text-forest-800 transition-colors hover:bg-forest-800/10 disabled:opacity-50"
+              >
+                + Adicionar outro procedimento
+              </button>
+              <button
+                onClick={handleContinueToContact}
+                disabled={isLoading}
+                className="rounded-full bg-sage-600 px-8 py-4 font-body text-sm font-semibold text-cream-50 transition-colors hover:bg-forest-800 disabled:opacity-50"
+              >
+                Continuar
+              </button>
+            </div>
+          ) : step < 5 ? (
             <button
               onClick={handleNext}
               disabled={isLoading}

@@ -56,3 +56,9 @@ Notes section. Don't leave it `in-progress` — mark it `done` and list the drif
 | I-B20 | LGPD — encarregado, terceiros completos, plano de incidente | review | claude | — | [I-B20.md](backlog-items/I-B20.md) |
 | I-B21 | Tipografia de alto contraste no header e nas superficies de cor | review | claude | A-B1 | [I-B21.md](backlog-items/I-B21.md) |
 | I-B22 | Depoimentos do site no banco + aba com visualização e ordem | review | claude | — | [I-B22.md](backlog-items/I-B22.md) |
+| I-B23 | Preview de imagem no upload + visualização de itens existentes em Antes & Depois | review | claude | — | [I-B23.md](backlog-items/I-B23.md) |
+| I-B24 | Miniatura e estado (ativa/expirada) na aba Promoções | review | claude | — | [I-B24.md](backlog-items/I-B24.md) |
+| I-B25 | Seção de Promoções na Home só aparece com promoção ativa | review | claude | — | [I-B25.md](backlog-items/I-B25.md) |
+| I-B26 | "Outros procedimentos" como serviços agendáveis (seed) | review | claude | — | [I-B26.md](backlog-items/I-B26.md) |
+| I-B27 | Etapa 1 do agendamento — cards de serviço com preço e duração | review | claude | I-B26 | [I-B27.md](backlog-items/I-B27.md) |
+| I-B28 | Múltiplos atendimentos num só fluxo de agendamento | review | claude | I-B27 | [I-B28.md](backlog-items/I-B28.md) |

@@ -2,6 +2,7 @@ import {
   buildBookingWhatsAppUrl,
   buildCustomerConfirmationMessage,
   buildCancellationMessage,
+  buildMultiBookingWhatsAppUrl,
 } from '@/lib/utils/whatsapp';
 
 describe('whatsapp', () => {
@@ -105,6 +106,59 @@ describe('whatsapp', () => {
     it('omits the price line when price is not provided', () => {
       const url = buildBookingWhatsAppUrl(mockParams);
       expect(url).not.toContain(encodeURIComponent('💰 Valor'));
+    });
+  });
+
+  describe('buildMultiBookingWhatsAppUrl', () => {
+    const multiParams = {
+      appointments: [
+        {
+          serviceName: 'Drenagem Linfática',
+          location: 'clinic' as const,
+          startTime: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+          price: 150,
+          manageToken: '550e8400-e29b-41d4-a716-446655440000',
+        },
+        {
+          serviceName: 'Limpeza de pele',
+          location: 'clinic' as const,
+          startTime: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
+          price: 120,
+          manageToken: '660e8400-e29b-41d4-a716-446655440000',
+        },
+      ],
+      customerName: 'João Silva',
+      customerPhone: '5512988578076',
+    };
+
+    it('includes the name of every appointment in the message', () => {
+      const url = buildMultiBookingWhatsAppUrl(multiParams);
+      expect(url).toContain(encodeURIComponent('Drenagem Linfática'));
+      expect(url).toContain(encodeURIComponent('Limpeza de pele'));
+    });
+
+    it('includes a manage link for every appointment, not just the first', () => {
+      const url = buildMultiBookingWhatsAppUrl(multiParams);
+      expect(url).toContain(encodeURIComponent('agendamento/550e8400-e29b-41d4-a716-446655440000'));
+      expect(url).toContain(encodeURIComponent('agendamento/660e8400-e29b-41d4-a716-446655440000'));
+    });
+
+    it('includes the sum of all known prices as the total', () => {
+      const url = buildMultiBookingWhatsAppUrl(multiParams);
+      expect(url).toContain(encodeURIComponent('R$ 270,00'));
+    });
+
+    it('shows "Sob consulta" as the total when no appointment has a known price', () => {
+      const url = buildMultiBookingWhatsAppUrl({
+        ...multiParams,
+        appointments: multiParams.appointments.map((a) => ({ ...a, price: null })),
+      });
+      expect(url).toContain(encodeURIComponent('Sob consulta'));
+    });
+
+    it('always includes the Pix payment instruction', () => {
+      const url = buildMultiBookingWhatsAppUrl(multiParams);
+      expect(url).toContain(encodeURIComponent('Pix'));
     });
   });
 

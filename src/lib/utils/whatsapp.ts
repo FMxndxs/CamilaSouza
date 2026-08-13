@@ -3,6 +3,8 @@
  * Ported from FMxndxs/TattooRepo
  */
 
+import { formatPriceBRL } from '@/lib/utils/price';
+
 interface BuildBookingWhatsAppUrlParams {
   serviceName: string;
   location: 'clinic' | 'home_spa';
@@ -19,10 +21,6 @@ interface BuildBookingWhatsAppUrlParams {
   manageToken: string;
   siteUrl?: string;
   price?: number | null;
-}
-
-function formatPriceBRL(price: number): string {
-  return `R$ ${price.toFixed(2).replace('.', ',')}`;
 }
 
 /**
@@ -96,6 +94,89 @@ export function buildBookingWhatsAppUrl(params: BuildBookingWhatsAppUrlParams): 
   const encodedMessage = encodeURIComponent(message);
 
   return `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+}
+
+interface MultiBookingAppointment {
+  serviceName: string;
+  location: 'clinic' | 'home_spa';
+  address?: {
+    street?: string;
+    number?: string;
+    neighborhood?: string;
+    city?: string;
+  };
+  startTime: string; // ISO datetime
+  price?: number | null;
+  manageToken: string;
+}
+
+interface BuildMultiBookingWhatsAppUrlParams {
+  appointments: MultiBookingAppointment[];
+  customerName: string;
+  customerPhone: string;
+  notes?: string;
+  siteUrl?: string;
+}
+
+/**
+ * Build WhatsApp message and URL for a batch of bookings created in a single
+ * wizard submission (I-B28 — carrinho de atendimentos). Uma mensagem só,
+ * listando cada atendimento com seu próprio link de gerenciar, mais o total
+ * (só dos itens com preço conhecido) e a instrução de Pix.
+ */
+export function buildMultiBookingWhatsAppUrl(params: BuildMultiBookingWhatsAppUrlParams): string {
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '5512988578076';
+  const siteUrl = params.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || 'https://camilasouza.com.br';
+
+  const messageParts: string[] = [
+    '🗓️ Novo Agendamento Recebido (múltiplos atendimentos)',
+    '',
+    `👤 Cliente: ${params.customerName}`,
+    `📱 Telefone: ${params.customerPhone}`,
+    '',
+  ];
+
+  const knownPrices: number[] = [];
+
+  params.appointments.forEach((appointment, index) => {
+    messageParts.push(`— Atendimento ${index + 1} —`);
+    messageParts.push(`📌 Serviço: ${appointment.serviceName}`);
+    messageParts.push(`📅 Data/Hora: ${formatDateTimePtBR(appointment.startTime)}`);
+    messageParts.push(`📍 Local: ${appointment.location === 'clinic' ? '🏥 Clínica' : '🏡 Home Spa'}`);
+
+    if (appointment.location === 'home_spa' && appointment.address) {
+      const addressStr = [
+        appointment.address.street,
+        appointment.address.number,
+        appointment.address.neighborhood,
+        appointment.address.city,
+      ]
+        .filter(Boolean)
+        .join(', ');
+      if (addressStr) {
+        messageParts.push(`Endereço: ${addressStr}`);
+      }
+    }
+
+    if (typeof appointment.price === 'number') {
+      messageParts.push(`💰 Valor: ${formatPriceBRL(appointment.price)}`);
+      knownPrices.push(appointment.price);
+    }
+
+    messageParts.push(`Gerenciar: ${siteUrl}/agendamento/${appointment.manageToken}`);
+    messageParts.push('');
+  });
+
+  if (params.notes && params.notes.trim()) {
+    messageParts.push(`📝 Observações: ${params.notes}`, '');
+  }
+
+  const total = knownPrices.reduce((sum, price) => sum + price, 0);
+  messageParts.push(`💰 Total: ${knownPrices.length > 0 ? formatPriceBRL(total) : 'Sob consulta'}`);
+  messageParts.push('💳 Pagamento via Pix — envie o comprovante aqui para eu confirmar.');
+
+  const message = messageParts.join('\n');
+  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
 /**

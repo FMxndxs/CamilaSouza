@@ -13,7 +13,17 @@ import { checkRateLimit } from '@/lib/security/rateLimit';
 import { getClientIp } from '@/lib/security/clientIp';
 import { verifyTurnstileToken } from '@/lib/security/turnstile';
 import { getGoogleBusyIntervals } from '@/lib/calendar/google';
-import type { BookingResult, CancelBookingResult, RescheduleBookingResult, CreateBookingParams, Slot } from '@/types/booking';
+import type {
+  BookingResult,
+  CancelBookingResult,
+  RescheduleBookingResult,
+  CreateBookingParams,
+  CreateBookingsParams,
+  BookingsResult,
+  Slot,
+} from '@/types/booking';
+
+const MAX_APPOINTMENTS_PER_BATCH = 5;
   
 /**
  * Server Action: List available slots for a service, respecting both the
@@ -146,6 +156,141 @@ export async function createBookingAction(
     return {
       success: false,
       error: 'Erro ao criar agendamento. Tente novamente ou fale pelo WhatsApp.',
+    };
+  }
+}
+
+/**
+ * Server Action: Create multiple bookings from a single wizard submission
+ * (I-B28 — carrinho de atendimentos). Turnstile e rate-limit são checados
+ * UMA vez para o lote inteiro, não por item: o token do Turnstile é de uso
+ * único e chamar createBookingAction N vezes esbarraria nele e no próprio
+ * rate-limit. Sucesso parcial é possível — um horário pode ter sido tomado
+ * entre a checagem de slots no cliente e o envio.
+ */
+export async function createBookingsAction(
+  params: CreateBookingsParams
+): Promise<BookingsResult> {
+  try {
+    if (params.appointments.length === 0) {
+      return {
+        success: false,
+        results: [],
+        errors: ['Adicione ao menos um atendimento antes de confirmar.'],
+      };
+    }
+
+    if (params.appointments.length > MAX_APPOINTMENTS_PER_BATCH) {
+      return {
+        success: false,
+        results: [],
+        errors: [`Envie no máximo ${MAX_APPOINTMENTS_PER_BATCH} atendimentos por vez. Fale pelo WhatsApp para agendar mais.`],
+      };
+    }
+
+    const clientIp = await getClientIp();
+
+    const turnstileOk = await verifyTurnstileToken(params.turnstileToken, clientIp);
+    if (!turnstileOk) {
+      return {
+        success: false,
+        results: [],
+        errors: ['Não foi possível confirmar que você não é um robô. Recarregue a página e tente de novo.'],
+      };
+    }
+
+    // Mesma regra do createBookingAction: 5 tentativas/10min por IP e também
+    // por telefone/e-mail — checada uma vez para o lote, não por item.
+    const identifiers = [clientIp];
+    if (params.customer_phone) {
+      identifiers.push(`phone:${params.customer_phone.replace(/\D/g, '')}`);
+    }
+    if (params.customer_email) {
+      identifiers.push(`email:${params.customer_email.trim().toLowerCase()}`);
+    }
+
+    for (const identifier of identifiers) {
+      const rateLimitCheck = checkRateLimit(identifier, 5, 10 * 60 * 1000);
+      if (!rateLimitCheck.allowed) {
+        const retryAfter = rateLimitCheck.retryAfterSeconds || 600;
+        return {
+          success: false,
+          results: [],
+          errors: [`Muitas tentativas de agendamento. Tente novamente em ${retryAfter} segundos ou fale direto pelo WhatsApp.`],
+        };
+      }
+    }
+
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+      return {
+        success: false,
+        results: [],
+        errors: ['Agendamento online temporariamente indisponível — fale direto pelo WhatsApp.'],
+      };
+    }
+
+    const client = createAdminClient();
+    if (!client) {
+      return {
+        success: false,
+        results: [],
+        errors: ['Agendamento online temporariamente indisponível — fale direto pelo WhatsApp.'],
+      };
+    }
+
+    const results: BookingsResult['results'] = [];
+    const errors: string[] = [];
+
+    for (const appointment of params.appointments) {
+      try {
+        const validated = bookingDataSchema.parse({
+          service_id: appointment.service_id,
+          location: appointment.location,
+          address: appointment.address ?? null,
+          starts_at: appointment.starts_at,
+          customer_name: params.customer_name,
+          customer_phone: params.customer_phone,
+          customer_email: params.customer_email,
+          notes: params.notes,
+          user_id: params.user_id,
+        });
+
+        const result = await createBooking(client, validated);
+
+        if (result.success && result.token) {
+          results.push({
+            token: result.token,
+            service_id: appointment.service_id,
+            service_name: result.booking?.service_name,
+            starts_at: appointment.starts_at,
+            location: appointment.location,
+          });
+        } else {
+          errors.push(result.error || 'Não foi possível criar um dos agendamentos.');
+        }
+      } catch (itemError) {
+        console.error(
+          'createBookingsAction: erro ao criar um item do lote',
+          itemError instanceof Error ? itemError.message : String(itemError)
+        );
+        errors.push(
+          itemError instanceof ZodError
+            ? 'Dados inválidos em um dos atendimentos.'
+            : 'Erro ao criar um dos agendamentos.'
+        );
+      }
+    }
+
+    return { success: results.length > 0, results, errors };
+  } catch (error) {
+    console.error(
+      'Error in createBookingsAction:',
+      error instanceof Error ? error.message : String(error)
+    );
+    return {
+      success: false,
+      results: [],
+      errors: ['Erro ao criar agendamentos. Tente novamente ou fale pelo WhatsApp.'],
     };
   }
 }
