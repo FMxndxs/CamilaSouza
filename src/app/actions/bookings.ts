@@ -6,7 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import {
   createBooking,
   cancelBookingByToken,
-  rescheduleBookingByToken,
+  rescheduleBookingByToken,  
 } from '@/lib/booking/service';
 import { bookingDataSchema } from '@/lib/validations/booking';
 import { checkRateLimit } from '@/lib/security/rateLimit';
