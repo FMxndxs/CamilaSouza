@@ -5,6 +5,9 @@
 
 export type BookingStatus = 'pending_confirmation' | 'confirmed' | 'cancelled' | 'no_show' | 'done';
 
+/** Máximo de atendimentos por envio do carrinho — mesmo ponto que limita o rate-limit (5/10min). */
+export const MAX_APPOINTMENTS_PER_BATCH = 5;
+
 export interface HomeSpaPlan {
   street: string;
   number: string;

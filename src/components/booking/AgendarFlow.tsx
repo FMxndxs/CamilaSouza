@@ -8,7 +8,8 @@ import { buildMultiBookingWhatsAppUrl } from '@/lib/utils/whatsapp';
 import { useAuth } from '@/hooks/useAuth';
 import { isInServiceArea } from '@/lib/booking/serviceArea';
 import { formatPriceBRL } from '@/lib/utils/price';
-import type { Slot } from '@/types/booking';
+import { intervalsOverlap } from '@/lib/utils/interval';
+import { MAX_APPOINTMENTS_PER_BATCH, type Slot } from '@/types/booking';
 import type { Service } from '@/types/domain';
 
 interface AgendarFlowProps {
@@ -17,8 +18,6 @@ interface AgendarFlowProps {
 
 // 5 etapas: Serviço → Local → Data/Hora → Revisão (carrinho) → Dados de contato.
 type Step = 1 | 2 | 3 | 4 | 5;
-
-const MAX_APPOINTMENTS = 5;
 
 interface Address {
   street?: string;
@@ -161,7 +160,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         const filtered = data.filter((slot) => {
           const slotStart = new Date(slot.slot_start).getTime();
           const slotEnd = new Date(slot.slot_end).getTime();
-          return !cartBusy.some((b) => slotStart < b.end && slotEnd > b.start);
+          return !cartBusy.some((b) => intervalsOverlap(slotStart, slotEnd, b.start, b.end));
         });
 
         setSlots(filtered);
@@ -230,8 +229,8 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
 
   const handleAddAnother = () => {
     setError(null);
-    if (appointments.length >= MAX_APPOINTMENTS) {
-      setError(`Você pode agendar no máximo ${MAX_APPOINTMENTS} atendimentos por vez.`);
+    if (appointments.length >= MAX_APPOINTMENTS_PER_BATCH) {
+      setError(`Você pode agendar no máximo ${MAX_APPOINTMENTS_PER_BATCH} atendimentos por vez.`);
       return;
     }
     setDraft({});

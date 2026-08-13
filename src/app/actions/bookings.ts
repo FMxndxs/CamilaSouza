@@ -13,17 +13,17 @@ import { checkRateLimit } from '@/lib/security/rateLimit';
 import { getClientIp } from '@/lib/security/clientIp';  
 import { verifyTurnstileToken } from '@/lib/security/turnstile';
 import { getGoogleBusyIntervals } from '@/lib/calendar/google';
-import type {
-  BookingResult,
-  CancelBookingResult,
-  RescheduleBookingResult,
-  CreateBookingParams,
-  CreateBookingsParams,
-  BookingsResult,
-  Slot,
+import { intervalsOverlap } from '@/lib/utils/interval';
+import {
+  MAX_APPOINTMENTS_PER_BATCH,
+  type BookingResult,
+  type CancelBookingResult,
+  type RescheduleBookingResult,
+  type CreateBookingParams,
+  type CreateBookingsParams,
+  type BookingsResult,
+  type Slot,
 } from '@/types/booking';
-
-const MAX_APPOINTMENTS_PER_BATCH = 5;
   
 /**
  * Server Action: List available slots for a service, respecting both the
@@ -70,8 +70,8 @@ export async function getAvailableSlotsAction(
   return slots.filter((slot) => {
     const slotStart = new Date(slot.slot_start).getTime();
     const slotEnd = new Date(slot.slot_end).getTime();
-    return !busy.some(
-      (b) => slotStart < new Date(b.end).getTime() && slotEnd > new Date(b.start).getTime()
+    return !busy.some((b) =>
+      intervalsOverlap(slotStart, slotEnd, new Date(b.start).getTime(), new Date(b.end).getTime())
     );
   });
 }
