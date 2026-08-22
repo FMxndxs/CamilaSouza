@@ -26,7 +26,7 @@ const AGENDAR_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
 export const metadata: Metadata = {
   title: "Home Spa — Camila Souza",
   description:
-    "Um verdadeiro spa no conforto da sua casa, em São José dos Campos e Jacareí. Planos GOLD e DIAMANTE do Método Renata França.",
+    "Um verdadeiro spa no conforto da sua casa, em São José dos Campos e Jacareí. Planos OURO e DIAMANTE do Método Renata França.",
 };
 
 const BENEFITS = [
@@ -60,6 +60,14 @@ const BENEFITS = [
     icon: TrendingDown,
     description: "Planos acessíveis",
   },
+];
+
+const BRIEFING_CHIPS = [
+  "Sem trânsito",
+  "Sem correria",
+  "Sem estresse logístico",
+  "Mais tempo para você",
+  "Sensação de estar em um Spa sem sair de casa",
 ];
 
 const RITUAL_STEPS = [
@@ -149,7 +157,7 @@ const GALLERY_ITEMS = [
 export default async function HomeSpaPage() {
   const plans = await getHomeSpaPlans();
   const isabelaTestimonial = TESTIMONIALS_FALLBACK.find(
-    (t) => t.customer_name === "Isabela C."
+    (t) => t.customer_name === "Isabela C." && t.body
   );
 
   return (
@@ -167,11 +175,13 @@ export default async function HomeSpaPage() {
         <div className="relative flex h-full items-end justify-center pb-16 text-center">
           <LayerReveal className="max-w-2xl rounded-3xl bg-forest-800/35 px-8 py-8 backdrop-blur-sm">
             <h1 className="font-display text-5xl leading-tight text-cream-50 md:text-6xl">
-              Um verdadeiro spa, sem sair de casa.
+              <span aria-hidden="true">🏡</span> Um refúgio de beleza e
+              bem-estar no conforto do seu lar
             </h1>
             <p className="mt-6 font-body text-base text-cream-50 md:text-lg">
-              Experiência exclusiva em seu lar com o padrão de resultado da
-              clínica e o selo de qualidade do método Renata França
+              Você vive dizendo que sua rotina é corrida e nunca sobra tempo
+              para você? Seu momento de pausa começa aqui — conforto,
+              praticidade e autocuidado no seu tempo.
             </p>
             <a
               href={AGENDAR_URL}
@@ -179,10 +189,25 @@ export default async function HomeSpaPage() {
               rel="noopener noreferrer"
               className="mt-8 inline-block rounded-full bg-forest-800 px-8 py-4 font-body text-sm font-semibold text-cream-50 ring-2 ring-caramel-500 transition-all hover:bg-forest-800/90 hover:shadow-lg"
             >
-              Agendar Meu Home Spa
+              Agendar minha experiência
             </a>
           </LayerReveal>
         </div>
+      </section>
+
+      {/* Abertura — o Home Spa se encaixa na rotina da cliente */}
+      <section className="w-full bg-cream-50 px-6 py-16">
+        <LayerReveal className="mx-auto max-w-3xl text-center">
+          <p className="font-body text-lg text-forest-800">
+            O Home Spa nasceu para se encaixar na sua agenda, de acordo com a
+            sua disponibilidade e realidade. Você não precisa se preocupar
+            com nada — eu levo todo o material necessário para transformar
+            seu espaço em um momento exclusivo de refúgio e bem-estar.
+          </p>
+          <p className="mt-4 font-display text-xl italic text-forest-800">
+            Priorizar sua saúde não é luxo, é necessidade.
+          </p>
+        </LayerReveal>
       </section>
 
       {/* Sequência do ritual em 4 momentos — scrollytelling em tela cheia */}
@@ -212,6 +237,15 @@ export default async function HomeSpaPage() {
             Levo e organizo cada equipamento e produto no conforto da sua
             casa — o mesmo padrão e cuidado da clínica, sem que você precise
             se preocupar com nada.
+          </p>
+          <p className="mx-auto mt-4 max-w-xl font-body text-base text-forest-800">
+            Transformo sua sala em um verdadeiro spa: maca montada de forma
+            personalizada, decoração, cheiro do Spa, música ambiente, manta
+            térmica para trazer conforto em dias frios, manta para cobrir,
+            toalhas, tapete para descer da maca sem pisar no chão gelado e
+            pantufa para ir ao banheiro durante a massagem — despertando
+            todos os sentidos para sua experiência completa com o Spa
+            Renata França em casa.
           </p>
         </LayerReveal>
         <StaggerGroup className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -266,9 +300,31 @@ export default async function HomeSpaPage() {
             );
           })}
         </StaggerGroup>
+
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          {BRIEFING_CHIPS.map((chip) => (
+            <span
+              key={chip}
+              className="rounded-full border border-sage-600 px-4 py-2 font-body text-sm font-semibold text-forest-800"
+            >
+              {chip}
+            </span>
+          ))}
+        </div>
+
+        <LayerReveal className="mx-auto mt-12 max-w-2xl text-center">
+          <p className="font-body text-base text-forest-800">
+            O Home Spa é para quem tem rotina intensa, valoriza conforto e
+            exclusividade, deseja cuidar do corpo e da mente sem sair de casa
+            e anseia por relaxamento com resultado satisfatório.
+          </p>
+          <p className="mt-6 font-display text-xl italic text-forest-800">
+            Discrição e profissionalismo fazem parte do atendimento Home Spa.
+          </p>
+        </LayerReveal>
       </section>
 
-      {/* Planos GOLD/DIAMANTE redesenhados */}
+      {/* Planos OURO/DIAMANTE redesenhados */}
       <section className="w-full bg-gradient-to-b from-forest-800 to-forest-800/95 py-20 text-cream-50">
         <div className="mx-auto max-w-6xl px-6">
           <LayerReveal className="mb-12 text-center">
@@ -283,10 +339,10 @@ export default async function HomeSpaPage() {
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             {plans.map((plan, index) => {
-              const isGold = plan.name === "GOLD";
-              const borderColor = isGold ? "border-caramel-500" : "border-sage-600";
-              const bgTint = isGold ? "bg-caramel-500/15" : "bg-sage-600/15";
-              const badgeClasses = isGold
+              const isOuro = plan.name === "OURO";
+              const borderColor = isOuro ? "border-caramel-500" : "border-sage-600";
+              const bgTint = isOuro ? "bg-caramel-500/15" : "bg-sage-600/15";
+              const badgeClasses = isOuro
                 ? "text-forest-800 bg-caramel-500/15 border-2 border-caramel-500"
                 : "text-forest-800 bg-sage-600/15 border-2 border-sage-600";
 
@@ -325,54 +381,31 @@ export default async function HomeSpaPage() {
                         O que inclui:
                       </p>
                       <ul className="space-y-2 text-sm text-forest-800">
-                        {isGold ? (
-                          <>
-                            <li className="flex items-start gap-2">
-                              <span className="text-forest-800 mt-0.5 font-semibold">
-                                +
-                              </span>
-                              <span>Técnica essencial do Método Renata França</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                              <span className="text-forest-800 mt-0.5 font-semibold">
-                                +
-                              </span>
-                              <span>Produtos premium Renata França</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                              <span className="text-forest-800 mt-0.5 font-semibold">
-                                +
-                              </span>
-                              <span>Acompanhamento personalizado</span>
-                            </li>
-                          </>
-                        ) : (
-                          <>
-                            <li className="flex items-start gap-2">
-                              <span className="text-forest-800 mt-0.5 font-semibold">
-                                +
-                              </span>
-                              <span>Protocolo completo — técnicas avançadas</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                              <span className="text-forest-800 mt-0.5 font-semibold">
-                                +
-                              </span>
-                              <span>Produtos premium + complementos</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                              <span className="text-forest-800 mt-0.5 font-semibold">
-                                +
-                              </span>
-                              <span>Acompanhamento aprofundado</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                              <span className="text-forest-800 mt-0.5 font-semibold">
-                                +
-                              </span>
-                              <span>Sessões mais longas (90 min)</span>
-                            </li>
-                          </>
+                        <li className="flex items-start gap-2">
+                          <span className="text-forest-800 mt-0.5 font-semibold">
+                            +
+                          </span>
+                          <span>Técnica específica do Método Renata França</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-forest-800 mt-0.5 font-semibold">
+                            +
+                          </span>
+                          <span>Produtos premium da marca (experiência do Spa RF)</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="text-forest-800 mt-0.5 font-semibold">
+                            +
+                          </span>
+                          <span>Acompanhamento personalizado</span>
+                        </li>
+                        {!isOuro && (
+                          <li className="flex items-start gap-2">
+                            <span className="text-forest-800 mt-0.5 font-semibold">
+                              +
+                            </span>
+                            <span>Tempo de massagem (Sessões mais longas)</span>
+                          </li>
                         )}
                       </ul>
                     </div>
@@ -382,7 +415,7 @@ export default async function HomeSpaPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`mt-8 inline-block rounded-full px-6 py-3 font-body text-sm font-semibold text-forest-800 transition-all hover:shadow-lg ${
-                        isGold
+                        isOuro
                           ? "bg-caramel-500 hover:bg-caramel-500/90"
                           : "bg-sage-600 hover:bg-sage-600/90"
                       }`}
@@ -405,7 +438,7 @@ export default async function HomeSpaPage() {
       {/* Depoimento em destaque */}
       {isabelaTestimonial && (
         <PullQuote
-          quote={isabelaTestimonial.body}
+          quote={isabelaTestimonial.body!}
           author={isabelaTestimonial.customer_name}
           className="bg-cream-50"
         />
@@ -436,12 +469,13 @@ export default async function HomeSpaPage() {
             Pronto para começar?
           </h2>
           <p className="mx-auto mt-4 max-w-md font-body text-base text-forest-800">
-            Atendo Home Spa em São José dos Campos e Jacareí — SP. Trago
-            comigo todo o conforto e profissionalismo que você merece.
+            Atendimento Home Spa em São José dos Campos, Jacareí, Caçapava,
+            Taubaté, Pindamonhangaba, Campos do Jordão e São Paulo. Conforto e
+            exclusividade que você merece.
           </p>
         </LayerReveal>
 
-        <div className="flex justify-center gap-4">
+        <div className="flex flex-wrap justify-center gap-4">
           <a
             href={AGENDAR_URL}
             target="_blank"
@@ -451,10 +485,10 @@ export default async function HomeSpaPage() {
             Agendar Home Spa
           </a>
           <Link
-            href="/"
+            href="/agendar"
             className="inline-block rounded-full border-2 border-forest-800 px-8 py-4 font-body text-sm font-semibold text-forest-800 transition-all hover:border-sage-600 hover:bg-forest-800/5"
           >
-            Conhecer outros serviços
+            Agendar na Clínica
           </Link>
         </div>
       </section>

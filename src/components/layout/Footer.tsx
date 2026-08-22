@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Logo from "@/components/ui/Logo";
 import { WhatsAppIcon, InstagramIcon } from "@/components/ui/SocialIcons";
 
@@ -40,6 +41,10 @@ export default function Footer() {
         </div>
 
         <div className="font-body text-base text-sand-200">
+          <Link href="/servicos#duvidas" className="hover:text-cream-50 hover:underline hover:decoration-2 hover:decoration-caramel-500 hover:underline-offset-4">
+            Dúvidas
+          </Link>
+          <span className="px-2">·</span>
           <a href="/privacidade" className="hover:text-cream-50 hover:underline hover:decoration-2 hover:decoration-caramel-500 hover:underline-offset-4">
             Privacidade
           </a>

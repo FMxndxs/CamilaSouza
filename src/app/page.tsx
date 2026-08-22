@@ -5,7 +5,6 @@ import ResponsivePicture from "@/components/ui/ResponsivePicture";
 import MagneticButton from "@/components/ui/MagneticButton";
 import SectionNumeral from "@/components/ui/SectionNumeral";
 import PullQuote from "@/components/ui/PullQuote";
-import StatBand from "@/components/ui/StatBand";
 import CredentialScroll from "@/components/ui/CredentialScroll";
 import { LayerReveal, StaggerGroup } from "@/components/ui/MotionPrimitives";
 import { getTestimonials, getActivePromotions } from "@/lib/supabase/queries";
@@ -14,6 +13,27 @@ const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "551298857807
 const AGENDAR_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   "Olá, Camila! Gostaria de agendar um horário.",
 )}`;
+
+const PROCESS_STEPS = [
+  {
+    number: "01",
+    title: "Primeiro Contato",
+    description:
+      "Entre em contato pelo WhatsApp com sua disponibilidade e objetivo. Respondemos em até 24h com as opções de horário.",
+  },
+  {
+    number: "02",
+    title: "Avaliação e Protocolo",
+    description:
+      "A Camila avalia seu caso e monta um protocolo personalizado — seja clínica ou Home Spa — focado no seu resultado.",
+  },
+  {
+    number: "03",
+    title: "Sessão e Resultado",
+    description:
+      "Na primeira sessão você já sente a diferença. Acompanhamento contínuo para manter e ampliar os resultados.",
+  },
+];
 
 const TREATMENTS = [
   {
@@ -59,12 +79,12 @@ export default async function Home() {
   const promotions = await getActivePromotions();
   return (
     <main className="flex flex-1 flex-col">
-      {/* Hero — foto em tela cheia com scrim escuro, frase de impacto sobre a imagem */}
+      {/* Hero — foto em tela cheia em todos os breakpoints, texto sobreposto com scrim */}
       <section className="relative flex min-h-screen w-full items-end overflow-hidden bg-forest-800">
         <ResponsivePicture
-          basePath="/img/hero/hero-06"
+          basePath="/img/hero/hero-07"
           alt="Retrato editorial de Camila Souza"
-          className="absolute inset-0 h-full w-full object-cover object-[center_top] md:object-[65%_top]"
+          className="absolute inset-0 h-full w-full object-cover object-[center_22%] md:object-[center_16%]"
           priority
         />
         <div
@@ -84,11 +104,11 @@ export default async function Home() {
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-24 md:px-8 md:pb-32">
           <LayerReveal className="max-w-2xl">
             <h1 className="font-display text-5xl leading-[1.02] tracking-tight text-cream-50 md:text-6xl xl:text-7xl">
-              Resultados visíveis
+              Especialista em
               <br />
-              <span className="italic text-caramel-500">na primeira</span>
+              <span className="italic text-caramel-500">resultados visíveis</span>
               <br />
-              sessão
+              desde a primeira sessão
             </h1>
             <div className="mt-8 flex flex-wrap gap-4">
               <MagneticButton
@@ -97,20 +117,18 @@ export default async function Home() {
                 rel="noopener noreferrer"
                 className="rounded-full bg-cream-50 px-6 py-3 font-body text-base font-semibold text-forest-800 transition-colors hover:bg-sand-200"
               >
-                Agendar sessão
+                Agende sua experiência
               </MagneticButton>
               <Link
                 href="/servicos"
                 className="rounded-full border-2 border-cream-50 px-6 py-3 font-body text-base font-semibold text-cream-50 transition-colors hover:border-cream-50 hover:bg-cream-50/10"
               >
-                Ver serviços
+                Conheça os serviços
               </Link>
             </div>
           </LayerReveal>
         </div>
       </section>
-
-      <StatBand />
 
       <CredentialScroll />
 
@@ -154,6 +172,39 @@ export default async function Home() {
         </StaggerGroup>
       </section>
 
+      {/* Processo — como funciona, do primeiro contato ao resultado */}
+      <section className="bg-sand-200/40 py-20">
+        <div className="mx-auto w-full max-w-6xl px-6">
+          <LayerReveal>
+            <div className="mx-auto flex flex-col items-center">
+              <SectionNumeral n={3} label="Processo" />
+              <h2 className="mt-4 text-center font-display text-3xl text-forest-800">
+                Seu caminho até o resultado
+              </h2>
+            </div>
+            <p className="mx-auto mt-3 max-w-xl text-center font-body text-base text-forest-800">
+              Simples, personalizado e sem complicação.
+            </p>
+          </LayerReveal>
+
+          <StaggerGroup className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3">
+            {PROCESS_STEPS.map((step) => (
+              <div key={step.number} className="text-center md:text-left">
+                <span className="font-display text-4xl text-caramel-500">
+                  {step.number}
+                </span>
+                <h3 className="mt-2 font-display text-xl text-forest-800">
+                  {step.title}
+                </h3>
+                <p className="mt-3 font-body text-base text-forest-800">
+                  {step.description}
+                </p>
+              </div>
+            ))}
+          </StaggerGroup>
+        </div>
+      </section>
+
       {/* Respiro fotográfico em tela cheia — textura e detalhe */}
       {/* <section className="w-full">
         <LayerReveal>
@@ -171,7 +222,7 @@ export default async function Home() {
         <section id="promocoes" className="mx-auto w-full max-w-6xl px-6 py-20">
           <LayerReveal>
             <div className="mx-auto flex flex-col items-center">
-              <SectionNumeral n={3} label="Promoções" />
+              <SectionNumeral n={4} label="Promoções" />
               <h2 className="mt-4 text-center font-display text-3xl text-forest-800">
                 Ofertas do momento
               </h2>
@@ -226,7 +277,7 @@ export default async function Home() {
           </LayerReveal>
 
           <LayerReveal delay={0.1}>
-            <SectionNumeral n={4} label="Home Spa" color="text-caramel-500" />
+            <SectionNumeral n={5} label="Home Spa" color="text-caramel-500" />
             <h2 className="mt-4 font-display text-3xl leading-tight md:text-4xl">
               Um verdadeiro spa, dentro da sua casa.
             </h2>
@@ -245,23 +296,30 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Depoimento em destaque */}
-      {testimonials.length > 0 && (
-        <div className="bg-cream-50/50">
-          <PullQuote
-            quote={testimonials[testimonials.length - 1].body}
-            author={testimonials[testimonials.length - 1].customer_name}
-          />
-          <div className="mx-auto w-full max-w-3xl px-6 pb-4 text-center">
-            <Link
-              href="/resultados"
-              className="font-body text-sm uppercase tracking-[0.15em] text-forest-800 transition-colors"
-            >
-              Ver mais depoimentos
-            </Link>
-          </div>
-        </div>
-      )}
+      {/* Depoimento em destaque — só depoimentos com texto (captura de tela não cabe numa citação) */}
+      {(() => {
+        const featuredTestimonial = [...testimonials]
+          .reverse()
+          .find((t) => t.body);
+        return (
+          featuredTestimonial && (
+            <div className="bg-cream-50/50">
+              <PullQuote
+                quote={featuredTestimonial.body!}
+                author={featuredTestimonial.customer_name}
+              />
+              <div className="mx-auto w-full max-w-3xl px-6 pb-4 text-center">
+                <Link
+                  href="/resultados"
+                  className="font-body text-sm uppercase tracking-[0.15em] text-forest-800 transition-colors"
+                >
+                  Ver mais depoimentos
+                </Link>
+              </div>
+            </div>
+          )
+        );
+      })()}
 
       {/* CTA final */}
       <section className="mx-auto w-full max-w-3xl px-6 py-20 text-center">

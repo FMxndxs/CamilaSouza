@@ -17,7 +17,7 @@ describe("Supabase queries with fallback", () => {
 
       expect(services).toBeDefined();
       expect(Array.isArray(services)).toBe(true);
-      expect(services.length).toBe(13);
+      expect(services.length).toBe(16);
 
       // Verify known services are present
       const serviceNames = services.map((s) => s.name);
@@ -35,6 +35,10 @@ describe("Supabase queries with fallback", () => {
       expect(serviceNames).toContain("Pós-Operatório Facial");
       expect(serviceNames).toContain("Atendimento para gestante");
       expect(serviceNames).toContain("Tratamento para linfedema e lipedema");
+      // J-B8: "Outros serviços" do briefing "Método Renata França" que ainda não existiam
+      expect(serviceNames).toContain("Ventosaterapia");
+      expect(serviceNames).toContain("Microagulhamento");
+      expect(serviceNames).toContain("Máscara Led");
     });
 
     it("returns services ordered by sort_order", async () => {
@@ -117,11 +121,11 @@ describe("Supabase queries with fallback", () => {
       expect(plans.length).toBe(2);
     });
 
-    it("includes GOLD and DIAMANTE plans", async () => {
+    it("includes OURO and DIAMANTE plans", async () => {
       const plans = await getHomeSpaPlans();
 
       const planNames = plans.map((p) => p.name);
-      expect(planNames).toContain("GOLD");
+      expect(planNames).toContain("OURO");
       expect(planNames).toContain("DIAMANTE");
     });
 
@@ -143,13 +147,13 @@ describe("Supabase queries with fallback", () => {
       });
     });
 
-    it("GOLD plan has 60 minutes duration and 2 times per week frequency", async () => {
+    it("OURO plan has 60 minutes duration and 3 times per week frequency", async () => {
       const plans = await getHomeSpaPlans();
-      const gold = plans.find((p) => p.name === "GOLD");
+      const ouro = plans.find((p) => p.name === "OURO");
 
-      expect(gold).toBeDefined();
-      expect(gold?.duration_min).toBe(60);
-      expect(gold?.frequency_per_week).toBe(2);
+      expect(ouro).toBeDefined();
+      expect(ouro?.duration_min).toBe(60);
+      expect(ouro?.frequency_per_week).toBe(3);
     });
 
     it("DIAMANTE plan has 90 minutes duration and 2 times per week frequency", async () => {

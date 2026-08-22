@@ -3,7 +3,20 @@ import path from 'path'
 
 // Files that are allowed to break the palette rules
 const ALLOWLIST_TEXT_OPACITY = ['app/resultados/page.tsx']
-const ALLOWLIST_SAGE_CARAMEL_TEXT = ['app/page.tsx', 'app/resultados/page.tsx']
+// Exceção já documentada em I-B21 (itálica do hero em caramel-500; glifo decorativo em
+// resultados): caramel-500/sage-600 como cor de ícone/glifo decorativo (aria-hidden) ou
+// como eyebrow sobre foto com scrim escuro — nunca corpo de texto sobre fundo claro.
+// components/ui/CredentialScroll.tsx:20 e components/ui/FaqAccordion.tsx — glifo/ícone
+// decorativo (✦, +/−) com aria-hidden. app/sobre/page.tsx:26 e app/metodo/page.tsx:145 —
+// mesmo padrão de eyebrow/ícone já permitido em app/page.tsx e app/resultados/page.tsx.
+const ALLOWLIST_SAGE_CARAMEL_TEXT = [
+  'app/page.tsx',
+  'app/resultados/page.tsx',
+  'app/sobre/page.tsx',
+  'app/metodo/page.tsx',
+  'components/ui/CredentialScroll.tsx',
+  'components/ui/FaqAccordion.tsx',
+]
 
 interface ViolationMatch {
   file: string

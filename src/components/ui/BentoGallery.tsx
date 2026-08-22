@@ -122,7 +122,7 @@ export default function BentoGallery({
               className="h-full w-full focus:outline-none"
               aria-label={`Abrir ${item.alt} em tela cheia`}
             >
-              <div className="h-full w-full overflow-hidden rounded-2xl shadow-[0_1px_2px_rgba(70,90,61,0.08)] ring-1 ring-forest-800/10 transition-shadow duration-500 ease-out group-hover:shadow-[0_18px_40px_-12px_rgba(70,90,61,0.35)]">
+              <div className="h-full w-full overflow-hidden shadow-[0_1px_2px_rgba(70,90,61,0.08)] ring-1 ring-forest-800/10 transition-shadow duration-500 ease-out group-hover:shadow-[0_18px_40px_-12px_rgba(70,90,61,0.35)]">
                 <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.06]">
                   {renderImage(item)}
                 </div>

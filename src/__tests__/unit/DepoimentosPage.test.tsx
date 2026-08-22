@@ -36,6 +36,7 @@ const createTestimonial = jest.fn();
 const updateTestimonial = jest.fn();
 const deleteTestimonial = jest.fn();
 const getServices = jest.fn();
+const uploadImage = jest.fn();
 
 jest.mock("@/lib/admin/actions", () => ({
   getTestimonials: (...args: unknown[]) => getTestimonials(...args),
@@ -45,8 +46,13 @@ jest.mock("@/lib/admin/actions", () => ({
   getServices: (...args: unknown[]) => getServices(...args),
 }));
 
+jest.mock("@/lib/supabase/storage", () => ({
+  uploadImage: (...args: unknown[]) => uploadImage(...args),
+}));
+
 beforeEach(() => {
   jest.clearAllMocks();
+  getTestimonials.mockResolvedValue({ data: [], error: null });
   getServices.mockResolvedValue({ data: [], error: null });
   createTestimonial.mockResolvedValue({ data: null, error: null });
   updateTestimonial.mockResolvedValue({ data: null, error: null });
@@ -114,5 +120,74 @@ describe("DepoimentosPage — visualizar e alterar depoimentos existentes", () =
         expect.objectContaining({ sort_order: 9 })
       )
     );
+  });
+});
+
+/**
+ * J-B15 — verifica o caminho completo do novo modo "Captura de tela": trocar
+ * o formato, fazer upload (mockado) e salvar. Mocka `uploadImage` (o mesmo
+ * módulo que fala com o Supabase Storage) em vez de bater na rede de verdade
+ * — sem credenciais reais do Supabase disponíveis neste ambiente, este é o
+ * teste mais forte possível: exercita exatamente o mesmo código que roda em
+ * produção (estado do formulário, `ImageUploadField`, payload do submit),
+ * só troca a chamada de rede real por um double controlado.
+ */
+describe("DepoimentosPage — depoimento em formato de captura de tela (J-B15)", () => {
+  it("alterna para 'Captura de tela', faz upload e salva com screenshot_url (sem body/rating)", async () => {
+    uploadImage.mockResolvedValue(
+      "https://project.supabase.co/storage/v1/object/public/testimonials/print-1.jpg"
+    );
+    render(<DepoimentosPage />);
+
+    await screen.findByText(/nenhum depoimento cadastrado/i);
+
+    fireEvent.click(screen.getByRole("button", { name: "Captura de tela" }));
+
+    // Modo texto some; input de upload aparece
+    expect(screen.queryByLabelText(/^depoimento$/i)).not.toBeInTheDocument();
+    const fileInput = screen.getByLabelText(/captura de tela do whatsapp/i);
+
+    const file = new File(["conteudo"], "print.png", { type: "image/png" });
+    fireEvent.change(fileInput, { target: { files: [file] } });
+
+    expect(uploadImage).toHaveBeenCalledWith(file, "testimonials");
+    // Espera o preview da imagem aparecer — só renderiza depois que o
+    // upload resolve e o estado do formulário (screenshot_url) é atualizado.
+    await screen.findByAltText(/captura de tela do whatsapp/i);
+
+    fireEvent.change(screen.getByLabelText(/nome do cliente/i), {
+      target: { value: "Cliente do WhatsApp" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Criar" }));
+
+    await waitFor(() =>
+      expect(createTestimonial).toHaveBeenCalledWith(
+        expect.objectContaining({
+          customer_name: "Cliente do WhatsApp",
+          body: null,
+          rating: null,
+          screenshot_url:
+            "https://project.supabase.co/storage/v1/object/public/testimonials/print-1.jpg",
+        })
+      )
+    );
+  });
+
+  it("bloqueia o envio no modo captura sem imagem enviada", async () => {
+    render(<DepoimentosPage />);
+
+    await screen.findByText(/nenhum depoimento cadastrado/i);
+
+    fireEvent.click(screen.getByRole("button", { name: "Captura de tela" }));
+    fireEvent.change(screen.getByLabelText(/nome do cliente/i), {
+      target: { value: "Cliente Sem Print" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Criar" }));
+
+    expect(
+      await screen.findByText(/envie a captura de tela antes de salvar/i)
+    ).toBeInTheDocument();
+    expect(createTestimonial).not.toHaveBeenCalled();
   });
 });

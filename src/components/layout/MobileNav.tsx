@@ -32,7 +32,7 @@ export default function MobileNav() {
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label="Abrir menu"
-        className="flex lg:hidden items-center justify-center p-2 text-forest-800 transition-colors hover:text-forest-800"
+        className="flex lg:hidden items-center justify-center p-2 text-cream-50 transition-colors hover:text-cream-50"
       >
         <Menu className="h-6 w-6" />
       </button>

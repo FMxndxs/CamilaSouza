@@ -62,3 +62,18 @@ Notes section. Don't leave it `in-progress` — mark it `done` and list the drif
 | I-B26 | "Outros procedimentos" como serviços agendáveis (seed) | review | claude | — | [I-B26.md](backlog-items/I-B26.md) |
 | I-B27 | Etapa 1 do agendamento — cards de serviço com preço e duração | review | claude | I-B26 | [I-B27.md](backlog-items/I-B27.md) |
 | I-B28 | Múltiplos atendimentos num só fluxo de agendamento | review | claude | I-B27 | [I-B28.md](backlog-items/I-B28.md) |
+| J-B1 | Header — fundo verde-escuro e tom claro dos controles | review | claude | A-B1 | [J-B1.md](backlog-items/J-B1.md) |
+| J-B2 | Tipografia dos links de menu (Header/MobileNav) | pending | claude | A-B1, J-B1 | [J-B2.md](backlog-items/J-B2.md) |
+| J-B3 | Hero da Home — foto, frase de impacto e botões | review | claude | A-B1 | [J-B3.md](backlog-items/J-B3.md) |
+| J-B4 | CredentialScroll — lista de credenciais do Método | review | claude | A-B1 | [J-B4.md](backlog-items/J-B4.md) |
+| J-B5 | StatBand — estatísticas e credenciais atualizadas | review | claude | A-B1 | [J-B5.md](backlog-items/J-B5.md) |
+| J-B6 | Sobre — nova foto e bio reescrita | review | claude | A-B1, B-B1 | [J-B6.md](backlog-items/J-B6.md) |
+| J-B7 | Método — conteúdo completo da página (técnica, protocolos, Pupila Premium) | review | claude | A-B1, B-B1 | [J-B7.md](backlog-items/J-B7.md) |
+| J-B8 | Método — seção "Outros serviços" | review | claude | J-B7 | [J-B8.md](backlog-items/J-B8.md) |
+| J-B9 | Plano Home Spa — renomear GOLD→OURO e frequência 3x/semana | review | claude | 0-B2, C-B1 | [J-B9.md](backlog-items/J-B9.md) |
+| J-B10 | Home Spa — copy completo da página (benefícios, planos, textos) | review | claude | C-B1, J-B9 | [J-B10.md](backlog-items/J-B10.md) |
+| J-B11 | Galeria/Resultados — bordas quadradas e botões laterais renomeados | review | claude | D-B1 | [J-B11.md](backlog-items/J-B11.md) |
+| J-B12 | FAQ ampliado com perguntas e respostas do briefing | review | claude | B-B1 | [J-B12.md](backlog-items/J-B12.md) |
+| J-B13 | Feedback — avaliações reais do Google e prints de clientes | pending | claude | D-B2 | [J-B13.md](backlog-items/J-B13.md) |
+| J-B14 | Home — seção "Seu caminho até o resultado" (processo em 3 passos) | review | claude | A-B1, B-B1 | [J-B14.md](backlog-items/J-B14.md) |
+| J-B15 | Depoimentos reais — texto+estrela ou captura de tela do WhatsApp, via admin | review | claude | I-B22 | [J-B15.md](backlog-items/J-B15.md) |

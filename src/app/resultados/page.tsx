@@ -34,23 +34,23 @@ const GALLERY_ITEMS: GalleryItem[] = [
   { src: "/img/resultados/resultados-23", alt: "Massagem nas costas em luz dourada", category: "Atendimento" },
   { src: "/img/resultados/resultados-24", alt: "Massagem nas costas em luz dourada, close-up", category: "Atendimento" },
 
-  // Ambiente
-  { src: "/img/resultados/resultados-07", alt: "Camila junto à maca preparada", category: "Ambiente" },
-  { src: "/img/resultados/resultados-15", alt: "Camila sorrindo junto à maca", category: "Ambiente" },
+  // Home Spa — antiga categoria "Ambiente" (Camila junto à maca preparada)
+  { src: "/img/resultados/resultados-07", alt: "Camila junto à maca preparada", category: "Home Spa" },
+  { src: "/img/resultados/resultados-15", alt: "Camila sorrindo junto à maca", category: "Home Spa" },
 
-  // Retrato
-  { src: "/img/resultados/resultados-08", alt: "Retrato de Camila com toalha", category: "Retrato" },
-  { src: "/img/resultados/resultados-16", alt: "Retrato de Camila em tom quente", category: "Retrato" },
+  // Resultados — antiga categoria "Retrato"
+  { src: "/img/resultados/resultados-08", alt: "Retrato de Camila com toalha", category: "Resultados" },
+  { src: "/img/resultados/resultados-16", alt: "Retrato de Camila em tom quente", category: "Resultados" },
 
-  // Detalhe
-  { src: "/img/resultados/resultados-10", alt: "Detalhe de mãos com óleo", category: "Detalhe" },
-  { src: "/img/resultados/resultados-12", alt: "Detalhe de creme aplicado", category: "Detalhe" },
-  { src: "/img/resultados/resultados-13", alt: "Detalhe de aplicação de creme", category: "Detalhe" },
-  { src: "/img/resultados/resultados-14", alt: "Creme em espiral — assinatura visual", category: "Detalhe" },
-  { src: "/img/resultados/resultados-22", alt: "Detalhe de mãos entrelaçadas", category: "Detalhe" },
+  // Detalhes — antiga categoria "Detalhe" (singular)
+  { src: "/img/resultados/resultados-10", alt: "Detalhe de mãos com óleo", category: "Detalhes" },
+  { src: "/img/resultados/resultados-12", alt: "Detalhe de creme aplicado", category: "Detalhes" },
+  { src: "/img/resultados/resultados-13", alt: "Detalhe de aplicação de creme", category: "Detalhes" },
+  { src: "/img/resultados/resultados-14", alt: "Creme em espiral — assinatura visual", category: "Detalhes" },
+  { src: "/img/resultados/resultados-22", alt: "Detalhe de mãos entrelaçadas", category: "Detalhes" },
 ];
 
-const GALLERY_CATEGORIES = ["Atendimento", "Ambiente", "Retrato", "Detalhe"];
+const GALLERY_CATEGORIES = ["Home Spa", "Atendimento", "Detalhes", "Resultados"];
 
 
 export default async function ResultadosPage() {
@@ -129,38 +129,52 @@ export default async function ResultadosPage() {
                 minWidth="w-[320px] sm:w-[420px]"
                 gap="gap-6"
               >
-                {testimonials.map((testimonial) => (
-                  <SpotlightCard
-                    key={testimonial.id}
-                    className="flex flex-col rounded-t-[2.5rem] bg-cream-50 p-8 pt-10 shadow-[0_1px_2px_rgba(70,90,61,0.06)] ring-1 ring-forest-800/10 transition-shadow duration-500 hover:shadow-[0_16px_36px_-14px_rgba(70,90,61,0.3)]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none font-display text-6xl leading-none text-caramel-500/40"
+                {testimonials.map((testimonial) =>
+                  testimonial.screenshot_url ? (
+                    <SpotlightCard
+                      key={testimonial.id}
+                      className="overflow-hidden rounded-t-[2.5rem] bg-cream-50 shadow-[0_1px_2px_rgba(70,90,61,0.06)] ring-1 ring-forest-800/10 transition-shadow duration-500 hover:shadow-[0_16px_36px_-14px_rgba(70,90,61,0.3)]"
                     >
-                      &ldquo;
-                    </span>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={testimonial.screenshot_url}
+                        alt={`Depoimento de ${testimonial.customer_name} — captura de conversa`}
+                        className="h-auto w-full object-cover"
+                      />
+                    </SpotlightCard>
+                  ) : (
+                    <SpotlightCard
+                      key={testimonial.id}
+                      className="flex flex-col rounded-t-[2.5rem] bg-cream-50 p-8 pt-10 shadow-[0_1px_2px_rgba(70,90,61,0.06)] ring-1 ring-forest-800/10 transition-shadow duration-500 hover:shadow-[0_16px_36px_-14px_rgba(70,90,61,0.3)]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none font-display text-6xl leading-none text-caramel-500/40"
+                      >
+                        &ldquo;
+                      </span>
 
-                    <p className="mt-2 flex-1 font-display text-lg italic leading-relaxed text-forest-800">
-                      {testimonial.body}
-                    </p>
-
-                    <div className="mt-6 flex items-center justify-between border-t border-sand-200 pt-4">
-                      <p className="font-body text-sm font-semibold uppercase tracking-[0.1em] text-forest-800">
-                        {testimonial.customer_name}
+                      <p className="mt-2 flex-1 font-display text-lg italic leading-relaxed text-forest-800">
+                        {testimonial.body}
                       </p>
-                      {testimonial.rating && (
-                        <div className="flex items-center gap-0.5" aria-label={`${testimonial.rating} de 5 estrelas`}>
-                          {Array.from({ length: testimonial.rating }).map((_, i) => (
-                            <span key={i} className="text-forest-800" aria-hidden="true">
-                              ★
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </SpotlightCard>
-                ))}
+
+                      <div className="mt-6 flex items-center justify-between border-t border-sand-200 pt-4">
+                        <p className="font-body text-sm font-semibold uppercase tracking-[0.1em] text-forest-800">
+                          {testimonial.customer_name}
+                        </p>
+                        {testimonial.rating && (
+                          <div className="flex items-center gap-0.5" aria-label={`${testimonial.rating} de 5 estrelas`}>
+                            {Array.from({ length: testimonial.rating }).map((_, i) => (
+                              <span key={i} className="text-forest-800" aria-hidden="true">
+                                ★
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </SpotlightCard>
+                  )
+                )}
               </Filmstrip>
             </div>
           </div>

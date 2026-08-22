@@ -4,7 +4,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { MessageSquare, Trash2, Edit2 } from 'lucide-react'
 import { getTestimonials, createTestimonial, updateTestimonial, deleteTestimonial, getServices } from '@/lib/admin/actions'
+import ImageUploadField from '@/components/admin/ImageUploadField'
 import type { Testimonial, Service } from '@/types/domain'
+
+type TestimonialFormat = 'texto' | 'captura'
 
 export default function DepoimentosPage() {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([])
@@ -13,11 +16,13 @@ export default function DepoimentosPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [format, setFormat] = useState<TestimonialFormat>('texto')
   const formRef = useRef<HTMLDivElement>(null)
 
   const [formData, setFormData] = useState({
     customer_name: '',
     body: '',
+    screenshot_url: '',
     rating: 5,
     service_id: '',
     is_published: false,
@@ -45,10 +50,20 @@ export default function DepoimentosPage() {
     e.preventDefault()
     setError(null)
 
+    if (format === 'captura' && !formData.screenshot_url) {
+      setError('Envie a captura de tela antes de salvar.')
+      return
+    }
+    if (format === 'texto' && !formData.body.trim()) {
+      setError('Escreva o texto do depoimento antes de salvar.')
+      return
+    }
+
     const testimonialData = {
       customer_name: formData.customer_name,
-      body: formData.body,
-      rating: formData.rating,
+      body: format === 'texto' ? formData.body : null,
+      screenshot_url: format === 'captura' ? formData.screenshot_url : null,
+      rating: format === 'texto' ? formData.rating : null,
       service_id: formData.service_id || null,
       is_published: formData.is_published,
       sort_order: formData.sort_order,
@@ -75,19 +90,23 @@ export default function DepoimentosPage() {
     setFormData({
       customer_name: '',
       body: '',
+      screenshot_url: '',
       rating: 5,
       service_id: '',
       is_published: false,
       sort_order: 0,
     })
+    setFormat('texto')
     setEditingId(null)
   }
 
   function handleEdit(testimonial: Testimonial) {
     setEditingId(testimonial.id)
+    setFormat(testimonial.screenshot_url ? 'captura' : 'texto')
     setFormData({
       customer_name: testimonial.customer_name,
-      body: testimonial.body,
+      body: testimonial.body || '',
+      screenshot_url: testimonial.screenshot_url || '',
       rating: testimonial.rating || 5,
       service_id: testimonial.service_id || '',
       is_published: testimonial.is_published,
@@ -138,8 +157,11 @@ export default function DepoimentosPage() {
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-forest-800 mb-1">Nome do Cliente</label>
+                <label htmlFor="testimonial-customer-name" className="block text-sm font-medium text-forest-800 mb-1">
+                  Nome do Cliente{format === 'captura' && ' (para sua referência interna — não aparece sobre a captura)'}
+                </label>
                 <input
+                  id="testimonial-customer-name"
                   type="text"
                   value={formData.customer_name}
                   onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
@@ -149,30 +171,72 @@ export default function DepoimentosPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-forest-800 mb-1">Depoimento</label>
-                <textarea
-                  value={formData.body}
-                  onChange={(e) => setFormData({ ...formData, body: e.target.value })}
-                  required
-                  rows={4}
-                  className="w-full px-3 py-2 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500"
-                />
+                <span className="block text-sm font-medium text-forest-800 mb-1">Formato</span>
+                <div className="flex gap-2" role="radiogroup" aria-label="Formato do depoimento">
+                  <button
+                    type="button"
+                    onClick={() => setFormat('texto')}
+                    aria-pressed={format === 'texto'}
+                    className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
+                      format === 'texto'
+                        ? 'bg-caramel-500 text-white border-caramel-500'
+                        : 'bg-white text-forest-800 border-sage-200'
+                    }`}
+                  >
+                    Texto + Estrela
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormat('captura')}
+                    aria-pressed={format === 'captura'}
+                    className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
+                      format === 'captura'
+                        ? 'bg-caramel-500 text-white border-caramel-500'
+                        : 'bg-white text-forest-800 border-sage-200'
+                    }`}
+                  >
+                    Captura de tela
+                  </button>
+                </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-forest-800 mb-1">Avaliação</label>
-                <select
-                  value={formData.rating}
-                  onChange={(e) => setFormData({ ...formData, rating: parseInt(e.target.value) })}
-                  className="w-full px-3 py-2 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500"
-                >
-                  <option value={5}>5 estrelas</option>
-                  <option value={4}>4 estrelas</option>
-                  <option value={3}>3 estrelas</option>
-                  <option value={2}>2 estrelas</option>
-                  <option value={1}>1 estrela</option>
-                </select>
-              </div>
+              {format === 'texto' ? (
+                <>
+                  <div>
+                    <label className="block text-sm font-medium text-forest-800 mb-1">Depoimento</label>
+                    <textarea
+                      value={formData.body}
+                      onChange={(e) => setFormData({ ...formData, body: e.target.value })}
+                      required
+                      rows={4}
+                      className="w-full px-3 py-2 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-forest-800 mb-1">Avaliação</label>
+                    <select
+                      value={formData.rating}
+                      onChange={(e) => setFormData({ ...formData, rating: parseInt(e.target.value) })}
+                      className="w-full px-3 py-2 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500"
+                    >
+                      <option value={5}>5 estrelas</option>
+                      <option value={4}>4 estrelas</option>
+                      <option value={3}>3 estrelas</option>
+                      <option value={2}>2 estrelas</option>
+                      <option value={1}>1 estrela</option>
+                    </select>
+                  </div>
+                </>
+              ) : (
+                <ImageUploadField
+                  label="Captura de tela do WhatsApp"
+                  value={formData.screenshot_url}
+                  bucket="testimonials"
+                  onChange={(url) => setFormData({ ...formData, screenshot_url: url })}
+                  onError={setError}
+                />
+              )}
 
               <div>
                 <label className="block text-sm font-medium text-forest-800 mb-1">Serviço (opcional)</label>
@@ -259,11 +323,22 @@ export default function DepoimentosPage() {
                           <span className="text-xs bg-sand-200 text-forest-800 px-2 py-1 rounded">Rascunho</span>
                         )}
                       </div>
-                      <p className="text-sm text-sage-700 mb-2">{testimonial.body}</p>
-                      <div className="flex gap-3 text-xs text-sage-600">
-                        <span>{'⭐'.repeat(testimonial.rating || 5)}</span>
-                        {serviceName(testimonial.service_id) && <span>· {serviceName(testimonial.service_id)}</span>}
-                      </div>
+                      {testimonial.screenshot_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={testimonial.screenshot_url}
+                          alt={`Captura de tela do depoimento de ${testimonial.customer_name}`}
+                          className="mb-2 max-h-32 rounded-lg object-cover"
+                        />
+                      ) : (
+                        <>
+                          <p className="text-sm text-sage-700 mb-2">{testimonial.body}</p>
+                          <div className="flex gap-3 text-xs text-sage-600">
+                            <span>{'⭐'.repeat(testimonial.rating || 5)}</span>
+                            {serviceName(testimonial.service_id) && <span>· {serviceName(testimonial.service_id)}</span>}
+                          </div>
+                        </>
+                      )}
                     </div>
                     <div className="flex gap-2">
                       <button

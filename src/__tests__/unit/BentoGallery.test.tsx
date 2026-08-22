@@ -131,6 +131,13 @@ describe("BentoGallery", () => {
     expect(screen.getByTestId("lightbox")).toBeInTheDocument();
   });
 
+  it("J-B11: usa bordas quadradas nas fotos, não arredondadas", () => {
+    render(<BentoGallery items={mockItems} />);
+    const image = screen.getByAltText("Item 1");
+    const roundedContainer = image.closest('[class*="rounded"]');
+    expect(roundedContainer).toBeNull();
+  });
+
   it("supports full URLs for image sources", () => {
     const urlItems = [
       {

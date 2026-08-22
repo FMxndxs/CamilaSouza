@@ -6,7 +6,12 @@ import { ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAuthModalStore } from "@/lib/store/authModalStore";
 
-export default function UserMenu() {
+interface UserMenuProps {
+  /** "dark" para fundos claros (texto forest-800); "light" para fundos escuros (texto cream-50). */
+  tone?: "dark" | "light";
+}
+
+export default function UserMenu({ tone = "dark" }: UserMenuProps) {
   const { isAuthenticated, isAdmin, profile, signOut } = useAuth();
   const { openModal } = useAuthModalStore();
   const [open, setOpen] = useState(false);
@@ -28,7 +33,11 @@ export default function UserMenu() {
       <button
         type="button"
         onClick={() => openModal("login")}
-        className="font-body text-base font-semibold text-forest-800 transition-colors hover:underline hover:decoration-sage-600"
+        className={
+          tone === "light"
+            ? "rounded-full border-2 border-cream-50 px-5 py-2 font-body text-base font-semibold text-cream-50 transition-colors hover:bg-cream-50 hover:text-forest-800"
+            : "rounded-full border-2 border-forest-800 px-5 py-2 font-body text-base font-semibold text-forest-800 transition-colors hover:bg-forest-800 hover:text-cream-50"
+        }
       >
         Entrar
       </button>
@@ -40,7 +49,9 @@ export default function UserMenu() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 font-body text-base font-semibold text-forest-800 transition-colors hover:underline hover:decoration-sage-600"
+        className={`flex items-center gap-1 font-body text-base font-semibold transition-colors hover:underline hover:decoration-sage-600 ${
+          tone === "light" ? "text-cream-50" : "text-forest-800"
+        }`}
       >
         {profile?.first_name || "Minha conta"}
         <ChevronDown className="h-4 w-4" />

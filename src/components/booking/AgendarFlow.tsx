@@ -418,7 +418,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                 >
                   <div className="flex items-baseline justify-between gap-4">
                     <p className="font-semibold text-forest-800">{service.name}</p>
-                    <p className="whitespace-nowrap font-body text-sm font-semibold text-sage-600">
+                    <p className="whitespace-nowrap font-body text-sm font-semibold text-forest-800">
                       {typeof service.price_from === 'number'
                         ? `a partir de ${formatPriceBRL(service.price_from)}`
                         : 'Sob consulta'}
@@ -427,7 +427,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                   {service.description && (
                     <p className="mt-1 text-sm text-forest-800">{service.description}</p>
                   )}
-                  <p className="mt-2 text-xs uppercase tracking-widest text-forest-800/70">
+                  <p className="mt-2 text-xs uppercase tracking-widest font-semibold text-forest-800">
                     ⏱ {service.duration_min} min
                   </p>
                 </button>
@@ -620,7 +620,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                         {formatDate(appointment.starts_at)} ·{' '}
                         {appointment.location === 'clinic' ? 'Clínica' : 'Home Spa'}
                       </p>
-                      <p className="mt-1 text-sm font-semibold text-sage-600">
+                      <p className="mt-1 text-sm font-semibold text-forest-800">
                         {typeof svc?.price_from === 'number' ? formatPriceBRL(svc.price_from) : 'Sob consulta'}
                       </p>
                     </div>

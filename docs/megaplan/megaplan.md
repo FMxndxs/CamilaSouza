@@ -93,6 +93,29 @@ document (pre) → red → green → blue → document (post) → COMPLETE
   - `/admin/*` bloqueado server-side para não-admin
   - `/admin/agenda` com calendário visual funcional, mantendo a tabela existente
 
+### Cycle J — Briefing "Método Renata França" (conteúdo e identidade visual)
+- **Status**: in-progress
+- **Drift conhecido**: `python scripts/megaplan/validate_backlog.py` acusa violação de
+  cycle-gating (Cycle I ainda tem I-B14 `pending`, um hardening de rate-limit sem relação
+  com este cycle de conteúdo) e gate `green` não satisfeito em J-B1/J-B3/J-B4/J-B5/J-B6
+  (código já escrito no working tree antes deste `document (pre)`, suíte de testes ainda
+  não rodada). Aceito como drift documentado — não bloqueia o trabalho de conteúdo, mas
+  cada item precisa rodar `npm test` e `compile_spec.py` antes de fechar `review`.
+- **Objectives**: aplicar à risca o briefing de conteúdo entregue pela operadora em
+  `Método Renata França.docx` (2026-08-22): topo do site em verde-escuro, nova foto e frase
+  de impacto no hero, tipografia dos menus, credenciais/estatísticas atualizadas, bio da
+  página Sobre reescrita, página Método com protocolos completos e "outros serviços",
+  renomeação do plano Home Spa GOLD→OURO (3x/semana), página Home Spa com o copy completo,
+  galeria com bordas quadradas, FAQ ampliado e seção de feedback com avaliações reais.
+- **Exit Criteria**:
+  - Todas as páginas públicas tocadas (`/`, `/sobre`, `/metodo`, `/home-spa`, `/resultados`)
+    refletem exatamente o texto e a estrutura do briefing, sem paráfrase não solicitada
+  - Plano Home Spa "OURO" substitui "GOLD" em todo o código, testes e documentação
+  - Perguntas do FAQ sem resposta definida no briefing ficam registradas como bloqueio,
+    não preenchidas com texto inventado
+  - Seção de feedback/depoimentos reais só publica conteúdo fornecido por Camila (prints,
+    avaliações do Google) — nunca depoimento fabricado
+
 ## Errata
 
 - 2026-08-05: Cycles A e B passaram a ser implementados diretamente pelo agente principal

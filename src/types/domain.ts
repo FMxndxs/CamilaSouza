@@ -56,7 +56,8 @@ export interface UserProfile {
 export interface Testimonial {
   id: string;
   customer_name: string;
-  body: string;
+  body: string | null;
+  screenshot_url: string | null;
   rating: number | null;
   service_id: string | null;
   is_published: boolean;

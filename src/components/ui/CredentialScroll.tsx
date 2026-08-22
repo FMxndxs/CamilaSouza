@@ -1,10 +1,12 @@
 const CREDENTIALS = [
   "MÉTODO RENATA FRANÇA",
+  "MIRACLE TOUCH",
+  "MIRACLE FACE",
   "DRENAGEM LINFÁTICA",
-  "PRÉ-OPERATÓRIO",
+  "RELAXANTE",
   "PÓS-OPERATÓRIO",
-  "HOME SPA SJC",
   "PUPILA PREMIUM",
+  "HOME SPA",
 ];
 
 function CredentialTrack() {
