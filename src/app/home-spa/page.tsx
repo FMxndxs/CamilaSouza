@@ -248,20 +248,20 @@ export default async function HomeSpaPage() {
             Renata França em casa.
           </p>
         </LayerReveal>
-        <StaggerGroup className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <StaggerGroup className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
           {[
-            { basename: "home-spa-12", ratio: "2/3" },
-            { basename: "home-spa-13", ratio: "1.3838" },
-            { basename: "home-spa-14", ratio: "2/3" },
-            { basename: "home-spa-15", ratio: "2/3" },
-          ].map(({ basename, ratio }) => (
+            "home-spa-12",
+            "home-spa-13",
+            "home-spa-14",
+            "home-spa-15",
+          ].map((basename) => (
             <ResponsivePicture
               key={basename}
               basePath={`/img/home-spa/${basename}`}
               alt="Organização e montagem do Home Spa"
               widths={[640, 1280]}
-              className="w-full rounded-2xl object-contain bg-sand-100"
-              style={{ aspectRatio: ratio }}
+              className="w-full object-cover"
+              style={{ aspectRatio: "1/1" }}
             />
           ))}
         </StaggerGroup>
@@ -414,10 +414,8 @@ export default async function HomeSpaPage() {
                       href={AGENDAR_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`mt-8 inline-block rounded-full px-6 py-3 font-body text-sm font-semibold text-forest-800 transition-all hover:shadow-lg ${
-                        isOuro
-                          ? "bg-caramel-500 hover:bg-caramel-500/90"
-                          : "bg-sage-600 hover:bg-sage-600/90"
+                      className={`mt-8 inline-block rounded-full border-2 bg-forest-800 px-6 py-3 font-body text-sm font-semibold text-cream-50 transition-all hover:bg-forest-800/90 hover:shadow-lg ${
+                        isOuro ? "border-caramel-500" : "border-sage-600"
                       }`}
                     >
                       Quero conhecer o {plan.name}
