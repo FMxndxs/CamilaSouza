@@ -6,7 +6,7 @@ import { getSettings, updateSettings } from '@/lib/admin/actions'
 
 export default function AjustesPage() {
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)  
   const [saved, setSaved] = useState(false)
   
   const [serviceArea, setServiceArea] = useState<string[]>([])
