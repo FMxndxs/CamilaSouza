@@ -3,7 +3,8 @@
 'use server'
 
 import { requireAdminClient } from '@/lib/auth/requireAdmin'
-import { deleteCalendarEvent } from '@/lib/calendar/google'
+import { deleteCalendarEvent, updateCalendarEvent } from '@/lib/calendar/google'
+import { createBooking } from '@/lib/booking/service'
 
 // ═══════════════════════════════════════════════════════════════
 // SERVICES
@@ -145,6 +146,42 @@ export async function deleteAvailabilityRule(id: string) {
   } catch (err) {
     return { error: err instanceof Error ? err.message : 'Unknown error' }
   }
+}
+
+// K-B2 — grade de horários de um dia da semana: `times` substitui por completo
+// as linhas daquele weekday (uma linha por horário, ver K-B1). Delete+insert
+// sequencial, sem RPC de transação — volume de escrita é baixo (admin único).
+// ponytail: sem transação real; se o insert falhar após o delete, a tela
+// recarrega do banco (getAvailabilityRules) e mostra o estado real, então não
+// há dado inconsistente exibido — só o dia fica temporariamente sem grade.
+export async function setWeekdaySlots(weekday: number, times: string[]) {
+  try {
+    const supabase = await requireAdminClient()
+    if (!supabase) return { error: 'Supabase not configured' }
+
+    const del = (await supabase.from('availability_rules').delete().eq('weekday', weekday)) as any
+    if (del.error) return { error: del.error.message }
+
+    if (times.length === 0) return { error: null }
+
+    const rows = times.map((start_time) => ({
+      weekday,
+      start_time,
+      end_time: addOneHour(start_time),
+      is_active: true,
+    }))
+    const { error } = (await supabase.from('availability_rules').insert(rows)) as any
+    if (error) return { error: error.message }
+    return { error: null }
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : 'Unknown error' }
+  }
+}
+
+function addOneHour(time: string): string {
+  const [h, m] = time.split(':').map(Number)
+  const nextHour = (h + 1) % 24
+  return `${String(nextHour).padStart(2, '0')}:${String(m).padStart(2, '0')}`
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -475,6 +512,91 @@ export async function getBookings(status?: string) {
   } catch (err) {
     return { data: [], error: err instanceof Error ? err.message : 'Unknown error' }
   }
+}
+
+// K-B3 — Camila cadastra um agendamento direto pela agenda (cliente fixo,
+// encaixe avulso), sem Turnstile/rate-limit/hold. Reaproveita `createBooking`
+// inteira (conflito de horário 23P01 + espelho tentativo no Google Calendar)
+// e só confirma na sequência — evita duplicar a lógica de overlap.
+export async function createBookingAsAdmin(input: any) {
+  const supabase = await requireAdminClient()
+  if (!supabase) return { success: false, error: 'Supabase not configured' }
+
+  const result = await createBooking(supabase as any, input)
+  if (!result.success || !result.booking) return result
+
+  const { error: confirmError } = (await supabase
+    .from('bookings')
+    // @ts-expect-error Object type mismatch
+    .update({ status: 'confirmed', hold_expires_at: null })
+    .eq('id', result.booking.id)) as any
+
+  if (confirmError) {
+    return { success: false, error: 'Agendamento criado, mas falhou ao confirmar. Confirme manualmente na lista.' }
+  }
+
+  const gcalEventId = (result.booking as any).gcal_event_id
+  if (gcalEventId) {
+    try {
+      await updateCalendarEvent({
+        eventId: gcalEventId,
+        title: `${input.customer_name} — agendamento`,
+        startTime: input.starts_at,
+        endTime: result.booking.ends_at,
+        status: 'confirmed',
+      })
+    } catch (calendarError) {
+      console.warn(
+        'Failed to confirm Google Calendar event:',
+        calendarError instanceof Error ? calendarError.message : String(calendarError)
+      )
+    }
+  }
+
+  return { ...result, booking: { ...result.booking, status: 'confirmed' } }
+}
+
+// K-B4/K-B6 — série recorrente: Camila cadastra um cliente e uma lista de
+// sessões (cada uma com sua própria `starts_at` — não precisa ser semanal
+// uniforme, ver suggestWeeklySessions para o atalho de sugestão usado na
+// tela); gera todos os bookings de uma vez, agrupados por
+// `recurrence_group_id`. Reaproveita createBookingAsAdmin (K-B3) por sessão —
+// sucesso parcial: uma sessão em conflito não aborta as demais.
+export async function createRecurringBookings(input: any) {
+  const { sessions, ...bookingFields } = input
+  const supabase = await requireAdminClient()
+  if (!supabase) {
+    return { successes: [], failures: [{ date: sessions?.[0]?.starts_at, error: 'Supabase not configured' }] }
+  }
+
+  const groupId = crypto.randomUUID()
+
+  const successes: any[] = []
+  const failures: { date: string; error: string }[] = []
+
+  for (const session of sessions) {
+    const result = await createBookingAsAdmin({ ...bookingFields, starts_at: session.starts_at })
+
+    if (!result.success || !result.booking) {
+      failures.push({ date: session.starts_at, error: result.error || 'Falha desconhecida' })
+      continue
+    }
+
+    const { error: groupError } = (await supabase
+      .from('bookings')
+      // @ts-expect-error Object type mismatch
+      .update({ recurrence_group_id: groupId })
+      .eq('id', result.booking.id)) as any
+
+    if (groupError) {
+      failures.push({ date: session.starts_at, error: 'Criado, mas falhou ao vincular à série' })
+      continue
+    }
+
+    successes.push({ ...result.booking, recurrence_group_id: groupId })
+  }
+
+  return { successes, failures, recurrence_group_id: groupId }
 }
 
 export async function updateBookingStatus(id: string, status: string) {

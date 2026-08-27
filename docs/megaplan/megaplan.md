@@ -116,6 +116,32 @@ document (pre) → red → green → blue → document (post) → COMPLETE
   - Seção de feedback/depoimentos reais só publica conteúdo fornecido por Camila (prints,
     avaliações do Google) — nunca depoimento fabricado
 
+### Cycle K — Agenda operável
+- **Status**: review (todos os 6 B-items em `review`)
+- **Drift conhecido**: K-B1 e K-B4 tocam SQL (`109_slot_grid.sql`,
+  `110_recurrence.sql`) que não pôde ser aplicado nem validado contra o Supabase real
+  neste ambiente — sem `psql`/Supabase CLI disponível (mesmo gap já registrado em
+  Cycle I). O código que depende dessas colunas/RPC está revisado e testado via mock;
+  falta o operador rodar as duas migrações no SQL Editor do Supabase antes de usar a
+  grade nova e a série recorrente em produção.
+- **Objectives**: dois pedidos de Camila sobre `/admin/agenda` e `/admin/disponibilidade`:
+  (1) controlar a grade de horários do dia por dia da semana (ex.: terça
+  09/11/13/15/17, quarta 08/10/12/14/16 — livre, sem tamanho fixo), reinterpretando
+  `availability_rules` como uma linha por horário em vez de uma janela fatiada pela
+  duração do serviço; (2) clientes com dia/horário fixo até o fim de um pacote de
+  sessões — série de bookings reais (`recurrence_group_id`), sem tabela de pacote nova,
+  sem motor de recorrência, sem cron. Plano completo em
+  `/Users/felipemendes/.claude/plans/sobre-o-site-camila-deep-snowglobe.md`.
+- **Exit Criteria**:
+  - Camila monta uma grade de horários diferente por dia da semana e o site público
+    (`/agendar`) só oferece exatamente esses horários
+  - Camila cria pela agenda um agendamento manual e uma série recorrente (cliente fixo +
+    N sessões), sem tocar em SQL
+  - O horário de uma série recorrente ativa não aparece para agendamento público, e volta
+    a aparecer sozinho quando a série termina ou é cancelada
+  - Lembrete automático de WhatsApp fica fora deste ciclo — o site não tem WhatsApp
+    Business API; o handoff continua manual (`wa.me`) como em todo o restante do site
+
 ## Errata
 
 - 2026-08-05: Cycles A e B passaram a ser implementados diretamente pelo agente principal

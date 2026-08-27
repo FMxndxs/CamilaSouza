@@ -77,3 +77,9 @@ Notes section. Don't leave it `in-progress` — mark it `done` and list the drif
 | J-B13 | Feedback — avaliações reais do Google e prints de clientes | pending | claude | D-B2 | [J-B13.md](backlog-items/J-B13.md) |
 | J-B14 | Home — seção "Seu caminho até o resultado" (processo em 3 passos) | review | claude | A-B1, B-B1 | [J-B14.md](backlog-items/J-B14.md) |
 | J-B15 | Depoimentos reais — texto+estrela ou captura de tela do WhatsApp, via admin | review | claude | I-B22 | [J-B15.md](backlog-items/J-B15.md) |
+| K-B1 | `availability_rules` como âncora de slot (RPC `get_available_slots`) | review | claude | — | [K-B1.md](backlog-items/K-B1.md) |
+| K-B2 | Grade de horários por dia da semana no admin | review | claude | K-B1 | [K-B2.md](backlog-items/K-B2.md) |
+| K-B3 | Criar agendamento manual pelo admin | review | claude | K-B1 | [K-B3.md](backlog-items/K-B3.md) |
+| K-B4 | Série recorrente até fim das sessões | review | claude | K-B3 | [K-B4.md](backlog-items/K-B4.md) |
+| K-B5 | Progresso da série e cancelar restantes | review | claude | K-B4 | [K-B5.md](backlog-items/K-B5.md) |
+| K-B6 | Sessões com data/hora independentes na série de cliente fixo | review | claude | K-B4 | [K-B6.md](backlog-items/K-B6.md) |

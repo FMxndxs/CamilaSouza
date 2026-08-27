@@ -5,24 +5,32 @@ import { useEffect, useState } from 'react'
 import { Clock, Plus, Trash2 } from 'lucide-react'
 import {
   getAvailabilityRules,
-  createAvailabilityRule,
-  updateAvailabilityRule,
-  deleteAvailabilityRule,
+  setWeekdaySlots,
   getTimeOff,
   createTimeOff,
   deleteTimeOff,
 } from '@/lib/admin/actions'
+import { WEEKDAYS as DAYS } from '@/lib/booking/weekdays'
 
-const DAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
+// Grade fixa de horários cheios oferecidos por padrão (06h–21h); qualquer
+// horário fora dela entra pelo campo "horário livre" por dia.
+const GRID_HOURS = Array.from({ length: 16 }, (_, i) => `${String(6 + i).padStart(2, '0')}:00`)
+
+function timesForWeekday(rules: any[], weekday: number): string[] {
+  return rules
+    .filter((r) => r.weekday === weekday)
+    .map((r) => r.start_time.slice(0, 5))
+    .sort()
+}
 
 export default function DisponibilidadePage() {
   const [rules, setRules] = useState<any[]>([])
   const [timeOffs, setTimeOffs] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [freeSlotInputs, setFreeSlotInputs] = useState<Record<number, string>>({})
+  const [copySource, setCopySource] = useState(1)
 
-  // Form states
-  const [newRule, setNewRule] = useState({ weekday: 1, start_time: '09:00', end_time: '18:00', is_active: true })
   const [newTimeOff, setNewTimeOff] = useState({ starts_at: '', ends_at: '', reason: '' })
 
   useEffect(() => {
@@ -41,38 +49,36 @@ export default function DisponibilidadePage() {
     loadData()
   }, [])
 
-  async function handleAddRule() {
-    if (!newRule.start_time || !newRule.end_time) {
-      setError('Preencha horário de início e fim')
+  async function saveWeekdaySlots(weekday: number, times: string[]) {
+    const sorted = [...new Set(times)].sort()
+    const { error } = await setWeekdaySlots(weekday, sorted)
+    if (error) {
+      setError(error)
       return
     }
-    const { error } = await createAvailabilityRule(newRule)
-    if (error) {
-      setError(error)
-    } else {
-      const { data } = await getAvailabilityRules()
-      setRules(data || [])
-      setNewRule({ weekday: 1, start_time: '09:00', end_time: '18:00', is_active: true })
-      setError(null)
-    }
+    setError(null)
+    setRules((prev) => [
+      ...prev.filter((r) => r.weekday !== weekday),
+      ...sorted.map((start_time) => ({ id: `${weekday}-${start_time}`, weekday, start_time, is_active: true })),
+    ])
   }
 
-  async function handleDeleteRule(id: string) {
-    const { error } = await deleteAvailabilityRule(id)
-    if (error) {
-      setError(error)
-    } else {
-      setRules(rules.filter(r => r.id !== id))
-    }
+  function handleToggleHour(weekday: number, hour: string) {
+    const current = timesForWeekday(rules, weekday)
+    const next = current.includes(hour) ? current.filter((h) => h !== hour) : [...current, hour]
+    saveWeekdaySlots(weekday, next)
   }
 
-  async function handleToggleRule(id: string, isActive: boolean) {
-    const { error } = await updateAvailabilityRule(id, { is_active: !isActive })
-    if (error) {
-      setError(error)
-    } else {
-      setRules(rules.map(r => r.id === id ? { ...r, is_active: !isActive } : r))
-    }
+  function handleAddFreeSlot(weekday: number) {
+    const value = freeSlotInputs[weekday]
+    if (!value) return
+    const current = timesForWeekday(rules, weekday)
+    saveWeekdaySlots(weekday, [...current, value])
+    setFreeSlotInputs((prev) => ({ ...prev, [weekday]: '' }))
+  }
+
+  function handleCopyFrom(targetWeekday: number) {
+    saveWeekdaySlots(targetWeekday, timesForWeekday(rules, copySource))
   }
 
   async function handleAddTimeOff() {
@@ -119,80 +125,91 @@ export default function DisponibilidadePage() {
         </div>
       )}
 
-      {/* Regras de Disponibilidade */}
+      {/* Grade de horários por dia da semana (K-B2) */}
       <div className="mb-10">
         <h2 className="text-xl font-bold text-forest-800 mb-4">Horários Semanais</h2>
+        <p className="text-sm text-sage-600 mb-4">
+          Marque os horários que você atende em cada dia. Cada dia pode ter uma grade
+          diferente — sem quantidade fixa de horários.
+        </p>
 
-        <div className="bg-white rounded-xl border border-sage-200 p-6 mb-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-            <div>
-              <label className="block text-sm font-medium text-forest-800 mb-1">Dia da Semana</label>
-              <select
-                value={newRule.weekday}
-                onChange={(e) => setNewRule({ ...newRule, weekday: parseInt(e.target.value) })}
-                className="w-full px-3 py-2 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500"
-              >
-                {DAYS.map((day, idx) => (
-                  <option key={idx} value={idx}>{day}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-forest-800 mb-1">Início</label>
-              <input
-                type="time"
-                value={newRule.start_time}
-                onChange={(e) => setNewRule({ ...newRule, start_time: e.target.value })}
-                className="w-full px-3 py-2 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-forest-800 mb-1">Fim</label>
-              <input
-                type="time"
-                value={newRule.end_time}
-                onChange={(e) => setNewRule({ ...newRule, end_time: e.target.value })}
-                className="w-full px-3 py-2 border border-sage-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-caramel-500"
-              />
-            </div>
-            <div className="flex items-end">
-              <button
-                onClick={handleAddRule}
-                className="w-full px-4 py-2 bg-caramel-500 text-white rounded-lg hover:bg-caramel-600 transition-colors font-medium text-sm flex items-center justify-center gap-2"
-              >
-                <Plus className="w-4 h-4" />
-                Adicionar
-              </button>
-            </div>
-          </div>
+        <div className="flex items-center gap-2 mb-4 text-sm">
+          <label htmlFor="copy-source" className="text-forest-800">Copiar de</label>
+          <select
+            id="copy-source"
+            value={copySource}
+            onChange={(e) => setCopySource(parseInt(e.target.value))}
+            className="px-2 py-1 border border-sage-200 rounded-lg"
+          >
+            {DAYS.map((day, idx) => (
+              <option key={idx} value={idx}>{day}</option>
+            ))}
+          </select>
+          <span className="text-sage-600">para o dia desejado, usando o botão em cada grade abaixo.</span>
         </div>
 
-        <div className="space-y-2">
-          {rules.map((rule) => (
-            <div key={rule.id} className="bg-white rounded-lg border border-sage-200 p-4 flex items-center justify-between">
-              <div className="flex items-center gap-4 flex-1">
-                <span className="font-medium text-forest-800 w-24">{DAYS[rule.weekday]}</span>
-                <span className="text-sm text-sage-600">{rule.start_time} - {rule.end_time}</span>
+        <div className="space-y-6">
+          {DAYS.map((day, weekday) => {
+            const active = timesForWeekday(rules, weekday)
+            return (
+              <div key={weekday} className="bg-white rounded-xl border border-sage-200 p-6">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-bold text-forest-800">{day}</h3>
+                  <button
+                    onClick={() => handleCopyFrom(weekday)}
+                    className="text-xs px-3 py-1 border border-sage-200 rounded-lg text-sage-600 hover:bg-sage-50 transition-colors"
+                  >
+                    Copiar de {DAYS[copySource]}
+                  </button>
+                </div>
+                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-4">
+                  {GRID_HOURS.map((hour) => (
+                    <label
+                      key={hour}
+                      className="flex items-center gap-1.5 text-sm cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        aria-label={`${day} ${hour}`}
+                        checked={active.includes(hour)}
+                        onChange={() => handleToggleHour(weekday, hour)}
+                        className="rounded"
+                      />
+                      {hour}
+                    </label>
+                  ))}
+                </div>
+                <div className="flex items-end gap-2">
+                  <div>
+                    <label htmlFor={`free-${weekday}`} className="block text-xs text-sage-600 mb-1">
+                      Horário livre ({day})
+                    </label>
+                    <input
+                      id={`free-${weekday}`}
+                      type="time"
+                      value={freeSlotInputs[weekday] || ''}
+                      onChange={(e) =>
+                        setFreeSlotInputs((prev) => ({ ...prev, [weekday]: e.target.value }))
+                      }
+                      className="px-2 py-1 border border-sage-200 rounded-lg text-sm"
+                    />
+                  </div>
+                  <button
+                    onClick={() => handleAddFreeSlot(weekday)}
+                    className="px-3 py-1.5 bg-caramel-500 text-white rounded-lg hover:bg-caramel-600 transition-colors text-sm flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Adicionar horário livre
+                  </button>
+                </div>
+                {active.length > 0 && (
+                  <p className="mt-3 text-xs text-sage-600">
+                    Grade atual: {active.join(', ')}
+                  </p>
+                )}
               </div>
-              <div className="flex items-center gap-3">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={rule.is_active}
-                    onChange={() => handleToggleRule(rule.id, rule.is_active)}
-                    className="rounded"
-                  />
-                  <span className="text-sm text-sage-600">Ativo</span>
-                </label>
-                <button
-                  onClick={() => handleDeleteRule(rule.id)}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
 
