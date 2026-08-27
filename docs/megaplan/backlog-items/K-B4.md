@@ -85,8 +85,7 @@ Fora de escopo deste ciclo (registrado, não construído): lembrete automático 
 WhatsApp 24h antes — exige WhatsApp Business API (Meta) + template aprovado + cron; o
 handoff continua manual (`wa.me`) como em todo o resto do site.
 
-**Drift documentado (mesmo caso de K-B1):** `110_recurrence.sql` não foi aplicado contra
-o Supabase real neste ambiente — sem `psql`/CLI disponível. A coluna
-`recurrence_group_id` é referenciada pelo código já revisado e testado (mock), mas
-`createRecurringBookings` só grava de verdade depois que o operador rodar a migração no
-SQL Editor do Supabase.
+**Drift resolvido (2026-08-27):** o operador confirmou ter rodado `110_recurrence.sql`
+no SQL Editor do Supabase. Verificado nesta sessão via REST contra o banco real —
+`bookings.recurrence_group_id` existe e já tem linhas com valor preenchido (bookings de
+teste criados durante a sessão de screenshots do guia da Camila).

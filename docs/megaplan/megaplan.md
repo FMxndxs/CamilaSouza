@@ -118,12 +118,6 @@ document (pre) → red → green → blue → document (post) → COMPLETE
 
 ### Cycle K — Agenda operável
 - **Status**: review (todos os 6 B-items em `review`)
-- **Drift conhecido**: K-B1 e K-B4 tocam SQL (`109_slot_grid.sql`,
-  `110_recurrence.sql`) que não pôde ser aplicado nem validado contra o Supabase real
-  neste ambiente — sem `psql`/Supabase CLI disponível (mesmo gap já registrado em
-  Cycle I). O código que depende dessas colunas/RPC está revisado e testado via mock;
-  falta o operador rodar as duas migrações no SQL Editor do Supabase antes de usar a
-  grade nova e a série recorrente em produção.
 - **Objectives**: dois pedidos de Camila sobre `/admin/agenda` e `/admin/disponibilidade`:
   (1) controlar a grade de horários do dia por dia da semana (ex.: terça
   09/11/13/15/17, quarta 08/10/12/14/16 — livre, sem tamanho fixo), reinterpretando
@@ -144,6 +138,18 @@ document (pre) → red → green → blue → document (post) → COMPLETE
 
 ## Errata
 
+- 2026-08-27: Cycle K — `/code-review high` encontrou 10 problemas reais no código
+  novo (corrida de cliques perdendo toggles na grade de disponibilidade, horário
+  livre perto da meia-noite quebrando o dia inteiro, evento do Google Calendar nunca
+  confirmando no agendamento manual, horário desativado sendo reativado sozinho,
+  fuso horário implícito, sessão de série podendo ficar órfã, falta de try/catch,
+  título de evento perdendo o nome do serviço, cálculo redundante de progresso, e
+  `Verification: manual` fora do vocabulário do AGENTS.md em K-B1) — todos corrigidos
+  no mesmo dia, com testes red→green por bug; ver `## Notes` de K-B1/K-B2/K-B3/K-B5/K-B6
+  para o detalhe de cada um. O operador confirmou ter aplicado `109_slot_grid.sql` e
+  `110_recurrence.sql` no Supabase real; verificado nesta sessão via REST (RPC
+  respondendo com o formato novo, `bookings.recurrence_group_id` com dado real) — o
+  drift de migração pendente registrado ao fechar K-B1/K-B4 está resolvido.
 - 2026-08-05: Cycles A e B passaram a ser implementados diretamente pelo agente principal
   (Claude), não por subagentes Haiku — o modelo classificador de segurança usado para
   aprovar chamadas de `Agent`/`Bash` de risco ficou temporariamente indisponível durante a
