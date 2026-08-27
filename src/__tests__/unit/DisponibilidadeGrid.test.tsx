@@ -86,4 +86,38 @@ describe("DisponibilidadePage — grade de horários por dia da semana", () => {
       expect(setWeekdaySlots).toHaveBeenCalledWith(1, ["07:30", "09:00"])
     );
   });
+
+  it("não mostra como marcado um horário desativado (is_active=false)", async () => {
+    getAvailabilityRules.mockResolvedValue({
+      data: [{ id: "r1", weekday: 2, start_time: "09:00", end_time: "10:00", is_active: false }],
+      error: null,
+    });
+    render(<DisponibilidadePage />);
+    await waitFor(() => expect(getAvailabilityRules).toHaveBeenCalled());
+
+    const tuesday9 = await screen.findByRole("checkbox", { name: "Terça 09:00" });
+    expect(tuesday9).not.toBeChecked();
+  });
+
+  it("marcar dois horários em sequência rápida (antes do primeiro salvar resolver) não perde o primeiro clique", async () => {
+    getAvailabilityRules.mockResolvedValue({
+      data: [{ id: "r1", weekday: 2, start_time: "09:00", end_time: "10:00", is_active: true }],
+      error: null,
+    });
+    // simula round-trip lento: nada resolve até chamarmos resolveSave()
+    let resolveSave: (() => void) | undefined;
+    setWeekdaySlots.mockImplementation(
+      () => new Promise((resolve) => { resolveSave = () => resolve({ error: null }); })
+    );
+    render(<DisponibilidadePage />);
+    await waitFor(() => expect(getAvailabilityRules).toHaveBeenCalled());
+
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Terça 11:00" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Terça 13:00" }));
+    resolveSave?.();
+
+    await waitFor(() =>
+      expect(setWeekdaySlots).toHaveBeenLastCalledWith(2, ["09:00", "11:00", "13:00"])
+    );
+  });
 });

@@ -27,7 +27,15 @@ jest.mock('@/lib/calendar/google', () => ({
 import { createRecurringBookings } from '@/lib/admin/actions'
 
 function makeSupabaseMock() {
-  const eq = jest.fn().mockResolvedValue({ error: null })
+  // Precisa servir dois formatos de chamada sobre o mesmo `.update().eq(...)`:
+  // o vínculo de recurrence_group_id (createRecurringBookings, `await ...eq()`
+  // direto) e a confirmação dentro de createBookingAsAdmin
+  // (`...eq().select('gcal_event_id').single()`).
+  const chain = {
+    select: jest.fn().mockReturnValue({ single: jest.fn().mockResolvedValue({ data: { gcal_event_id: null }, error: null }) }),
+    then: (resolve: (value: { error: null }) => void) => resolve({ error: null }),
+  }
+  const eq = jest.fn().mockReturnValue(chain)
   const update = jest.fn().mockReturnValue({ eq })
   return { from: jest.fn().mockReturnValue({ update }) }
 }
@@ -75,6 +83,30 @@ describe('createRecurringBookings', () => {
 
     const uniqueGroups = new Set(result.successes.map((b: { recurrence_group_id: string }) => b.recurrence_group_id))
     expect(uniqueGroups.size).toBe(1)
+  })
+
+  it('tenta de novo o vínculo à série se o primeiro update falhar por um erro transitório', async () => {
+    let linkAttempts = 0
+    const chain = {
+      select: () => ({ single: () => Promise.resolve({ data: { gcal_event_id: null }, error: null }) }),
+      then: (resolve: (v: { error: { message: string } | null }) => void) => {
+        linkAttempts += 1
+        resolve(linkAttempts === 1 ? { error: { message: 'network blip' } } : { error: null })
+      },
+    }
+    const eq = jest.fn().mockReturnValue(chain)
+    const update = jest.fn().mockReturnValue({ eq })
+    mockRequireAdminClient.mockResolvedValue({ from: jest.fn().mockReturnValue({ update }) })
+    mockCreateBooking.mockImplementation((_client, params) => successfulBooking(params))
+
+    const result = await createRecurringBookings({
+      ...baseFields,
+      sessions: [{ starts_at: '2026-09-01T09:00:00-03:00' }],
+    })
+
+    expect(linkAttempts).toBe(2)
+    expect(result.failures).toHaveLength(0)
+    expect(result.successes).toHaveLength(1)
   })
 
   it('reporta a sessão em conflito sem abortar as demais da série', async () => {

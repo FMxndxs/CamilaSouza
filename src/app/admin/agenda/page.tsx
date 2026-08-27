@@ -85,9 +85,14 @@ export default function AgendaPage() {
       return
     }
     setCreating(true)
+    // Offset fixo -03:00 (America/Sao_Paulo, sem horário de verão desde
+    // 2019) em vez de `new Date(...).toISOString()`: esse último depende do
+    // fuso do runtime que interpreta a string, que na prática é sempre o do
+    // navegador de quem preenche o formulário — mas fica implícito. Mesmo
+    // padrão explícito já usado na série recorrente (K-B4/K-B6).
     const { error, booking } = await createBookingAsAdmin({
       ...newBooking,
-      starts_at: new Date(newBooking.starts_at).toISOString(),
+      starts_at: `${newBooking.starts_at}:00-03:00`,
     })
     setCreating(false)
     if (error) {
@@ -567,7 +572,9 @@ export default function AgendaPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-sage-200">
-                {filteredBookings.map((booking) => (
+                {filteredBookings.map((booking) => {
+                  const progressLabel = seriesProgressLabel(bookings, booking)
+                  return (
                   <tr key={booking.id} className={`border-b border-sage-100 ${STATUS_COLORS[booking.status]}`}>
                     <td className="px-6 py-4">
                       <div>
@@ -577,9 +584,9 @@ export default function AgendaPage() {
                     </td>
                     <td className="px-6 py-4 text-sm text-forest-800">
                       {booking.services?.name || 'N/A'}
-                      {seriesProgressLabel(bookings, booking) && (
+                      {progressLabel && (
                         <span className="block text-xs text-sage-600">
-                          {seriesProgressLabel(bookings, booking)}
+                          {progressLabel}
                         </span>
                       )}
                     </td>
@@ -650,7 +657,8 @@ export default function AgendaPage() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           </div>

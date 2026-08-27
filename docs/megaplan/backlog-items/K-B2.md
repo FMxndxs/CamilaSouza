@@ -70,3 +70,50 @@ expõe transação multi-statement fora de uma RPC dedicada) — comentário `po
 código documenta o teto: se o insert falhar após o delete, a tela recarrega do estado
 real do banco e não mostra dado inconsistente, só um dia temporariamente vazio. Upgrade
 para uma RPC transacional só se isso incomodar na prática.
+
+### K-B2.B1 — corrida de cliques na mesma grade de dia perdia toggles
+- **Severidade:** alta (perda silenciosa de dado — a UI mostrava marcado, o banco não
+  salvava)
+- **Achado por:** `/code-review high`
+- **Arquivo:** `src/app/admin/disponibilidade/page.tsx`
+- **Sintoma:** marcar dois horários do mesmo dia em sequência rápida (antes do primeiro
+  `setWeekdaySlots` resolver, ~1-2s de round-trip real no Supabase) fazia o segundo
+  clique sobrescrever o primeiro.
+- **Causa:** `handleToggleHour` calculava `next` a partir de `timesForWeekday(rules,
+  weekday)` lido do estado React da render atual — se dois cliques aconteciam antes do
+  primeiro `await setWeekdaySlots(...)` resolver e atualizar `rules`, os dois liam o
+  mesmo estado obsoleto.
+- **Fix:** `saveWeekdaySlots` agora atualiza `rules` de forma otimista, de forma
+  síncrona, antes do `await` da chamada ao servidor — reverte no erro. Como cada clique
+  é um evento de usuário separado (sempre depois de um re-render), o próximo clique já
+  lê o resultado do anterior.
+- **Verificação:** `src/__tests__/unit/DisponibilidadeGrid.test.tsx` — teste novo
+  simulando dois cliques antes da promise resolver, red → green.
+- **Status:** corrigido.
+
+### K-B2.B2 — horário desativado (`is_active=false`) aparecia marcado e era reativado
+- **Severidade:** média
+- **Achado por:** `/code-review high`
+- **Arquivo:** `src/app/admin/disponibilidade/page.tsx`
+- **Sintoma:** uma linha herdada com `is_active=false` (formato de janela pré-K-B1)
+  renderizava como checkbox marcado; qualquer salvamento seguinte daquele dia
+  reescrevia a linha com `is_active: true`, reativando um horário que tinha sido
+  desligado de propósito.
+- **Causa:** `timesForWeekday` não filtrava por `is_active`.
+- **Fix:** `timesForWeekday` agora ignora linhas com `is_active === false`.
+- **Verificação:** teste novo em `DisponibilidadeGrid.test.tsx`, red → green.
+- **Status:** corrigido.
+
+### K-B2.B3 — horário livre perto da meia-noite quebrava a grade do dia inteiro
+- **Severidade:** alta (perda de dado — dia inteiro esvaziado)
+- **Achado por:** `/code-review high`
+- **Arquivo:** `src/lib/admin/actions.ts` (`addOneHour`)
+- **Sintoma:** adicionar um horário livre entre 23:00 e 23:59 gerava `end_time` do dia
+  seguinte (`00:xx`), violando `check (end_time > start_time)` de `availability_rules`;
+  como `setWeekdaySlots` já tinha apagado as linhas do dia antes do insert falhar, o
+  dia ficava sem nenhum horário.
+- **Causa:** `addOneHour` somava 1h com `% 24`, estourando pra `00:xx` em vez de
+  travar no fim do dia.
+- **Fix:** `addOneHour` agora satura em `23:59:59` quando a hora de início é 23.
+- **Verificação:** `src/__tests__/unit/setWeekdaySlots.test.ts` (novo), red → green.
+- **Status:** corrigido.

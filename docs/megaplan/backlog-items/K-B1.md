@@ -8,15 +8,18 @@
 | Status | review |
 | Workflow Step | document (post) |
 | Owner | claude |
-| Verification | manual |
+| Verification | none |
 | Depends on | — |
 | Target | docs/database/migrations/109_slot_grid.sql |
 | Last updated | 2026-08-27 |
 | Validated-by | — |
 
 <!-- Target: SQL puro, aplicado à mão no SQL Editor do Supabase (sem CLI de
-     migration neste projeto). Verification: manual porque não há harness de banco
-     no repo para rodar a RPC contra um Postgres real em CI/local. -->
+     migration neste projeto). `Verification: none` (AGENTS.md — só esse valor,
+     não "manual", bypassa red/green) porque não há harness de banco no repo
+     para rodar a RPC contra um Postgres real em CI/local; a evidência que
+     substitui o red/green é a saída da query antes/depois, que precisa ir em
+     `## Notes` antes de fechar `review` de verdade. -->
 
 ## Outcome
 
@@ -54,9 +57,10 @@ K-B2.
 
 ## Verification & Acceptance Criteria
 
-- [ ] Saída da RPC documentada antes/depois em `## Notes` — **pendente do operador**,
-      ver Notes
-- [x] `Verification: manual` declarado aqui, antes de qualquer código (satisfeito)
+- [ ] Saída da RPC documentada antes/depois em `## Notes` — **pendente do operador**;
+      até isso acontecer, o requisito de evidência do `Verification: none` (AGENTS.md)
+      não está satisfeito de verdade, só declarado
+- [x] `Verification: none` declarado aqui, antes de qualquer código (satisfeito)
 - [x] Status setado para `review` em `backlog.md` e neste arquivo (mesmo commit)
 - [x] `SPEC.md` compilado e atual (`python scripts/megaplan/compile_spec.py K-B1`)
 

@@ -72,3 +72,12 @@ Progresso/cancelar-restantes só aparece na visão Lista, não no `AdminCalendar
 componente de calendário é só apresentação sobre o mesmo array de bookings (ver I-B11);
 adicionar lá é repetir a mesma lógica numa segunda superfície sem pedido explícito.
 Adicionar se Camila usar o calendário no dia a dia e sentir falta.
+
+### K-B5.B1 — `seriesProgressLabel` calculado duas vezes por linha
+- **Severidade:** baixa (custo, não correção — `filter`+`sort` sobre a lista inteira de
+  bookings, duas vezes por linha renderizada)
+- **Achado por:** `/code-review high`
+- **Arquivo:** `src/app/admin/agenda/page.tsx`
+- **Fix:** o valor agora é calculado uma vez por linha (fora do JSX) e reusado no guard
+  e no texto.
+- **Status:** corrigido.

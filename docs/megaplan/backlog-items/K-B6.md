@@ -82,3 +82,21 @@ ser agendado em dias e horários diferentes também, não necessariamente apenas
 mesmo dia e horário da semana". Tratado como B-item novo (não como bug de K-B4) —
 o comportamento original não estava errado, só era mais restrito do que o produto
 precisa agora.
+
+### K-B6.B1 — sessão confirmada podia ficar órfã do grupo se o vínculo falhasse
+- **Severidade:** média
+- **Achado por:** `/code-review high`
+- **Arquivo:** `src/lib/admin/actions.ts` (`createRecurringBookings`)
+- **Sintoma:** se o update que grava `recurrence_group_id` numa sessão falhasse (rede
+  instável, erro transitório do Supabase) depois do booking já criado e confirmado, a
+  função reportava falha e seguia — mas o booking confirmado continuava ocupando o
+  horário, invisível pra `seriesProgressLabel`/`futureSessionIdsInSeries` (K-B5), sem
+  jeito de "Cancelar sessões restantes" alcançar, e sem o admin ter o ID pra achar na
+  mão.
+- **Fix:** o vínculo ao grupo agora tenta de novo uma vez antes de reportar falha —
+  mitiga erros transitórios sem introduzir uma fila/retry mais elaborada (fora de
+  escopo pro volume de uma agenda de uma esteticista só).
+- **Verificação:** `createRecurringBookings.test.ts` — teste novo simulando falha na
+  primeira tentativa e sucesso na segunda, red → green.
+- **Status:** corrigido (mitigado — uma falha persistente em duas tentativas ainda
+  reporta como falha, comportamento inalterado nesse caso).

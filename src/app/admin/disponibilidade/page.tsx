@@ -18,7 +18,7 @@ const GRID_HOURS = Array.from({ length: 16 }, (_, i) => `${String(6 + i).padStar
 
 function timesForWeekday(rules: any[], weekday: number): string[] {
   return rules
-    .filter((r) => r.weekday === weekday)
+    .filter((r) => r.weekday === weekday && r.is_active !== false)
     .map((r) => r.start_time.slice(0, 5))
     .sort()
 }
@@ -49,18 +49,27 @@ export default function DisponibilidadePage() {
     loadData()
   }, [])
 
+  // Atualiza `rules` de forma otimista, ANTES do round-trip ao servidor: os
+  // handlers abaixo leem `timesForWeekday(rules, weekday)` a cada clique, e o
+  // round-trip real leva 1-2s (Supabase). Sem isso, dois cliques rápidos no
+  // mesmo dia calculam `next` a partir do mesmo estado obsoleto e o segundo
+  // save sobrescreve o primeiro. Atualizando o estado local antes do await,
+  // o próximo clique (um evento de usuário separado, sempre depois de um
+  // re-render) já lê o resultado do anterior.
   async function saveWeekdaySlots(weekday: number, times: string[]) {
     const sorted = [...new Set(times)].sort()
-    const { error } = await setWeekdaySlots(weekday, sorted)
-    if (error) {
-      setError(error)
-      return
-    }
-    setError(null)
+    const previous = rules.filter((r) => r.weekday === weekday)
     setRules((prev) => [
       ...prev.filter((r) => r.weekday !== weekday),
       ...sorted.map((start_time) => ({ id: `${weekday}-${start_time}`, weekday, start_time, is_active: true })),
     ])
+    const { error } = await setWeekdaySlots(weekday, sorted)
+    if (error) {
+      setError(error)
+      setRules((prev) => [...prev.filter((r) => r.weekday !== weekday), ...previous])
+      return
+    }
+    setError(null)
   }
 
   function handleToggleHour(weekday: number, hour: string) {

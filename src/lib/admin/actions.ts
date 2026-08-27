@@ -178,10 +178,13 @@ export async function setWeekdaySlots(weekday: number, times: string[]) {
   }
 }
 
+// K-B2.B1 — soma 1h sem passar de 23:59:59: `availability_rules` exige
+// `end_time > start_time`, e um horário perto da meia-noite (ex.: 23:30)
+// jamais pode gerar um `end_time` do dia seguinte (00:xx).
 function addOneHour(time: string): string {
   const [h, m] = time.split(':').map(Number)
-  const nextHour = (h + 1) % 24
-  return `${String(nextHour).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+  if (h === 23) return '23:59:59'
+  return `${String(h + 1).padStart(2, '0')}:${String(m).padStart(2, '0')}`
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -519,41 +522,50 @@ export async function getBookings(status?: string) {
 // inteira (conflito de horário 23P01 + espelho tentativo no Google Calendar)
 // e só confirma na sequência — evita duplicar a lógica de overlap.
 export async function createBookingAsAdmin(input: any) {
-  const supabase = await requireAdminClient()
-  if (!supabase) return { success: false, error: 'Supabase not configured' }
+  try {
+    const supabase = await requireAdminClient()
+    if (!supabase) return { success: false, error: 'Supabase not configured' }
 
-  const result = await createBooking(supabase as any, input)
-  if (!result.success || !result.booking) return result
+    const result = await createBooking(supabase as any, input)
+    if (!result.success || !result.booking) return result
 
-  const { error: confirmError } = (await supabase
-    .from('bookings')
-    // @ts-expect-error Object type mismatch
-    .update({ status: 'confirmed', hold_expires_at: null })
-    .eq('id', result.booking.id)) as any
+    // `result.booking` (BookingResult) nunca traz gcal_event_id — é gravado
+    // por um update separado dentro de createBooking, não devolvido por ela.
+    // Buscamos aqui, no mesmo update que confirma o status.
+    const { data: confirmed, error: confirmError } = (await supabase
+      .from('bookings')
+      // @ts-expect-error Object type mismatch
+      .update({ status: 'confirmed', hold_expires_at: null })
+      .eq('id', result.booking.id)
+      .select('gcal_event_id')
+      .single()) as any
 
-  if (confirmError) {
-    return { success: false, error: 'Agendamento criado, mas falhou ao confirmar. Confirme manualmente na lista.' }
-  }
-
-  const gcalEventId = (result.booking as any).gcal_event_id
-  if (gcalEventId) {
-    try {
-      await updateCalendarEvent({
-        eventId: gcalEventId,
-        title: `${input.customer_name} — agendamento`,
-        startTime: input.starts_at,
-        endTime: result.booking.ends_at,
-        status: 'confirmed',
-      })
-    } catch (calendarError) {
-      console.warn(
-        'Failed to confirm Google Calendar event:',
-        calendarError instanceof Error ? calendarError.message : String(calendarError)
-      )
+    if (confirmError) {
+      return { success: false, error: 'Agendamento criado, mas falhou ao confirmar. Confirme manualmente na lista.' }
     }
-  }
 
-  return { ...result, booking: { ...result.booking, status: 'confirmed' } }
+    const gcalEventId = confirmed?.gcal_event_id
+    if (gcalEventId) {
+      try {
+        await updateCalendarEvent({
+          eventId: gcalEventId,
+          title: `${input.customer_name} — ${result.booking.service_name || 'agendamento'}`,
+          startTime: input.starts_at,
+          endTime: result.booking.ends_at,
+          status: 'confirmed',
+        })
+      } catch (calendarError) {
+        console.warn(
+          'Failed to confirm Google Calendar event:',
+          calendarError instanceof Error ? calendarError.message : String(calendarError)
+        )
+      }
+    }
+
+    return { ...result, booking: { ...result.booking, status: 'confirmed' } }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Unknown error' }
+  }
 }
 
 // K-B4/K-B6 — série recorrente: Camila cadastra um cliente e uma lista de
@@ -582,11 +594,19 @@ export async function createRecurringBookings(input: any) {
       continue
     }
 
-    const { error: groupError } = (await supabase
-      .from('bookings')
-      // @ts-expect-error Object type mismatch
-      .update({ recurrence_group_id: groupId })
-      .eq('id', result.booking.id)) as any
+    // Uma sessão criada e confirmada, mas sem recurrence_group_id, vira órfã
+    // (some do progresso e do "cancelar restantes"), então uma falha
+    // transitória aqui merece uma segunda tentativa antes de desistir.
+    let groupError: { message?: string } | null = null
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const { error } = (await supabase
+        .from('bookings')
+        // @ts-expect-error Object type mismatch
+        .update({ recurrence_group_id: groupId })
+        .eq('id', result.booking.id)) as any
+      groupError = error
+      if (!error) break
+    }
 
     if (groupError) {
       failures.push({ date: session.starts_at, error: 'Criado, mas falhou ao vincular à série' })
