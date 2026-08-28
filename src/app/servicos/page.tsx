@@ -183,7 +183,7 @@ export default async function ServicosPage() {
             Perguntas frequentes
           </h2>
           <p className="mt-6 font-body text-base text-forest-800">
-            Tudo o que você precisa saber sobre o Método Renata França, o
+            Tudo o que você precisa saber sobre o Método Renata França, a
             Miracle Touch e o Home Spa antes de agendar sua sessão.
           </p>
         </LayerReveal>
