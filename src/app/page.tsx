@@ -138,7 +138,7 @@ export default async function Home() {
       <section className="mx-auto w-full max-w-6xl px-6 py-20">
         <LayerReveal>
           <div className="mx-auto flex flex-col items-center">
-            <SectionNumeral n={2} label="O Método" />
+            <SectionNumeral n={1} label="O Método" />
             <h2 className="mt-4 text-center font-display text-3xl text-forest-800">
               Tratamentos que transformam
             </h2>
@@ -177,7 +177,7 @@ export default async function Home() {
         <div className="mx-auto w-full max-w-6xl px-6">
           <LayerReveal>
             <div className="mx-auto flex flex-col items-center">
-              <SectionNumeral n={3} label="Processo" />
+              <SectionNumeral n={2} label="Processo" />
               <h2 className="mt-4 text-center font-display text-3xl text-forest-800">
                 Seu caminho até o resultado
               </h2>
@@ -218,51 +218,6 @@ export default async function Home() {
 
       {/* Promoções — só aparece quando há promoção ativa cadastrada em
           admin/promocoes; nenhum dado é inventado (ver getActivePromotions) */}
-      {promotions.length > 0 && (
-        <section id="promocoes" className="mx-auto w-full max-w-6xl px-6 py-20">
-          <LayerReveal>
-            <div className="mx-auto flex flex-col items-center">
-              <SectionNumeral n={4} label="Promoções" />
-              <h2 className="mt-4 text-center font-display text-3xl text-forest-800">
-                Ofertas do momento
-              </h2>
-            </div>
-          </LayerReveal>
-
-          <StaggerGroup className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {promotions.map((promotion) => (
-              <div
-                key={promotion.id}
-                className="flex flex-col overflow-hidden rounded-t-[2rem] border border-sand-200 bg-cream-50"
-              >
-                {promotion.image_url && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={promotion.image_url}
-                    alt={promotion.title}
-                    className="h-48 w-full object-cover"
-                  />
-                )}
-                <div className="flex flex-1 flex-col p-8">
-                  <h3 className="font-display text-xl text-forest-800">
-                    {promotion.title}
-                  </h3>
-                  {promotion.description && (
-                    <p className="mt-3 flex-1 font-body text-base text-forest-800">
-                      {promotion.description}
-                    </p>
-                  )}
-                  {promotion.valid_until && (
-                    <p className="mt-5 font-body text-sm font-semibold uppercase tracking-[0.1em] text-caramel-500">
-                      Válida até {promotion.valid_until}
-                    </p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </StaggerGroup>
-        </section>
-      )}
 
       {/* Home Spa — bloco de inversão intencional */}
       <section className="bg-forest-800 py-20 text-cream-50">
@@ -273,11 +228,11 @@ export default async function Home() {
               alt="Camila Souza preparada para atendimento em Home Spa"
               widths={[640, 1280]}
               className="aspect-[2/3] w-full max-h-[560px] object-cover"
-            />
+              />
           </LayerReveal>
 
           <LayerReveal delay={0.1}>
-            <SectionNumeral n={5} label="Home Spa" color="text-caramel-500" />
+            <SectionNumeral n={3} label="Home Spa" color="text-caramel-500" />
             <h2 className="mt-4 font-display text-3xl leading-tight md:text-4xl">
               Um verdadeiro spa, dentro da sua casa.
             </h2>
@@ -289,13 +244,58 @@ export default async function Home() {
             <a
               href="/home-spa"
               className="mt-8 inline-block rounded-full border border-caramel-500 px-6 py-3 font-body text-base font-semibold text-cream-50 transition-colors hover:bg-cream-50 hover:text-forest-800"
-            >
+              >
               Agendar minha experiência
             </a>
           </LayerReveal>
         </div>
       </section>
 
+              {promotions.length > 0 && (
+                <section id="promocoes" className="mx-auto w-full max-w-6xl px-6 py-20">
+                  <LayerReveal>
+                    <div className="mx-auto flex flex-col items-center">
+                      <SectionNumeral n={4} label="Promoções" />
+                      <h2 className="mt-4 text-center font-display text-3xl text-forest-800">
+                        Ofertas do momento
+                      </h2>
+                    </div>
+                  </LayerReveal>
+        
+                  <StaggerGroup className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                    {promotions.map((promotion) => (
+                      <div
+                        key={promotion.id}
+                        className="flex flex-col overflow-hidden rounded-t-[2rem] border border-sand-200 bg-cream-50"
+                      >
+                        {promotion.image_url && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={promotion.image_url}
+                            alt={promotion.title}
+                            className="h-48 w-full object-cover"
+                          />
+                        )}
+                        <div className="flex flex-1 flex-col p-8">
+                          <h3 className="font-display text-xl text-forest-800">
+                            {promotion.title}
+                          </h3>
+                          {promotion.description && (
+                            <p className="mt-3 flex-1 font-body text-base text-forest-800">
+                              {promotion.description}
+                            </p>
+                          )}
+                          {promotion.valid_until && (
+                            <p className="mt-5 font-body text-sm font-semibold uppercase tracking-[0.1em] text-caramel-500">
+                              Válida até {promotion.valid_until}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </StaggerGroup>
+                </section>
+              )}
       {/* Depoimentos em destaque — só depoimentos com texto (captura de tela não cabe numa citação) */}
       {(() => {
         const textTestimonials = [...testimonials]
