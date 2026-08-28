@@ -7,7 +7,7 @@ const AGENDAR_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
 )}`;
 
 export const metadata: Metadata = {
-  title: "Contato — Camila Souza",
+  title: "Contato — Camila Souza",  
   description:
     "Fale com Camila Souza pelo WhatsApp ou Instagram. Atendimento em clínica e Home Spa em São José dos Campos e Jacareí.",
 };
