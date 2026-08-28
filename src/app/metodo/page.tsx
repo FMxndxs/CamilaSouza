@@ -124,9 +124,9 @@ export default function MetodoPage() {
 
         <LayerReveal delay={0.1}>
           <ResponsivePicture
-            basePath="/img/metodo/metodo-02"
+            basePath="/img/metodo/metodo-04"
             alt="Camila Souza aplicando o Método Renata França"
-            className="aspect-[2/3] w-full max-w-md mx-auto rounded-2xl object-cover"
+            className="aspect-[2/3] w-full max-w-md mx-auto object-cover"
           />
         </LayerReveal>
       </section>
@@ -138,7 +138,7 @@ export default function MetodoPage() {
             <ResponsivePicture
               basePath="/img/metodo/foto-formacao-Dp8y5Y9Y"
               alt="Camila Souza, Pupila Premium Renata França"
-              className="h-[600px] w-full rounded-2xl object-contain"
+              className="h-[600px] w-full object-contain"
             />
           </LayerReveal>
 

@@ -57,7 +57,7 @@ export default function RitualScroll({ steps, className = "" }: RitualScrollProp
         {steps.map((step) => (
           <div
             key={step.number}
-            className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-lg md:flex-row"
+            className="flex flex-col overflow-hidden bg-white shadow-lg md:flex-row"
           >
             <div className="relative h-64 w-full md:h-80 md:w-1/2">
               <ResponsivePicture

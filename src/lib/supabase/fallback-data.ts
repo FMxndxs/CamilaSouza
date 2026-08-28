@@ -12,7 +12,7 @@ export const FALLBACK_SERVICES: Service[] = [
     name: "Drenagem Linfática",
     slug: "drenagem-linfatica",
     description:
-      "Massagem de drenagem para reduzir inchaço e ativar circulação",
+      "Técnica de drenagem que estimula a circulação, reduz o inchaço e promove uma sensação de leveza e bem-estar.",
     duration_min: 60,
     price_from: null,
     allows_home_spa: true,
@@ -31,7 +31,7 @@ export const FALLBACK_SERVICES: Service[] = [
     name: "Miracle Touch",
     slug: "miracle-touch",
     description:
-      "Técnica Método Renata França para o rosto, com resultado imediato",
+      "Técnica de massagem que drena e modela ao mesmo tempo, fazendo uma lipoescultura manual imediata.",
     duration_min: 60,
     price_from: null,
     allows_home_spa: false,
@@ -45,7 +45,8 @@ export const FALLBACK_SERVICES: Service[] = [
     id: "service-3",
     name: "Miracle Face",
     slug: "miracle-face",
-    description: "Protocolo facial completo com técnicas avançadas",
+    description:
+      "Massagem facial com efeito lifting imediato, elimina papada, melhora olheiras e define contorno facial.",
     duration_min: 60,
     price_from: null,
     allows_home_spa: false,
@@ -132,7 +133,7 @@ export const FALLBACK_SERVICES: Service[] = [
     slug: "limpeza-de-pele",
     description:
       "Higienização profunda com extração de impurezas, deixando a pele do rosto renovada e equilibrada.",
-    duration_min: 60,
+    duration_min: 90,
     price_from: null,
     allows_home_spa: false,
     indications: null,

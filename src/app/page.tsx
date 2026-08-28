@@ -4,7 +4,7 @@ import SignatureCurve from "@/components/ui/SignatureCurve";
 import ResponsivePicture from "@/components/ui/ResponsivePicture";
 import MagneticButton from "@/components/ui/MagneticButton";
 import SectionNumeral from "@/components/ui/SectionNumeral";
-import PullQuote from "@/components/ui/PullQuote";
+import TestimonialCarousel from "@/components/ui/TestimonialCarousel";
 import CredentialScroll from "@/components/ui/CredentialScroll";
 import { LayerReveal, StaggerGroup } from "@/components/ui/MotionPrimitives";
 import { getTestimonials, getActivePromotions } from "@/lib/supabase/queries";
@@ -272,7 +272,7 @@ export default async function Home() {
               basePath="/img/home-spa/dsc01176"
               alt="Camila Souza preparada para atendimento em Home Spa"
               widths={[640, 1280]}
-              className="aspect-[2/3] w-full max-h-[560px] rounded-2xl object-cover"
+              className="aspect-[2/3] w-full max-h-[560px] object-cover"
             />
           </LayerReveal>
 
@@ -296,18 +296,15 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Depoimento em destaque — só depoimentos com texto (captura de tela não cabe numa citação) */}
+      {/* Depoimentos em destaque — só depoimentos com texto (captura de tela não cabe numa citação) */}
       {(() => {
-        const featuredTestimonial = [...testimonials]
+        const textTestimonials = [...testimonials]
           .reverse()
-          .find((t) => t.body);
+          .filter((t): t is typeof t & { body: string } => Boolean(t.body));
         return (
-          featuredTestimonial && (
+          textTestimonials.length > 0 && (
             <div className="bg-cream-50/50">
-              <PullQuote
-                quote={featuredTestimonial.body!}
-                author={featuredTestimonial.customer_name}
-              />
+              <TestimonialCarousel testimonials={textTestimonials} />
               <div className="mx-auto w-full max-w-3xl px-6 pb-4 text-center">
                 <Link
                   href="/resultados"

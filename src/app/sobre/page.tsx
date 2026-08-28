@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { BadgeCheck, ArrowUpRight } from "lucide-react";
 import ArchDivider from "@/components/ui/ArchDivider";
 import ResponsivePicture from "@/components/ui/ResponsivePicture";
 import StatBand from "@/components/ui/StatBand";
 import { LayerReveal } from "@/components/ui/MotionPrimitives";
+
+const RENATA_FRANCA_CERTIFICATE_URL =
+  "https://sparenatafranca.com/encontre-sua-terapeuta/camila-fernanda-de-souza?q=sao%20jose%20dos%20campos&exact=False&clinic=&homecare=&terms=accepted&country=BR";
 
 export const metadata: Metadata = {
   title: "Sobre mim",
@@ -80,6 +84,27 @@ export default function SobrePage() {
             &ldquo;Cada sessão é pensada para o seu corpo — porque resultado
             de verdade começa com cuidado individualizado.&rdquo;
           </p>
+
+          <a
+            href={RENATA_FRANCA_CERTIFICATE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-10 flex items-center justify-between gap-4 rounded-2xl border border-caramel-500/60 bg-caramel-500/5 px-6 py-5 transition-colors hover:bg-caramel-500/10"
+          >
+            <span className="flex items-center gap-3">
+              <BadgeCheck className="h-8 w-8 shrink-0 text-caramel-500" />
+              <span className="flex flex-col text-left">
+                <span className="font-body text-sm font-semibold uppercase tracking-[0.1em] text-forest-800">
+                  Certificação verificada
+                </span>
+                <span className="font-body text-sm text-forest-800/80">
+                  Confira o selo oficial de Pupila Premium no site do Método
+                  Renata França®
+                </span>
+              </span>
+            </span>
+            <ArrowUpRight className="h-5 w-5 shrink-0 text-caramel-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
         </LayerReveal>
       </section>
 
@@ -92,14 +117,14 @@ export default function SobrePage() {
             <ResponsivePicture
               basePath="/img/sobre/dsc01117"
               alt="Camila Souza no ambiente de trabalho"
-              className="aspect-[2/3] w-full rounded-2xl object-cover"
+              className="aspect-[2/3] w-full object-cover"
             />
           </LayerReveal>
           <LayerReveal delay={0.1}>
             <ResponsivePicture
               basePath="/img/sobre/dsc01137"
               alt="Camila Souza em atendimento"
-              className="aspect-[2/3] w-full rounded-2xl object-cover"
+              className="aspect-[2/3] w-full object-cover"
             />
           </LayerReveal>
         </div>

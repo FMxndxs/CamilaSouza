@@ -73,7 +73,7 @@ export default function BeforeAfterSlider({
     <div className="space-y-4">
       <div
         ref={containerRef}
-        className="group relative h-96 w-full overflow-hidden rounded-2xl"
+        className="group relative h-96 w-full overflow-hidden"
       >
         {/* After image (base) */}
         <Image

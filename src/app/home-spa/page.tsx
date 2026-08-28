@@ -12,8 +12,7 @@ import { TESTIMONIALS_FALLBACK } from "@/lib/supabase/fallback-data";
 import {
   Smartphone,
   Clock,
-  Sparkles,    
-  Heart,
+  Sparkles,
   Crown,
   TrendingDown,
 } from "lucide-react";
@@ -33,32 +32,27 @@ const BENEFITS = [
   {
     title: "Conforto",
     icon: Smartphone,
-    description: "Experiência completa no seu próprio lar",
+    description: "Atendimento exclusivo",
   },
   {
     title: "Praticidade",
     icon: Clock,
-    description: "Sem deslocamento, sem espera",
+    description: "Facilita sua rotina",
   },
   {
-    title: "Otimização de tempo",
-    icon: Sparkles,
-    description: "Poupança de tempo precioso",
-  },
-  {
-    title: "Facilita sua rotina",
-    icon: Heart,
-    description: "Se adapta ao seu dia a dia",
-  },
-  {
-    title: "Atendimento exclusivo",
+    title: "Exclusividade",
     icon: Crown,
-    description: "Totalmente personalizado",
+    description: "Sem pressa",
+  },
+  {
+    title: "Otimiza o tempo",
+    icon: Sparkles,
+    description: "Evita longos deslocamentos até a clínica",
   },
   {
     title: "Economia",
     icon: TrendingDown,
-    description: "Planos acessíveis",
+    description: "Tempo, gasolina, estacionamento",
   },
 ];
 
@@ -128,8 +122,18 @@ const GALLERY_ITEMS = [
     category: "atendimento",
   },
   {
-    src: "/img/resultados/resultados-14",
-    alt: "Macro do creme em espiral sobre a pele — assinatura visual",
+    src: "/img/home-spa/home-spa-detalhe-16",
+    alt: "Detalhe do atendimento Home Spa",
+    category: "detalhe",
+  },
+  {
+    src: "/img/home-spa/home-spa-detalhe-17",
+    alt: "Detalhe do atendimento Home Spa",
+    category: "detalhe",
+  },
+  {
+    src: "/img/home-spa/home-spa-detalhe-18",
+    alt: "Detalhe do atendimento Home Spa",
     category: "detalhe",
   },
   {
@@ -148,8 +152,8 @@ const GALLERY_ITEMS = [
     category: "atendimento",
   },
   {
-    src: "/img/resultados/resultados-10",
-    alt: "Detalhe de mãos aplicando óleo de massagem",
+    src: "/img/home-spa/home-spa-detalhe-19",
+    alt: "Detalhe do atendimento Home Spa",
     category: "detalhe",
   },
 ];
@@ -231,7 +235,9 @@ export default async function HomeSpaPage() {
         <LayerReveal className="mb-4 text-center">
           <SectionNumeral n={2} label="Bastidores" />
           <h2 className="mt-4 font-display text-4xl text-forest-800">
-            Como monto o seu Home Spa
+            Como monto o seu
+            <br />
+            Home Spa
           </h2>
           <p className="mx-auto mt-4 max-w-xl font-body text-base text-forest-800">
             Levo e organizo cada equipamento e produto no conforto da sua
@@ -272,7 +278,7 @@ export default async function HomeSpaPage() {
         <LayerReveal className="mb-12">
           <SectionNumeral n={3} label="Por que escolher o Home Spa" />
           <h2 className="mt-4 font-display text-4xl text-forest-800">
-            Benefícios pensados em você
+            Benefícios Home Spa
           </h2>
         </LayerReveal>
 
@@ -314,12 +320,27 @@ export default async function HomeSpaPage() {
 
         <LayerReveal className="mx-auto mt-12 max-w-2xl text-center">
           <p className="font-body text-base text-forest-800">
-            O Home Spa é para quem tem rotina intensa, valoriza conforto e
-            exclusividade, deseja cuidar do corpo e da mente sem sair de casa
-            e anseia por relaxamento com resultado satisfatório.
+            Home Spa é para quem tem rotina intensa, valoriza conforto e
+            exclusividade, deseja cuidar do corpo e da mente sem sair de casa,
+            que busca resultados satisfatório e anseia por relaxamento.
+          </p>
+          <p className="mt-6 font-body text-base text-forest-800">
+            O bem estar vai até você de forma prática e confortável, enquanto
+            você relaxa, eu cuido de tudo: transformo sua sala em um verdadeiro
+            Spa — maca montada de forma personalizada, decoração, cheiro do
+            Spa, música ambiente, manta térmica para trazer conforto em dias
+            frios, manta para cobrir, toalhas, tapete para descer da maca sem
+            pisar no chão gelado, pantufa para ir ao banheiro durante a
+            massagem, despertando todos os sentidos para sua experiência
+            completa com o Spa Renata França em casa.
+          </p>
+          <p className="mt-6 font-body text-base text-forest-800">
+            Enquanto eu cuido do seu corpo, você desacelera a mente, permite
+            viver uma pausa que faz toda diferença na sua rotina.
           </p>
           <p className="mt-6 font-display text-xl italic text-forest-800">
-            Discrição e profissionalismo fazem parte do atendimento Home Spa.
+            “Discrição e profissionalismo fazem parte do atendimento Home
+            Spa.”
           </p>
         </LayerReveal>
       </section>

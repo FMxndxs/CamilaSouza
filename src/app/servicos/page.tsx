@@ -75,7 +75,7 @@ const FAQ_ITEMS = [
     question:
       "A massagem do Método Renata França requer uso de manta ou outros tipos de aparelhos?",
     answer:
-      "Não! O Método Renata França é feito de forma totalmente manual — não é usado nenhum tipo de aparelho para chegar no resultado que todo mundo ama. A única \"manta\" usada durante a massagem é para aquecer (manta térmica), trazendo mais conforto para as clientes.",
+      'Não! O Método Renata França é feito de forma totalmente manual — não é usado nenhum tipo de aparelho para chegar no resultado que todo mundo ama. A única "manta" usada durante a massagem é para aquecer (manta térmica), trazendo mais conforto para as clientes.',
   },
   {
     question: "Quanto tempo dura o efeito do corpo desinchado pós-massagem?",
@@ -100,7 +100,7 @@ export default async function ServicosPage() {
 
   return (
     <main className="flex flex-1 flex-col">
-      <section className="mx-auto w-full max-w-6xl px-6 py-16">
+      <section className="mx-auto w-full max-w-6xl px-6 py-16 text-center">
         <LayerReveal>
           <p className="font-body text-sm uppercase tracking-[0.2em] font-semibold text-forest-800">
             Serviços
@@ -108,10 +108,10 @@ export default async function ServicosPage() {
           <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
             Conheça nossos serviços
           </h1>
-          <p className="mt-6 max-w-2xl font-body text-base text-forest-800">
-            Cada serviço foi pensado para oferecer o máximo em acolhimento,
-            técnica e resultados. Escolha o que melhor se alinha com seus
-            objetivos de bem-estar e beleza.
+          <p className="mx-auto mt-6 max-w-2xl font-body text-base text-forest-800">
+            Cada experiência é cuidadosamente pensada para unir técnica,
+            acolhimento e resultados. Encontre o cuidado que mais combina com
+            seus objetivos de beleza e bem-estar.
           </p>
         </LayerReveal>
       </section>
@@ -128,7 +128,7 @@ export default async function ServicosPage() {
                 </h3>
 
                 {service.description && (
-                  <p className="mt-3 font-body text-base text-forest-800 line-clamp-2">
+                  <p className="mt-3 font-body text-base text-forest-800 line-clamp-3">
                     {service.description}
                   </p>
                 )}

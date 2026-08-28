@@ -21,11 +21,12 @@ export default function ContatoPage() {
             Contato
           </p>
           <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
-            Vamos conversar sobre o seu cuidado.
+            Vamos conversar sobre seus cuidados?
           </h1>
           <p className="mt-6 font-body text-base text-forest-800">
-            Respondo em até 24h pelo WhatsApp. É por lá que confirmamos data,
-            horário e local do seu atendimento — em clínica ou Home Spa.
+            Respondemos em até 24h pelo WhatsApp, também é por lá que confirmamos a data,
+            o horário e local do seu atendimento.
+            Atendimento Home Spa e Clínica.
           </p>
 
           <div className="mt-10 flex flex-col items-center gap-4">
