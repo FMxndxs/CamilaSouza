@@ -75,7 +75,7 @@ const RITUAL_STEPS = [
   {
     number: "02",
     title: "Preparação",
-    description: "Organizo os melhores produtos do Método Renata França",
+    description: "Cada detalhe é preparado com carinho para transformar o ambiente em um verdadeiro momento de relaxamento, conforto e bem-estar.",
     image: "/img/home-spa/home-spa-07",
     alt: "Maca preparada para sessão de Home Spa",
   },
