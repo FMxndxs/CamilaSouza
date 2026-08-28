@@ -307,7 +307,7 @@ export default async function Home() {
               <TestimonialCarousel testimonials={textTestimonials} />
               <div className="mx-auto w-full max-w-3xl px-6 pb-4 text-center">
                 <Link
-                  href="/resultados"
+                  href="/resultados#depoimentos"
                   className="font-body text-sm uppercase tracking-[0.15em] text-forest-800 transition-colors"
                 >
                   Ver mais depoimentos

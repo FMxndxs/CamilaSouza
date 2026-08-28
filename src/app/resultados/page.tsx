@@ -113,7 +113,7 @@ export default async function ResultadosPage() {
 
       {/* Testimonials — horizontal filmstrip */}
       {testimonials.length > 0 && (
-        <section className="bg-sand-200/40 py-20">
+        <section id="depoimentos" className="scroll-mt-24 bg-sand-200/40 py-20">
           <div className="mx-auto max-w-6xl px-6">
             <div className="text-center">
               <p className="font-body text-sm uppercase tracking-[0.2em] font-semibold text-forest-800">
