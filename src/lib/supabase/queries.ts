@@ -12,6 +12,21 @@ import { FALLBACK_SERVICES, FALLBACK_HOME_SPA_PLANS, TESTIMONIALS_FALLBACK } fro
 import { createClient } from "./server";
 
 /**
+ * Bounds how long a single Supabase query may run before we abort it and fall
+ * back to static data. Without this, a slow/unreachable Supabase project (e.g.
+ * a paused free-tier instance waking up) hangs the `await` until the Vercel
+ * serverless function itself times out (504 FUNCTION_INVOCATION_TIMEOUT),
+ * taking down the whole page instead of degrading to fallback data.
+ */
+const SUPABASE_QUERY_TIMEOUT_MS = 5000;
+
+function abortSignalWithTimeout(timeoutMs = SUPABASE_QUERY_TIMEOUT_MS): AbortSignal {
+  const controller = new AbortController();
+  setTimeout(() => controller.abort(), timeoutMs);
+  return controller.signal;
+}
+
+/**
  * Fetch all active services, ordered by sort_order
  * Falls back to static data if Supabase is not configured or unreachable
  */
@@ -31,7 +46,8 @@ export async function getServices(): Promise<Service[]> {
       .from("services")
       .select("*")
       .eq("is_active", true)
-      .order("sort_order", { ascending: true });
+      .order("sort_order", { ascending: true })
+      .abortSignal(abortSignalWithTimeout());
 
     if (error) {
       console.warn("Error fetching services from Supabase:", error);
@@ -66,6 +82,7 @@ export async function getServiceBySlug(slug: string): Promise<Service | null> {
       .select("*")
       .eq("slug", slug)
       .eq("is_active", true)
+      .abortSignal(abortSignalWithTimeout())
       .single();
 
     if (error) {
@@ -99,7 +116,8 @@ export async function getHomeSpaPlans(): Promise<HomeSpaPlan[]> {
       .from("home_spa_plans")
       .select("*")
       .eq("is_active", true)
-      .order("sort_order", { ascending: true });
+      .order("sort_order", { ascending: true })
+      .abortSignal(abortSignalWithTimeout());
 
     if (error) {
       console.warn("Error fetching Home Spa plans from Supabase:", error);
@@ -141,7 +159,8 @@ export async function getBeforeAfterItems(): Promise<BeforeAfterItem[]> {
       .from("before_after")
       .select("*")
       .eq("is_published", true)
-      .order("sort_order", { ascending: true });
+      .order("sort_order", { ascending: true })
+      .abortSignal(abortSignalWithTimeout());
 
     if (error) {
       console.warn("Error fetching before/after items from Supabase:", error);
@@ -177,7 +196,8 @@ export async function getTestimonials(): Promise<Testimonial[]> {
       .from("testimonials")
       .select("*")
       .eq("is_published", true)
-      .order("sort_order", { ascending: true });
+      .order("sort_order", { ascending: true })
+      .abortSignal(abortSignalWithTimeout());
 
     if (error) {
       console.warn("Error fetching testimonials from Supabase:", error);
@@ -217,7 +237,8 @@ export async function getActivePromotions(): Promise<Promotion[]> {
       .eq("is_active", true)
       .or(`valid_from.is.null,valid_from.lte.${today}`)
       .or(`valid_until.is.null,valid_until.gte.${today}`)
-      .order("sort_order", { ascending: true });
+      .order("sort_order", { ascending: true })
+      .abortSignal(abortSignalWithTimeout());
 
     if (error) {
       console.warn("Error fetching promotions from Supabase:", error);

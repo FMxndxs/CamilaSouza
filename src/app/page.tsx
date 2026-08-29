@@ -75,8 +75,10 @@ const TREATMENTS = [
 ];
 
 export default async function Home() {
-  const testimonials = await getTestimonials();
-  const promotions = await getActivePromotions();
+  const [testimonials, promotions] = await Promise.all([
+    getTestimonials(),
+    getActivePromotions(),
+  ]);
   return (
     <main className="flex flex-1 flex-col">
       {/* Hero — foto em tela cheia em todos os breakpoints, texto sobreposto com scrim */}
