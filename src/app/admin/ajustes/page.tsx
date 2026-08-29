@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Settings } from 'lucide-react'
 import { getSettings, updateSettings } from '@/lib/admin/actions'
-
+  
 export default function AjustesPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)  
