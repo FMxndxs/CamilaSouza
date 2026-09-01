@@ -114,9 +114,7 @@ export default async function Home() {
             </h1>
             <div className="mt-8 flex flex-wrap gap-4">
               <MagneticButton
-                href={AGENDAR_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/agendar"
                 className="rounded-full bg-cream-50 px-6 py-3 font-body text-base font-semibold text-forest-800 transition-colors hover:bg-sand-200"
               >
                 Agende sua experiência

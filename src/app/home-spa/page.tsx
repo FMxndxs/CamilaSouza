@@ -187,14 +187,12 @@ export default async function HomeSpaPage() {
               para você? Seu momento de pausa começa aqui — conforto,
               praticidade e autocuidado no seu tempo.
             </p>
-            <a
-              href={AGENDAR_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/agendar"
               className="mt-8 inline-block rounded-full bg-forest-800 px-8 py-4 font-body text-sm font-semibold text-cream-50 ring-2 ring-caramel-500 transition-all hover:bg-forest-800/90 hover:shadow-lg"
             >
               Agendar minha experiência
-            </a>
+            </Link>
           </LayerReveal>
         </div>
       </section>

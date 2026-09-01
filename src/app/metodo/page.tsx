@@ -5,11 +5,6 @@ import SectionNumeral from "@/components/ui/SectionNumeral";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { LayerReveal, StaggerGroup } from "@/components/ui/MotionPrimitives";
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "5512988578076";
-const AGENDAR_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  "Olá, Camila! Gostaria de agendar uma avaliação da Pupila Premium.",
-)}`;
-
 export const metadata: Metadata = {
   title: "O Método Renata França",
   description:
@@ -174,9 +169,7 @@ export default function MetodoPage() {
             </ul>
 
             <MagneticButton
-              href={AGENDAR_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/agendar"
               className="mt-8 inline-block rounded-full bg-caramel-500 px-8 py-3 font-body text-base font-semibold text-cream-50 transition-colors hover:bg-caramel-500/90"
             >
               Agendar Avaliação
