@@ -11,7 +11,7 @@ import { getHomeSpaPlans } from "@/lib/supabase/queries";
 import { TESTIMONIALS_FALLBACK } from "@/lib/supabase/fallback-data";
 import {
   Smartphone,
-  Clock,
+  Clock, 
   Sparkles,
   Crown,
   TrendingDown,
