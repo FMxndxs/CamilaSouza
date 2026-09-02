@@ -31,8 +31,7 @@ export default function SobrePage() {
               Sobre Camila
             </p>
             <h1 className="mt-4 font-display text-3xl leading-[1.15] text-cream-50 md:text-4xl lg:text-5xl">
-              Mais de 10 anos de estética dedicados ao resultado que você
-              merece
+              Mais de 12 anos de estética dedicados ao resultado que você merece
             </h1>
           </LayerReveal>
         </div>
@@ -40,35 +39,34 @@ export default function SobrePage() {
 
       <section className="mx-auto w-full max-w-3xl px-6 py-16">
         <LayerReveal>
-          <h2 className="font-display text-2xl text-center text-forest-800">Sobre Camila</h2>
+          {/* <h2 className="font-display text-2xl text-center text-forest-800">Sobre Camila</h2> */}
           <p className="mt-6 font-body text-lg font-medium text-forest-800">
             Camila Souza é esteticista e especialista em entregar resultados,
-            com mais de 12 anos de experiência e +15.000 atendimentos
-            realizados em São José dos Campos e região.
+            com mais de 12 anos de experiência e +15.000 atendimentos realizados
+            em São José dos Campos e região.
           </p>
           <p className="mt-4 font-body text-lg font-medium text-forest-800">
-            Em 2018, tornou-se Pupila Premium, formada e certificada pelo
-            Método Renata França®, consolidando sua expertise em massagens de
-            alta performance e resultados imediatos.
+            Em 2018, tornou-se Pupila Premium, formada e certificada pelo Método
+            Renata França®, consolidando sua expertise em massagens de alta
+            performance e resultados imediatos.
           </p>
           <p className="mt-4 font-body text-lg font-medium text-forest-800">
             Sua trajetória é marcada por refinamento técnico, precisão e
-            excelência, aliando conhecimento, sensibilidade e personalização
-            em cada atendimento.
+            excelência, aliando conhecimento, sensibilidade e personalização em
+            cada atendimento.
           </p>
           <p className="mt-4 font-body text-lg font-medium text-forest-800">
-            Hoje, como Expert em Home Spa, Camila transforma a massagem em
-            uma experiência completa de bem-estar e sofisticação — da
-            preparação do ambiente à escolha das técnicas, manobras e
-            produtos.
+            Hoje, como Expert em Home Spa, Camila transforma a massagem em uma
+            experiência completa de bem-estar e sofisticação — da preparação do
+            ambiente à escolha das técnicas, manobras e produtos.
           </p>
           <p className="mt-4 font-body text-lg font-medium text-forest-800">
             Porque, para ela, o verdadeiro luxo está nos detalhes!
           </p>
           <p className="mt-4 font-body text-lg font-medium text-forest-800">
-            Mais do que um atendimento, uma experiência cuidadosamente
-            pensada para proporcionar tempo de qualidade, cuidado genuíno e
-            bem-estar em alto padrão.
+            Mais do que um atendimento, uma experiência cuidadosamente pensada
+            para proporcionar tempo de qualidade, cuidado genuíno e bem-estar em
+            alto padrão.
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -81,8 +79,8 @@ export default function SobrePage() {
           </div>
 
           <p className="mt-8 text-center font-display text-xl italic leading-relaxed text-forest-800">
-            &ldquo;Cada sessão é pensada para o seu corpo — porque resultado
-            de verdade começa com cuidado individualizado.&rdquo;
+            &ldquo;Cada sessão é pensada para o seu corpo — porque resultado de
+            verdade começa com cuidado individualizado.&rdquo;
           </p>
 
           <a
@@ -115,7 +113,7 @@ export default function SobrePage() {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <LayerReveal>
             <ResponsivePicture
-              basePath="/img/sobre/dsc01117"
+              basePath="/img/sobre/dsc01176"
               alt="Camila Souza no ambiente de trabalho"
               className="aspect-[2/3] w-full object-cover"
             />
@@ -133,14 +131,13 @@ export default function SobrePage() {
       <ArchDivider className="mx-auto max-w-4xl px-6" />
 
       <section className="mx-auto w-full max-w-3xl px-6 py-16 text-center">
-        <h2 className="font-display text-2xl text-forest-800">
+        <h2 className="font-display text-2xl text-forest-900">
           Formação &amp; Certificação
         </h2>
         <p className="mt-4 font-body text-base text-forest-800">
-          Pupila Premium do Método Renata França® — a distinção mais alta
-          concedida a profissionais com domínio completo das técnicas do
-          método, reconhecido como a drenagem linfática mais respeitada do
-          Brasil.
+          Pupila Premium do método Renata França® - é concedida a profissionais
+          que se destacam na comunidade, com domínio técnico, expertise em
+          atendimento e experiência exclusiva com o método.
         </p>
       </section>
     </main>

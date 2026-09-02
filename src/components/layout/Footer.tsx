@@ -10,14 +10,14 @@ export default function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-14 md:flex-row md:items-start md:justify-between">
         <div>
           <Logo tone="light" iconSize={40} />
-          <p className="mt-3 max-w-xs font-body text-base text-cream-50">
-            Método Renata França · pré e pós-operatório corporal e facial ·
-            atendimento em clínica e Home Spa.
+          <p className="mt-3 max-w-xs font-display text-lg font-medium tracking-wide text-cream-50">
+            Método Renata França · Pré e Pós-operatório corporal e facial ·
+            Atendimento em Clínica e Home Spa.
           </p>
         </div>
 
-        <div className="font-body text-base text-cream-50">
-          <p>São José dos Campos &amp; Jacareí — SP</p>
+        <div className="font-display text-lg font-medium tracking-wide text-cream-50">
+          <p>São José dos Campos &amp; região</p>
           <a
             href={`https://wa.me/${WHATSAPP_NUMBER}`}
             className="group mt-3 flex items-center gap-2 transition-colors hover:text-cream-50 hover:underline hover:decoration-2 hover:decoration-caramel-500 hover:underline-offset-4"
@@ -40,7 +40,7 @@ export default function Footer() {
           </a>
         </div>
 
-        <div className="font-body text-base text-sand-200">
+        <div className="font-display text-lg font-medium tracking-wide text-sand-200">
           <Link href="/servicos#duvidas" className="hover:text-cream-50 hover:underline hover:decoration-2 hover:decoration-caramel-500 hover:underline-offset-4">
             Dúvidas
           </Link>

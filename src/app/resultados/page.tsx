@@ -20,34 +20,39 @@ interface GalleryItem {
   category: string;
 }
 
-// Curated gallery: apenas fotos reais de atendimento/ambiente/detalhe (Cycle H).
-// As 6 fotos originais do Cycle 0 (resultados-01..06) foram removidas: eram
-// fotos de moda/produto em estúdio (Camila posando com potes de creme em
-// looks de festa), sem nenhuma relação com sessão de tratamento — estavam
-// rotuladas como "Sessão de drenagem"/"Atendimento" por engano.
+// Curated gallery (Cycle H + curadoria manual): sem categoria "Todos" — cada
+// categoria mostra exclusivamente suas próprias fotos, sem sobreposição.
 const GALLERY_ITEMS: GalleryItem[] = [
-  // Atendimento — só fotos reais de mãos aplicando técnica
-  { src: "/img/resultados/resultados-09", alt: "Mãos aplicando técnica de drenagem no abdômen", category: "Atendimento" },
-  { src: "/img/resultados/resultados-17", alt: "Mãos em técnica de drenagem no abdômen", category: "Atendimento" },
-  { src: "/img/resultados/resultados-20", alt: "Sessão em luz dourada de fim de tarde", category: "Atendimento" },
-  { src: "/img/resultados/resultados-21", alt: "Sessão completa em luz dourada", category: "Atendimento" },
-  { src: "/img/resultados/resultados-23", alt: "Massagem nas costas em luz dourada", category: "Atendimento" },
-  { src: "/img/resultados/resultados-24", alt: "Massagem nas costas em luz dourada, close-up", category: "Atendimento" },
-
-  // Home Spa — antiga categoria "Ambiente" (Camila junto à maca preparada)
+  // Home Spa — as 2 fotos já existentes + 4 novas de Fotos/HomeSpaGaleria
   { src: "/img/resultados/resultados-07", alt: "Camila junto à maca preparada", category: "Home Spa" },
   { src: "/img/resultados/resultados-15", alt: "Camila sorrindo junto à maca", category: "Home Spa" },
+  { src: "/img/resultados/resultados-26", alt: "Momento do Home Spa preparado no lar da cliente", category: "Home Spa" },
+  { src: "/img/resultados/resultados-27", alt: "Momento do Home Spa preparado no lar da cliente", category: "Home Spa" },
+  { src: "/img/resultados/resultados-28", alt: "Momento do Home Spa preparado no lar da cliente", category: "Home Spa" },
+  { src: "/img/resultados/resultados-29", alt: "Momento do Home Spa preparado no lar da cliente", category: "Home Spa" },
 
-  // Resultados — antiga categoria "Retrato"
-  { src: "/img/resultados/resultados-08", alt: "Retrato de Camila com toalha", category: "Resultados" },
-  { src: "/img/resultados/resultados-16", alt: "Retrato de Camila em tom quente", category: "Resultados" },
+  // Atendimento — só as novas fotos de Fotos/AtendimentoGaleria
+  { src: "/img/resultados/resultados-30", alt: "Camila em atendimento, aplicando técnica do Método Renata França", category: "Atendimento" },
+  { src: "/img/resultados/resultados-31", alt: "Camila em atendimento, aplicando técnica do Método Renata França", category: "Atendimento" },
+  { src: "/img/resultados/resultados-32", alt: "Camila em atendimento, aplicando técnica do Método Renata França", category: "Atendimento" },
+  { src: "/img/resultados/resultados-33", alt: "Camila em atendimento, aplicando técnica do Método Renata França", category: "Atendimento" },
+  { src: "/img/resultados/resultados-34", alt: "Camila em atendimento, aplicando técnica do Método Renata França", category: "Atendimento" },
+  { src: "/img/resultados/resultados-35", alt: "Camila em atendimento, aplicando técnica do Método Renata França", category: "Atendimento" },
+  { src: "/img/resultados/resultados-36", alt: "Camila em atendimento, aplicando técnica do Método Renata França", category: "Atendimento" },
+  { src: "/img/resultados/resultados-37", alt: "Camila em atendimento, aplicando técnica do Método Renata França", category: "Atendimento" },
 
-  // Detalhes — antiga categoria "Detalhe" (singular)
-  { src: "/img/resultados/resultados-10", alt: "Detalhe de mãos com óleo", category: "Detalhes" },
-  { src: "/img/resultados/resultados-12", alt: "Detalhe de creme aplicado", category: "Detalhes" },
-  { src: "/img/resultados/resultados-13", alt: "Detalhe de aplicação de creme", category: "Detalhes" },
-  { src: "/img/resultados/resultados-14", alt: "Creme em espiral — assinatura visual", category: "Detalhes" },
-  { src: "/img/resultados/resultados-22", alt: "Detalhe de mãos entrelaçadas", category: "Detalhes" },
+  // Detalhes — só as novas fotos de Fotos/DetalhesGaleria
+  { src: "/img/resultados/resultados-38", alt: "Detalhe da aplicação de produto durante o atendimento", category: "Detalhes" },
+  { src: "/img/resultados/resultados-39", alt: "Detalhe da aplicação de produto durante o atendimento", category: "Detalhes" },
+
+  // Resultados — só as novas fotos de Fotos/ResultadosGaleria
+  { src: "/img/resultados/resultados-40", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
+  { src: "/img/resultados/resultados-41", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
+  { src: "/img/resultados/resultados-42", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
+  { src: "/img/resultados/resultados-43", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
+  { src: "/img/resultados/resultados-44", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
+  { src: "/img/resultados/resultados-45", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
+  { src: "/img/resultados/resultados-46", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
 ];
 
 const GALLERY_CATEGORIES = ["Home Spa", "Atendimento", "Detalhes", "Resultados"];
@@ -62,7 +67,7 @@ export default async function ResultadosPage() {
       <section className="mx-auto w-full max-w-3xl px-6 py-16 text-center">
         <SectionNumeral n={1} label="Resultados" />
         <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
-          Cuidado que se vê e se sente.
+          Cuidados que vê no corpo e sente na pele.
         </h1>
         <p className="mt-6 font-body text-base text-forest-800">
           Uma seleção de momentos de atendimento e transformações de nossas
@@ -107,7 +112,11 @@ export default async function ResultadosPage() {
           </h2>
         </div>
         <div className="mt-12">
-          <BentoGallery items={GALLERY_ITEMS} categories={GALLERY_CATEGORIES} />
+          <BentoGallery
+            items={GALLERY_ITEMS}
+            categories={GALLERY_CATEGORIES}
+            showAllFilter={false}
+          />
         </div>
       </section>
 

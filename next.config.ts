@@ -3,6 +3,18 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Não expor "X-Powered-By: Next.js" — informação de framework não precisa ser pública.
   poweredByHeader: false,
+  images: {
+    // Sem isso, next/image bloqueia qualquer imagem fora do domínio local —
+    // as fotos de Antes & Depois enviadas pelo admin (Supabase Storage,
+    // bucket "before-after") ficam com ícone quebrado no site público.
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
+    ],
+  },
   async headers() {
     return [
       {

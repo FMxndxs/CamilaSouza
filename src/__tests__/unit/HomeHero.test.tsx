@@ -4,6 +4,7 @@ import Home from "@/app/page";
 jest.mock("@/lib/supabase/queries", () => ({
   getTestimonials: jest.fn().mockResolvedValue([]),
   getActivePromotions: jest.fn().mockResolvedValue([]),
+  getServices: jest.fn().mockResolvedValue([]),
 }));
 
 /**

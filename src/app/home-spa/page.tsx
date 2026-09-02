@@ -9,15 +9,10 @@ import RitualScroll from "@/components/ui/RitualScroll";
 import { LayerReveal, StaggerGroup } from "@/components/ui/MotionPrimitives";
 import { getHomeSpaPlans } from "@/lib/supabase/queries";
 import { TESTIMONIALS_FALLBACK } from "@/lib/supabase/fallback-data";
-import {
-  Smartphone,
-  Clock, 
-  Sparkles,
-  Crown,
-  TrendingDown,
-} from "lucide-react";
+import { Smartphone, Clock, Sparkles, Crown, TrendingDown } from "lucide-react";
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "5512988578076";
+const WHATSAPP_NUMBER =
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "5512988578076";
 const AGENDAR_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   "Olá, Camila! Gostaria de saber mais sobre o Home Spa.",
 )}`;
@@ -57,25 +52,39 @@ const BENEFITS = [
 ];
 
 const BRIEFING_CHIPS = [
-  "Sem trânsito",
-  "Sem correria",
+  "Sensação de estar em um Spa sem sair de casa",
   "Sem estresse logístico",
   "Mais tempo para você",
-  "Sensação de estar em um Spa sem sair de casa",
+  "Sem trânsito",
+  "Sem correria",
+];
+
+const SETUP_ITEMS = [
+  "Maca profissional",
+  "Enxoval completo",
+  "Decoração",
+  "Aromatização",
+  "Música ambiente",
+  "Manta térmica",
+  "Toalhas macias",
+  "Tapete",
+  "Pantufas",
 ];
 
 const RITUAL_STEPS = [
   {
     number: "01",
     title: "Chegada",
-    description: "Eu te atendo no conforto de seu lar, hotel ou espaço escolhido para seu atendimento, com total discrição e acolhimento",
+    description:
+      "Eu te atendo no conforto de seu lar, hotel ou espaço escolhido para seu atendimento, com total discrição e acolhimento",
     image: "/img/home-spa/home-spa-06",
     alt: "Ambiente de Home Spa preparado com produtos e maca",
   },
   {
     number: "02",
     title: "Preparação",
-    description: "Cada detalhe é preparado com carinho para transformar o ambiente em um verdadeiro momento de relaxamento, conforto e bem-estar.",
+    description:
+      "Cada detalhe é preparado com carinho para transformar o ambiente em um verdadeiro momento de relaxamento, conforto e bem-estar.",
     image: "/img/home-spa/home-spa-07",
     alt: "Maca preparada para sessão de Home Spa",
   },
@@ -161,7 +170,7 @@ const GALLERY_ITEMS = [
 export default async function HomeSpaPage() {
   const plans = await getHomeSpaPlans();
   const isabelaTestimonial = TESTIMONIALS_FALLBACK.find(
-    (t) => t.customer_name === "Isabela C." && t.body
+    (t) => t.customer_name === "Isabela C." && t.body,
   );
 
   return (
@@ -179,8 +188,7 @@ export default async function HomeSpaPage() {
         <div className="relative flex h-full items-end justify-center pb-16 text-center">
           <LayerReveal className="max-w-2xl rounded-3xl bg-forest-800/35 px-8 py-8 backdrop-blur-sm">
             <h1 className="font-display text-5xl leading-tight text-cream-50 md:text-6xl">
-              <span aria-hidden="true">🏡</span> Um refúgio de beleza e
-              bem-estar no conforto do seu lar
+              Um refúgio de beleza e bem-estar no conforto do seu lar
             </h1>
             <p className="mt-6 font-body text-base text-cream-50 md:text-lg">
               Você vive dizendo que sua rotina é corrida e nunca sobra tempo
@@ -202,9 +210,9 @@ export default async function HomeSpaPage() {
         <LayerReveal className="mx-auto max-w-3xl text-center">
           <p className="font-body text-lg text-forest-800">
             O Home Spa nasceu para se encaixar na sua agenda, de acordo com a
-            sua disponibilidade e realidade. Você não precisa se preocupar
-            com nada — eu levo todo o material necessário para transformar
-            seu espaço em um momento exclusivo de refúgio e bem-estar.
+            sua disponibilidade e realidade. Você não precisa se preocupar com
+            nada — eu levo todo o material necessário para transformar seu
+            espaço em um momento exclusivo de refúgio e bem-estar.
           </p>
           <p className="mt-4 font-display text-xl italic text-forest-800">
             Priorizar sua saúde não é luxo, é necessidade.
@@ -238,36 +246,50 @@ export default async function HomeSpaPage() {
             Home Spa
           </h2>
           <p className="mx-auto mt-4 max-w-xl font-body text-base text-forest-800">
-            Levo e organizo cada equipamento e produto no conforto da sua
-            casa — o mesmo padrão e cuidado da clínica, sem que você precise
-            se preocupar com nada.
+            Cada detalhe é pensado para transformar o conforto da sua casa em
+            uma verdadeira experiência de Spa. Eu levo até você toda a estrutura
+            necessária para o atendimento, para que você não precise se
+            preocupar com nada.
           </p>
           <p className="mx-auto mt-4 max-w-xl font-body text-base text-forest-800">
-            Transformo sua sala em um verdadeiro spa: maca montada de forma
-            personalizada, decoração, cheiro do Spa, música ambiente, manta
-            térmica para trazer conforto em dias frios, manta para cobrir,
-            toalhas, tapete para descer da maca sem pisar no chão gelado e
-            pantufa para ir ao banheiro durante a massagem — despertando
-            todos os sentidos para sua experiência completa com o Spa
-            Renata França em casa.
+            Preparo o ambiente para receber você, criando uma atmosfera
+            acolhedora e exclusiva — nos dias frios e chuvosos, a manta térmica
+            traz ainda mais conforto para o seu momento de relaxamento.
           </p>
         </LayerReveal>
-        <StaggerGroup className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-          {[
-            "home-spa-12",
-            "home-spa-13",
-            "home-spa-14",
-            "home-spa-15",
-          ].map((basename) => (
-            <ResponsivePicture
-              key={basename}
-              basePath={`/img/home-spa/${basename}`}
-              alt="Organização e montagem do Home Spa"
-              widths={[640, 1280]}
-              className="w-full object-cover"
-              style={{ aspectRatio: "1/1" }}
-            />
+
+        <LayerReveal className="mx-auto mt-6 flex max-w-xl flex-wrap justify-center gap-3">
+          {SETUP_ITEMS.map((item) => (
+            <span
+              key={item}
+              className="rounded-full border border-sage-600 px-4 py-2 font-body text-sm font-semibold text-forest-800"
+            >
+              {item}
+            </span>
           ))}
+        </LayerReveal>
+
+        <LayerReveal className="mx-auto mt-8 max-w-xl text-center">
+          <p className="font-display text-xl italic text-forest-800">
+            Tudo é preparado para despertar os 5 sentidos e fazer você sentir
+            que o Spa veio até você — uma experiência exclusiva com o Método
+            Renata França, no conforto do seu lar.
+          </p>
+        </LayerReveal>
+
+        <StaggerGroup className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+          {["home-spa-12", "home-spa-13", "home-spa-14", "home-spa-15"].map(
+            (basename) => (
+              <ResponsivePicture
+                key={basename}
+                basePath={`/img/home-spa/${basename}`}
+                alt="Organização e montagem do Home Spa"
+                widths={[640, 1280]}
+                className="w-full object-cover"
+                style={{ aspectRatio: "1/1" }}
+              />
+            ),
+          )}
         </StaggerGroup>
       </section>
 
@@ -275,9 +297,6 @@ export default async function HomeSpaPage() {
       <section className="mx-auto w-full max-w-6xl px-6 py-20">
         <LayerReveal className="mb-12">
           <SectionNumeral n={3} label="Por que escolher o Home Spa" />
-          <h2 className="mt-4 font-display text-4xl text-forest-800">
-            Benefícios Home Spa
-          </h2>
         </LayerReveal>
 
         <StaggerGroup
@@ -318,27 +337,23 @@ export default async function HomeSpaPage() {
 
         <LayerReveal className="mx-auto mt-12 max-w-2xl text-center">
           <p className="font-body text-base text-forest-800">
-            Home Spa é para quem tem rotina intensa, valoriza conforto e
-            exclusividade, deseja cuidar do corpo e da mente sem sair de casa,
-            que busca resultados satisfatório e anseia por relaxamento.
+            Home Spa é para voxê que tem rotina intensa, valoriza conforto,
+            privacidade e exclusividade.
           </p>
           <p className="mt-6 font-body text-base text-forest-800">
-            O bem estar vai até você de forma prática e confortável, enquanto
-            você relaxa, eu cuido de tudo: transformo sua sala em um verdadeiro
-            Spa — maca montada de forma personalizada, decoração, cheiro do
-            Spa, música ambiente, manta térmica para trazer conforto em dias
-            frios, manta para cobrir, toalhas, tapete para descer da maca sem
-            pisar no chão gelado, pantufa para ir ao banheiro durante a
-            massagem, despertando todos os sentidos para sua experiência
-            completa com o Spa Renata França em casa.
+            Quer cuidar do corpo e da mente sem precisar sair de casa,
+            encontrando um momento de pausa em meio à correria do dia a dia.
+            Busca mais do que uma massagem: uma experiência completa de
+            bem-estar, com atendimento personalizado e resultados que você sente
+            e vê no corpo.
           </p>
           <p className="mt-6 font-body text-base text-forest-800">
-            Enquanto eu cuido do seu corpo, você desacelera a mente, permite
-            viver uma pausa que faz toda diferença na sua rotina.
+            Enquanto eu cuido de você, sua única preocupação é descansar e
+            desacelerar. Permita-se viver esse momento sem pressa, no conforto
+            do seu lar.
           </p>
           <p className="mt-6 font-display text-xl italic text-forest-800">
-            “Discrição e profissionalismo fazem parte do atendimento Home
-            Spa.”
+            “Discrição e profissionalismo fazem parte do atendimento Home Spa.”
           </p>
         </LayerReveal>
       </section>
@@ -348,9 +363,7 @@ export default async function HomeSpaPage() {
         <div className="mx-auto max-w-6xl px-6">
           <LayerReveal className="mb-12 text-center">
             <SectionNumeral n={4} />
-            <h2 className="mt-4 font-display text-4xl">
-              Escolha seu plano
-            </h2>
+            <h2 className="mt-4 font-display text-4xl">Escolha seu plano</h2>
             <p className="mt-4 font-body text-base text-cream-50">
               Dois caminhos para uma vida melhor
             </p>
@@ -359,7 +372,9 @@ export default async function HomeSpaPage() {
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             {plans.map((plan, index) => {
               const isOuro = plan.name === "OURO";
-              const borderColor = isOuro ? "border-caramel-500" : "border-sage-600";
+              const borderColor = isOuro
+                ? "border-caramel-500"
+                : "border-sage-600";
               const bgTint = isOuro ? "bg-caramel-500/15" : "bg-sage-600/15";
               const badgeClasses = isOuro
                 ? "text-forest-800 bg-caramel-500/15 border-2 border-caramel-500"
@@ -367,7 +382,9 @@ export default async function HomeSpaPage() {
 
               return (
                 <LayerReveal key={plan.id} delay={index * 0.1}>
-                  <div className={`group flex flex-col rounded-3xl bg-cream-50 p-8 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)] transition-all hover:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.45)] md:p-10 border-2 ${borderColor}`}>
+                  <div
+                    className={`group flex flex-col rounded-3xl bg-cream-50 p-8 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)] transition-all hover:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.45)] md:p-10 border-2 ${borderColor}`}
+                  >
                     <div
                       className={`inline-block w-fit rounded-full px-4 py-2 text-sm uppercase tracking-[0.08em] font-semibold ${badgeClasses}`}
                     >
@@ -404,13 +421,17 @@ export default async function HomeSpaPage() {
                           <span className="text-forest-800 mt-0.5 font-semibold">
                             +
                           </span>
-                          <span>Técnica específica do Método Renata França</span>
+                          <span>
+                            Técnica específica do Método Renata França
+                          </span>
                         </li>
                         <li className="flex items-start gap-2">
                           <span className="text-forest-800 mt-0.5 font-semibold">
                             +
                           </span>
-                          <span>Produtos premium da marca (experiência do Spa RF)</span>
+                          <span>
+                            Produtos premium da marca (experiência do Spa RF)
+                          </span>
                         </li>
                         <li className="flex items-start gap-2">
                           <span className="text-forest-800 mt-0.5 font-semibold">
@@ -482,14 +503,14 @@ export default async function HomeSpaPage() {
       <section className="mx-auto w-full max-w-4xl px-6 py-20">
         <LayerReveal className="mb-12 text-center">
           <SectionNumeral n={6} label="Área de atendimento" />
+          
+          <p className="mx-auto mt-4 max-w-md font-body text-base text-forest-800">
+            Atendimento Home Spa em São José dos Campos, Jacareí, Caçapava,
+            Taubaté, Pindamonhangaba, Campos do Jordão e São Paulo e região.
+          </p>
           <h2 className="mt-4 font-display text-3xl text-forest-800">
             Pronto para começar?
           </h2>
-          <p className="mx-auto mt-4 max-w-md font-body text-base text-forest-800">
-            Atendimento Home Spa em São José dos Campos, Jacareí, Caçapava,
-            Taubaté, Pindamonhangaba, Campos do Jordão e São Paulo. Conforto e
-            exclusividade que você merece.
-          </p>
         </LayerReveal>
 
         <div className="flex flex-wrap justify-center gap-4">

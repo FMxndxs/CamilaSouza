@@ -65,6 +65,12 @@ const futureSlotEnd = new Date(Date.now() + 24 * 60 * 60 * 1000 + 60 * 60 * 1000
 const futureSlot2 = new Date(Date.now() + 26 * 60 * 60 * 1000).toISOString()
 const futureSlot2End = new Date(Date.now() + 26 * 60 * 60 * 1000 + 60 * 60 * 1000).toISOString()
 
+/** Renderiza e já escolhe "Agendar para mim" na tela inicial de escolha, chegando no passo 1. */
+function renderSelf(svcs: Service[]) {
+  render(<AgendarFlow services={svcs} />)
+  fireEvent.click(screen.getByText(/agendar para mim/i))
+}
+
 /** Passos 1→3: seleciona o primeiro serviço, clínica, e o primeiro horário — empurra para o carrinho e chega no passo 4 (revisão). */
 async function addFirstServiceToCart() {
   fireEvent.click(screen.getByText('Drenagem Linfática'))
@@ -121,19 +127,19 @@ describe('AgendarFlow', () => {
   })
 
   it('shows duration and formatted price on the step-1 service card', () => {
-    render(<AgendarFlow services={[services[0]]} />)
+    renderSelf([services[0]])
     expect(screen.getByText(/60 min/i)).toBeInTheDocument()
     expect(screen.getByText(/r\$\s*150,00/i)).toBeInTheDocument()
   })
 
   it('shows "sob consulta" on the step-1 card when the service has no price', () => {
     const servicesWithoutPrice = [{ ...services[0], price_from: null }]
-    render(<AgendarFlow services={servicesWithoutPrice} />)
+    renderSelf(servicesWithoutPrice)
     expect(screen.getByText(/sob consulta/i)).toBeInTheDocument()
   })
 
   it('leaves the customer-data fields empty for a guest', async () => {
-    render(<AgendarFlow services={services} />)
+    renderSelf(services)
     await goToContactStep()
     expect(screen.getByPlaceholderText('Seu nome completo')).toHaveValue('')
     expect(screen.getByPlaceholderText('Seu telefone (WhatsApp)')).toHaveValue('')
@@ -144,7 +150,7 @@ describe('AgendarFlow', () => {
       user: { id: 'u1', email: 'ana@example.com' },
       profile: { first_name: 'Ana', last_name: 'Silva', phone: '(11) 98765-4321', address: null },
     }
-    render(<AgendarFlow services={services} />)
+    renderSelf(services)
     await goToContactStep()
     expect(screen.getByPlaceholderText('Seu nome completo')).toHaveValue('Ana Silva')
     expect(screen.getByPlaceholderText('Seu telefone (WhatsApp)')).toHaveValue('(11) 98765-4321')
@@ -156,7 +162,7 @@ describe('AgendarFlow', () => {
       user: { id: 'u1', email: 'ana@example.com' },
       profile: { first_name: 'Ana', last_name: 'Silva', phone: '(11) 98765-4321', address: null },
     }
-    render(<AgendarFlow services={services} />)
+    renderSelf(services)
     await goToContactStep()
     fireEvent.click(screen.getByText(/confirmar agendamento/i))
 
@@ -165,7 +171,7 @@ describe('AgendarFlow', () => {
   })
 
   it('shows the review step with the appointment and its price, plus the payment-pending notice', async () => {
-    render(<AgendarFlow services={[services[0]]} />)
+    renderSelf([services[0]])
     await addFirstServiceToCart()
     // O preço aparece duas vezes na revisão: no item e no total (um único item conhecido).
     expect(screen.getAllByText(/r\$\s*150,00/i).length).toBeGreaterThanOrEqual(1)
@@ -177,13 +183,13 @@ describe('AgendarFlow', () => {
 
   it('shows "sob consulta" as the cart total when the service has no price', async () => {
     const servicesWithoutPrice = [{ ...services[0], price_from: null }]
-    render(<AgendarFlow services={servicesWithoutPrice} />)
+    renderSelf(servicesWithoutPrice)
     await addFirstServiceToCart()
     expect(screen.getAllByText(/sob consulta/i).length).toBeGreaterThanOrEqual(1)
   })
 
   it('passes the service price through to the WhatsApp message', async () => {
-    render(<AgendarFlow services={services} />)
+    renderSelf(services)
     await goToContactStep()
     fireEvent.change(screen.getByPlaceholderText('Seu nome completo'), { target: { value: 'Ana Silva' } })
     fireEvent.change(screen.getByPlaceholderText('Seu telefone (WhatsApp)'), { target: { value: '11987654321' } })
@@ -195,7 +201,7 @@ describe('AgendarFlow', () => {
   })
 
   it('shows no warning when the Home Spa city is within the service area', () => {
-    render(<AgendarFlow services={homeSpaServices} />)
+    renderSelf(homeSpaServices)
     fireEvent.click(screen.getByText('Drenagem Linfática'))
     fireEvent.click(screen.getByText(/próximo/i))
     fireEvent.click(screen.getByRole('button', { name: /home spa/i }))
@@ -204,7 +210,7 @@ describe('AgendarFlow', () => {
   })
 
   it('warns but does not block when the Home Spa city is outside the service area', () => {
-    render(<AgendarFlow services={homeSpaServices} />)
+    renderSelf(homeSpaServices)
     fireEvent.click(screen.getByText('Drenagem Linfática'))
     fireEvent.click(screen.getByText(/próximo/i))
     fireEvent.click(screen.getByRole('button', { name: /home spa/i }))
@@ -216,7 +222,7 @@ describe('AgendarFlow', () => {
 
   describe('carrinho de múltiplos atendimentos (I-B28)', () => {
     it('adds a second appointment to the cart and shows both with the combined total', async () => {
-      render(<AgendarFlow services={services} />)
+      renderSelf(services)
       await addFirstServiceToCart()
 
       fireEvent.click(screen.getByText(/adicionar outro procedimento/i))
@@ -236,7 +242,7 @@ describe('AgendarFlow', () => {
     })
 
     it('removes an appointment from the cart on the review step', async () => {
-      render(<AgendarFlow services={services} />)
+      renderSelf(services)
       await addFirstServiceToCart()
 
       fireEvent.click(screen.getByText(/remover/i))
@@ -244,7 +250,7 @@ describe('AgendarFlow', () => {
     })
 
     it('sends all cart appointments in a single createBookingsAction call on submit', async () => {
-      render(<AgendarFlow services={services} />)
+      renderSelf(services)
       await addFirstServiceToCart()
       fireEvent.click(screen.getByText(/continuar/i))
       await waitFor(() => screen.getByPlaceholderText('Seu nome completo'))
@@ -258,7 +264,7 @@ describe('AgendarFlow', () => {
 
     it('does not offer a slot that is already booked in the cart when adding another appointment', async () => {
       const sameServiceTwice = [services[0]]
-      render(<AgendarFlow services={sameServiceTwice} />)
+      renderSelf(sameServiceTwice)
       await addFirstServiceToCart()
 
       // Segundo horário disponível deveria excluir o que já está no carrinho.

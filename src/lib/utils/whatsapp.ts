@@ -179,6 +179,41 @@ export function buildMultiBookingWhatsAppUrl(params: BuildMultiBookingWhatsAppUr
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
+interface BuildGiftWhatsAppUrlParams {
+  buyerName: string;
+  buyerPhone: string;
+  giftedName: string;
+  serviceName: string;
+  notes?: string;
+}
+
+/**
+ * Build WhatsApp message/URL for a "presentear alguém" request. Nunca cria um
+ * agendamento — só monta a mensagem para Camila combinar e agendar
+ * manualmente após falar com quem está comprando o presente.
+ */
+export function buildGiftWhatsAppUrl(params: BuildGiftWhatsAppUrlParams): string {
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '5512988578076';
+
+  const messageParts: string[] = [
+    '🎁 Quero presentear alguém',
+    '',
+    `👤 Comprador(a): ${params.buyerName}`,
+    `📱 Telefone: ${params.buyerPhone}`,
+    `🎀 Presente para: ${params.giftedName}`,
+    `📌 Serviço desejado: ${params.serviceName}`,
+  ];
+
+  if (params.notes && params.notes.trim()) {
+    messageParts.push(`📝 Observações: ${params.notes}`);
+  }
+
+  messageParts.push('', 'Podemos combinar os detalhes e o agendamento por aqui?');
+
+  const message = messageParts.join('\n');
+  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
 /**
  * Build WhatsApp message for customer confirmation
  * Simpler message than the one sent to Camila

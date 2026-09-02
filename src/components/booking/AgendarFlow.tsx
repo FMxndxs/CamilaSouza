@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import Script from 'next/script';
 import { LayerReveal } from '@/components/ui/MotionPrimitives';
 import { createBookingsAction, getAvailableSlotsAction } from '@/app/actions/bookings';
-import { buildMultiBookingWhatsAppUrl } from '@/lib/utils/whatsapp';
+import { buildGiftWhatsAppUrl, buildMultiBookingWhatsAppUrl } from '@/lib/utils/whatsapp';
 import { useAuth } from '@/hooks/useAuth';
 import { isInServiceArea } from '@/lib/booking/serviceArea';
 import { formatPriceBRL } from '@/lib/utils/price';
@@ -16,8 +16,21 @@ interface AgendarFlowProps {
   services: Service[];
 }
 
+// Tela inicial escolhe entre agendar para si mesma ou presentear alguém —
+// "gift" nunca cria um agendamento real, só monta a mensagem de WhatsApp;
+// Camila agenda manualmente depois de conversar com a cliente.
+type Mode = 'choice' | 'self' | 'gift';
+
 // 5 etapas: Serviço → Local → Data/Hora → Revisão (carrinho) → Dados de contato.
 type Step = 1 | 2 | 3 | 4 | 5;
+
+interface GiftFormData {
+  buyerName?: string;
+  buyerPhone?: string;
+  giftedName?: string;
+  serviceId?: string;
+  notes?: string;
+}
 
 interface Address {
   street?: string;
@@ -64,10 +77,13 @@ const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent
 
 export function AgendarFlow({ services }: AgendarFlowProps) {
   const { user, profile } = useAuth();
+  const [mode, setMode] = useState<Mode>('choice');
   const [step, setStep] = useState<Step>(1);
   const [draft, setDraft] = useState<AppointmentDraft>({});
   const [appointments, setAppointments] = useState<CartAppointment[]>([]);
   const [contact, setContact] = useState<ContactData>({});
+  const [giftForm, setGiftForm] = useState<GiftFormData>({});
+  const [giftError, setGiftError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -337,6 +353,26 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
     }
   };
 
+  const handleGiftSubmit = () => {
+    setGiftError(null);
+
+    if (!giftForm.buyerName || !giftForm.buyerPhone || !giftForm.giftedName || !giftForm.serviceId) {
+      setGiftError('Preencha todos os campos obrigatórios');
+      return;
+    }
+
+    const service = services.find((s) => s.id === giftForm.serviceId);
+    const whatsappUrl = buildGiftWhatsAppUrl({
+      buyerName: giftForm.buyerName,
+      buyerPhone: giftForm.buyerPhone,
+      giftedName: giftForm.giftedName,
+      serviceName: service?.name || 'Serviço',
+      notes: giftForm.notes,
+    });
+
+    setRedirectUrl(whatsappUrl);
+  };
+
   const formatDate = (isoString: string) => {
     const date = new Date(isoString);
     return date.toLocaleDateString('pt-BR', {
@@ -348,6 +384,124 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
       timeZone: 'America/Sao_Paulo',
     });
   };
+
+  if (mode === 'choice') {
+    return (
+      <LayerReveal>
+        <div className="text-center">
+          <p className="font-body text-sm uppercase tracking-[0.2em] font-semibold text-forest-800">
+            Agendamento
+          </p>
+          <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
+            Agendar Horário
+          </h1>
+          <p className="mt-6 font-body text-base text-forest-800">
+            Você está agendando para você ou vai presentear alguém?
+          </p>
+        </div>
+
+        <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
+          <button
+            onClick={() => setMode('self')}
+            className="rounded-full bg-sage-600 px-8 py-4 font-body text-sm font-semibold text-cream-50 transition-colors hover:bg-forest-800"
+          >
+            Agendar para mim
+          </button>
+          <button
+            onClick={() => setMode('gift')}
+            className="rounded-full border border-forest-800 px-8 py-4 font-body text-sm font-semibold text-forest-800 transition-colors hover:bg-forest-800/10"
+          >
+            Presentear alguém
+          </button>
+        </div>
+      </LayerReveal>
+    );
+  }
+
+  if (mode === 'gift') {
+    return (
+      <LayerReveal>
+        <div>
+          <div className="text-center">
+            <p className="font-body text-sm uppercase tracking-[0.2em] font-semibold text-forest-800">
+              Presente
+            </p>
+            <h1 className="mt-4 font-display text-4xl leading-tight text-forest-800">
+              Presentear alguém
+            </h1>
+            <p className="mt-6 font-body text-base text-forest-800">
+              Conte pra Camila quem vai receber o presente e qual serviço você tem em mente. Ela
+              entra em contato pelo WhatsApp para combinar os detalhes e agendar manualmente.
+            </p>
+          </div>
+
+          {giftError && (
+            <div className="mt-8 rounded-lg border border-red-600/30 bg-red-600/10 p-4">
+              <p className="font-body text-sm text-red-700">{giftError}</p>
+            </div>
+          )}
+
+          <div className="mt-10 space-y-4">
+            <input
+              type="text"
+              placeholder="Seu nome"
+              value={giftForm.buyerName || ''}
+              onChange={(e) => setGiftForm((prev) => ({ ...prev, buyerName: e.target.value }))}
+              className="w-full rounded border border-sand-200 px-4 py-2 font-body text-sm focus:border-sage-600 focus:outline-none"
+            />
+            <input
+              type="tel"
+              placeholder="Seu telefone (WhatsApp)"
+              value={giftForm.buyerPhone || ''}
+              onChange={(e) => setGiftForm((prev) => ({ ...prev, buyerPhone: e.target.value }))}
+              className="w-full rounded border border-sand-200 px-4 py-2 font-body text-sm focus:border-sage-600 focus:outline-none"
+            />
+            <input
+              type="text"
+              placeholder="Nome de quem vai receber o presente"
+              value={giftForm.giftedName || ''}
+              onChange={(e) => setGiftForm((prev) => ({ ...prev, giftedName: e.target.value }))}
+              className="w-full rounded border border-sand-200 px-4 py-2 font-body text-sm focus:border-sage-600 focus:outline-none"
+            />
+            <select
+              value={giftForm.serviceId || ''}
+              onChange={(e) => setGiftForm((prev) => ({ ...prev, serviceId: e.target.value }))}
+              className="w-full rounded border border-sand-200 px-4 py-2 font-body text-sm focus:border-sage-600 focus:outline-none"
+            >
+              <option value="">Qual serviço você deseja presentear?</option>
+              {services.map((service) => (
+                <option key={service.id} value={service.id}>
+                  {service.name}
+                </option>
+              ))}
+            </select>
+            <textarea
+              placeholder="Observações (opcional)"
+              value={giftForm.notes || ''}
+              onChange={(e) => setGiftForm((prev) => ({ ...prev, notes: e.target.value }))}
+              className="w-full rounded border border-sand-200 px-4 py-2 font-body text-sm focus:border-sage-600 focus:outline-none"
+              rows={3}
+            />
+          </div>
+
+          <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:justify-between">
+            <button
+              onClick={() => setMode('choice')}
+              className="rounded-full border border-forest-800 px-8 py-4 font-body text-sm font-semibold text-forest-800 transition-colors hover:bg-forest-800/10"
+            >
+              Voltar
+            </button>
+            <button
+              onClick={handleGiftSubmit}
+              className="rounded-full bg-sage-600 px-8 py-4 font-body text-sm font-semibold text-cream-50 transition-colors hover:bg-forest-800"
+            >
+              Enviar pelo WhatsApp
+            </button>
+          </div>
+        </div>
+      </LayerReveal>
+    );
+  }
 
   if (!hasSupabase && step === 3) {
     return (
@@ -741,6 +895,15 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
 
         {/* Navigation Buttons */}
         <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:justify-between">
+          {step === 1 && (
+            <button
+              onClick={() => setMode('choice')}
+              disabled={isLoading}
+              className="rounded-full border border-forest-800 px-8 py-4 font-body text-sm font-semibold text-forest-800 transition-colors hover:bg-forest-800/10 disabled:opacity-50"
+            >
+              Voltar
+            </button>
+          )}
           {step > 1 && step !== 4 && (
             <button
               onClick={handleBack}

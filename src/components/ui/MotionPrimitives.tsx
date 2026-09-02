@@ -9,6 +9,7 @@ interface LayerRevealProps {
   children: ReactNode;
   className?: string;
   delay?: number;
+  yOffset?: number;
 }
 
 /**
@@ -16,7 +17,7 @@ interface LayerRevealProps {
  * e tratamentos faciais se revelarem com suavidade, como pede o brand book.
  * Respeita prefers-reduced-motion.
  */
-export function LayerReveal({ children, className = "", delay = 0 }: LayerRevealProps) {
+export function LayerReveal({ children, className = "", delay = 0, yOffset = 24 }: LayerRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-10% 0px" });
   const shouldReduceMotion = useReducedMotion();
@@ -29,8 +30,8 @@ export function LayerReveal({ children, className = "", delay = 0 }: LayerReveal
     <motion.div
       ref={ref}
       className={className}
-      initial={{ opacity: 0, y: 24 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: yOffset }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: yOffset }}
       transition={{ duration: 0.8, ease: EASE_REFUGIO, delay }}
     >
       {children}

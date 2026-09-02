@@ -86,6 +86,32 @@ Widths: 640, 1280, 1920px
 | `resultados-23` | Massagem nas costas em luz dourada, Camila em pé | local | atendimento |
 | `resultados-24` | Massagem nas costas em luz dourada, close-up das mãos | local | atendimento |
 | `resultados-25` | Massagem nas costas em luz dourada, variação do momento anterior | local | atendimento |
+| `resultados-26` | Momento do Home Spa preparado no lar da cliente | local (Fotos/HomeSpaGaleria) | Home Spa |
+| `resultados-27` | Momento do Home Spa preparado no lar da cliente | local (Fotos/HomeSpaGaleria) | Home Spa |
+| `resultados-28` | Momento do Home Spa preparado no lar da cliente | local (Fotos/HomeSpaGaleria) | Home Spa |
+| `resultados-29` | Momento do Home Spa preparado no lar da cliente | local (Fotos/HomeSpaGaleria) | Home Spa |
+| `resultados-30` | Camila em atendimento, aplicando técnica do Método Renata França | local (Fotos/AtendimentoGaleria) | Atendimento |
+| `resultados-31` | Camila em atendimento, aplicando técnica do Método Renata França | local (Fotos/AtendimentoGaleria) | Atendimento |
+| `resultados-32` | Camila em atendimento, aplicando técnica do Método Renata França | local (Fotos/AtendimentoGaleria) | Atendimento |
+| `resultados-33` | Camila em atendimento, aplicando técnica do Método Renata França | local (Fotos/AtendimentoGaleria) | Atendimento |
+| `resultados-34` | Camila em atendimento, aplicando técnica do Método Renata França | local (Fotos/AtendimentoGaleria) | Atendimento |
+| `resultados-35` | Camila em atendimento, aplicando técnica do Método Renata França | local (Fotos/AtendimentoGaleria) | Atendimento |
+| `resultados-36` | Camila em atendimento, aplicando técnica do Método Renata França | local (Fotos/AtendimentoGaleria) | Atendimento |
+| `resultados-37` | Camila em atendimento, aplicando técnica do Método Renata França | local (Fotos/AtendimentoGaleria) | Atendimento |
+| `resultados-38` | Detalhe da aplicação de produto durante o atendimento | local (Fotos/DetalhesGaleria) | Detalhes |
+| `resultados-39` | Detalhe da aplicação de produto durante o atendimento | local (Fotos/DetalhesGaleria) | Detalhes |
+| `resultados-40` | Resultado do tratamento com o Método Renata França | local (Fotos/ResultadosGaleria) | Resultados |
+| `resultados-41` | Resultado do tratamento com o Método Renata França | local (Fotos/ResultadosGaleria) | Resultados |
+| `resultados-42` | Resultado do tratamento com o Método Renata França | local (Fotos/ResultadosGaleria) | Resultados |
+| `resultados-43` | Resultado do tratamento com o Método Renata França | local (Fotos/ResultadosGaleria) | Resultados |
+| `resultados-44` | Resultado do tratamento com o Método Renata França | local (Fotos/ResultadosGaleria) | Resultados |
+| `resultados-45` | Resultado do tratamento com o Método Renata França | local (Fotos/ResultadosGaleria) | Resultados |
+| `resultados-46` | Resultado do tratamento com o Método Renata França | local (Fotos/ResultadosGaleria) | Resultados |
+
+**Galeria curada da página `/resultados` (seção 02):** desde 2026-09-02 não há mais opção
+"Todos" — cada categoria (Home Spa, Atendimento, Detalhes, Resultados) mostra exclusivamente
+suas próprias fotos, sem sobreposição entre categorias. `resultados-26` a `resultados-46`
+vieram das pastas `Fotos/<Categoria>Galeria` fornecidas pela cliente.
 
 ## BRAND
 
@@ -165,4 +191,14 @@ comportamento testável). Registradas aqui para continuidade entre máquinas:
   variantes (scroll animado e fallback `prefers-reduced-motion`).
 - Commit: `7cd18ca` (`feat(I-B21): tipografia de alto contraste e ajustes de conteudo/fotos`) —
   bundlado junto com o trabalho pendente de I-B21 que já estava no working tree.
+
+## Sessão 2026-09-02 — troca de foto em `/sobre`
+
+- **`dsc01176`** (novo) substitui **`dsc01117`** (removido) na seção "Fotos distribuídas"
+  de `/sobre` (primeira foto, `Camila Souza no ambiente de trabalho`). Fonte:
+  `Fotos/Camila New Photos/Highlights/DSC01176.jpg` (pasta `Fotos/` não versionada).
+  Assets gerados com `sharp` em 640/1280/1920w, `.avif`/`.webp`, mesmo padrão dos demais
+  `dsc0####` já em `public/img/sobre/`.
+- Assets antigos `dsc01117-*` ficaram órfãos em `public/img/sobre/` (nenhuma referência em
+  `src/`) — não removidos automaticamente, avaliar limpeza numa sessão futura.
 

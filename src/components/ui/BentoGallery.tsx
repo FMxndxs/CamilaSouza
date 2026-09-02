@@ -13,6 +13,7 @@ interface BentoGalleryItem {
 interface BentoGalleryProps {
   items: BentoGalleryItem[];
   categories?: string[];
+  showAllFilter?: boolean;
 }
 
 /**
@@ -23,8 +24,11 @@ interface BentoGalleryProps {
 export default function BentoGallery({
   items,
   categories,
+  showAllFilter = true,
 }: BentoGalleryProps) {
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState<string | null>(
+    showAllFilter ? null : (categories?.[0] ?? null),
+  );
   const [lightboxOpen, setLightboxOpen] = useState<number | null>(null);
 
   // Filtrar items por categoria ativa
@@ -83,16 +87,18 @@ export default function BentoGallery({
       {/* Filtro por categoria (se fornecido) */}
       {categories && categories.length > 0 && (
         <div className="mb-10 flex flex-wrap gap-3">
-          <button
-            onClick={() => setActiveCategory(null)}
-            className={`rounded-full px-4 py-2 font-body text-sm font-semibold transition-all ${
-              activeCategory === null
-                ? "bg-forest-800 text-cream-50 hover:bg-sage-600"
-                : "border border-forest-800/30 text-forest-800 hover:border-forest-800"
-            }`}
-          >
-            Todos
-          </button>
+          {showAllFilter && (
+            <button
+              onClick={() => setActiveCategory(null)}
+              className={`rounded-full px-4 py-2 font-body text-sm font-semibold transition-all ${
+                activeCategory === null
+                  ? "bg-forest-800 text-cream-50 hover:bg-sage-600"
+                  : "border border-forest-800/30 text-forest-800 hover:border-forest-800"
+              }`}
+            >
+              Todos
+            </button>
+          )}
           {categories.map((cat) => (
             <button
               key={cat}
