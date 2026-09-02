@@ -46,13 +46,10 @@ const GALLERY_ITEMS: GalleryItem[] = [
   { src: "/img/resultados/resultados-39", alt: "Detalhe da aplicação de produto durante o atendimento", category: "Detalhes" },
 
   // Resultados — só as novas fotos de Fotos/ResultadosGaleria
-  { src: "/img/resultados/resultados-40", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
-  { src: "/img/resultados/resultados-41", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
   { src: "/img/resultados/resultados-42", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
   { src: "/img/resultados/resultados-43", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
   { src: "/img/resultados/resultados-44", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
   { src: "/img/resultados/resultados-45", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
-  { src: "/img/resultados/resultados-46", alt: "Resultado do tratamento com o Método Renata França", category: "Resultados" },
 ];
 
 const GALLERY_CATEGORIES = ["Home Spa", "Atendimento", "Detalhes", "Resultados"];
