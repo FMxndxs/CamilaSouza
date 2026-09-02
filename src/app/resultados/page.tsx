@@ -76,7 +76,7 @@ export default async function ResultadosPage() {
           cadastrar fotos reais em admin/antes-depois */}
       <section className="mx-auto w-full max-w-4xl px-6 py-12">
         <h2 className="mb-8 font-display text-3xl text-forest-800">
-          Antes & Depois
+          Antes & Depois    -    Arraste para o lado para ver os resultados
         </h2>
         {beforeAfterItems.length === 0 && (
           <p className="-mt-4 mb-8 font-body text-sm uppercase tracking-[0.1em] font-semibold text-forest-800">
