@@ -4,7 +4,7 @@ import { LayerReveal } from "@/components/ui/MotionPrimitives";
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "5512988578076";
 const AGENDAR_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  "Olá, Camila! Gostaria de agendar um horário.",
+  "Olá, Camila! Gostaria de agendar um horário.", 
 )}`;
 
 export const metadata: Metadata = {
