@@ -754,14 +754,14 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                   ))}
                 </div>
                 {visibleSlotsCount < slots.length && (
-+                 <button
-+                   type="button"
-+                   onClick={() => setVisibleSlotsCount((prev) => prev + 9)}
-+                   className="mt-4 w-full rounded-full border border-forest-800 px-6 py-3 font-body text-sm font-semibold text-forest-800 transition-colors hover:bg-forest-800/10"
-+                 >
-+                   Ver mais horários ({slots.length - visibleSlotsCount} restantes)
-+                 </button>
-+               )}
+                 <button
+                   type="button"
+                   onClick={() => setVisibleSlotsCount((prev) => prev + 9)}
+                   className="mt-4 w-full rounded-full border border-forest-800 px-6 py-3 font-body text-sm font-semibold text-forest-800 transition-colors hover:bg-forest-800/10"
+                 >
+                   Ver mais horários ({slots.length - visibleSlotsCount} restantes)
+                 </button>
+               )}
               </div>
             )}
           </div>
