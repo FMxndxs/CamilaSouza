@@ -88,6 +88,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
+  const [visibleSlotsCount, setVisibleSlotsCount] = useState(9);
   const [turnstileToken, setTurnstileToken] = useState<string>('');
   const [turnstileScriptLoaded, setTurnstileScriptLoaded] = useState(false);
   const [redirectUrl, setRedirectUrl] = useState<string | null>(null);
@@ -158,7 +159,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
       setSlotsLoading(true);
       try {
         const fromDate = new Date();
-        const toDate = new Date(fromDate.getTime() + 7 * 24 * 60 * 60 * 1000);
+        const toDate = new Date(fromDate.getTime() + 30 * 24 * 60 * 60 * 1000);
 
         const data = await getAvailableSlotsAction(
           draft.service_id!,
@@ -180,6 +181,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
         });
 
         setSlots(filtered);
+        setVisibleSlotsCount(9);
       } catch (err) {
         console.warn('Exception fetching slots:', err);
         setSlots([]);
@@ -734,7 +736,7 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
               <div>
                 <p className="font-body text-sm text-forest-800">Escolha uma data e hora:</p>
                 <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {slots.slice(0, 18).map((slot, idx) => (
+                  {slots.slice(0, visibleSlotsCount).map((slot, idx) => (
                     <button
                       key={idx}
                       onClick={() => {
@@ -751,6 +753,15 @@ export function AgendarFlow({ services }: AgendarFlowProps) {
                     </button>
                   ))}
                 </div>
+                {visibleSlotsCount < slots.length && (
++                 <button
++                   type="button"
++                   onClick={() => setVisibleSlotsCount((prev) => prev + 9)}
++                   className="mt-4 w-full rounded-full border border-forest-800 px-6 py-3 font-body text-sm font-semibold text-forest-800 transition-colors hover:bg-forest-800/10"
++                 >
++                   Ver mais horários ({slots.length - visibleSlotsCount} restantes)
++                 </button>
++               )}
               </div>
             )}
           </div>
