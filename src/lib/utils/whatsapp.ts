@@ -5,6 +5,15 @@
 
 import { formatPriceBRL } from '@/lib/utils/price';
 
+const DEPOSIT_INFO_MESSAGE = [
+  'Confirmação de agendamento:',
+  'Para garantir a exclusividade do seu horário, a reserva é confirmada mediante o pagamento de um sinal de R$100,00.',
+  'Chave pix: 434 770 498 45',
+  'ATENÇÃO: O horário permanece reservado por 30 minutos, aguardando a confirmação e o envio do comprovante do pagamento.',
+  'Caso o pagamento não seja realizado dentro desse período, o agendamento será cancelado automaticamente e o horário ficará novamente disponível para outras clientes.',
+  '_Essa política nos ajuda a manter uma agenda organizada e proporcionar uma experiência especial e personalizada a cada cliente._🤍',
+].join('\n');
+
 interface BuildBookingWhatsAppUrlParams {
   serviceName: string;
   location: 'clinic' | 'home_spa';
@@ -173,7 +182,7 @@ export function buildMultiBookingWhatsAppUrl(params: BuildMultiBookingWhatsAppUr
 
   const total = knownPrices.reduce((sum, price) => sum + price, 0);
   messageParts.push(`💰 Total: ${knownPrices.length > 0 ? formatPriceBRL(total) : 'Sob consulta'}`);
-  messageParts.push('💳 Pagamento via Pix — envie o comprovante aqui para eu confirmar.');
+  messageParts.push('', DEPOSIT_INFO_MESSAGE);
 
   const message = messageParts.join('\n');
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
