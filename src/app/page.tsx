@@ -24,13 +24,13 @@ const PROCESS_STEPS = [
     number: "01",
     title: "Primeiro Contato",
     description:
-      "Clique no link, acesse a agenda da Dra. Camila e agende o seu horário de maneira fácil e segura.",
+      "Clique no link, acesse a agenda de Camila e agende o seu horário de maneira fácil e segura.",
   },
   {
     number: "02",
     title: "Avaliação e Protocolo",
     description:
-      "A Dra. Camila avalia seu caso e monta um protocolo personalizado — seja clínica ou Home Spa — focado no seu resultado.",
+      "Camila avalia seu caso e monta um protocolo personalizado — seja clínica ou Home Spa — focado no seu resultado.",
   },
   {
     number: "03",
