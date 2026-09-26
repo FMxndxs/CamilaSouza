@@ -337,7 +337,7 @@ export default async function HomeSpaPage() {
 
         <LayerReveal className="mx-auto mt-12 max-w-2xl text-center">
           <p className="font-body text-base text-forest-800">
-            Home Spa é para voxê que tem rotina intensa, valoriza conforto,
+            Home Spa é para você que tem rotina intensa, valoriza conforto,
             privacidade e exclusividade.
           </p>
           <p className="mt-6 font-body text-base text-forest-800">
